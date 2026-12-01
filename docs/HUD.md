@@ -2,6 +2,8 @@
 
 Anchor UI supports mod-contributed HUD elements in Minecraft **1.21.1 (NeoForge and Fabric)**, sharing widget types, style resolution, namespaced IDs, `ref` templates and the `AnchorLayout` engine with JSON screens.
 
+Install the optional [AnchorUI-Demos resource pack](../examples/resourcepack/README.md) before using the example HUD commands below. The examples are not bundled in the mod JAR.
+
 ## Where to put HUD files
 
 Provide one or more files under:
@@ -50,7 +52,7 @@ Anchor UI now exposes all 25 NeoForge 1.21.1 vanilla HUD layer IDs as **read-onl
 
 F8 previews their logical bounds in purple (active-only by default). The `IDs` button switches between active / all / hidden reference rectangles. While picking a custom widget's parent, the inspector lists **every** vanilla ID for direct selection, including contextual HUD layers not currently drawn. Boundaries for variable-size vanilla elements are approximate; see the full catalog and caveats in [Vanilla HUD Anchors](VANILLA_HUD_ANCHORS.md).
 
-Try `/anchorui test vanilla on` to display bundled example widgets attached to the hotbar and crosshair. Disable with `/anchorui test vanilla off`.
+Try `/anchorui test vanilla on` to display example-pack widgets attached to the hotbar and crosshair. Disable with `/anchorui test vanilla off`.
 
 ## Cross-mod HUD anchors
 
@@ -94,7 +96,7 @@ NeoForge registers a layer after vanilla chat using `RegisterGuiLayersEvent`; Fa
 
 ## Test-only HUD documents
 
-When creating bundled visual demos, use `"testOnly": true` on the HUD root. Such documents are loaded and validated as normal but remain hidden until explicitly enabled.
+When creating optional visual demos, use `"testOnly": true` on the HUD root. Such documents are loaded and validated as normal but remain hidden until explicitly enabled.
 
 ```text
 /anchorui test hud1
@@ -104,11 +106,11 @@ When creating bundled visual demos, use `"testOnly": true` on the HUD root. Such
 
 The `hud1` test is independent of the RPG bars. Turn on the RPG demo separately with `/anchorui test rpg on` and disable it using `/anchorui test rpg off`. Turning off `hud1` never turns off `rpg`, and vice versa. Each test-only HUD document can declare a `"testGroup"` alongside `"testOnly": true`; `hud1` remains the fallback group for older test JSON.
 
-The built-in preview contains:
+The optional demo preview contains:
 
 - An imported `anchorui_test:hud_header` text widget (exported from a different namespace).
 - `anchorui:hud_body`, an Anchor UI rich-text widget anchored beneath it.
-- `anchorui:hud_item`, a Minecraft diamond item widget.
+- `anchorui:hud_item`, a colored panel (the old item model widget has been removed).
 - `anchorui_test:hud_extra`, a cross-document widget anchored beside the diamond.
 - `anchorui_test:hud_copy`, a `ref` of the exported header with its own text and coordinates.
 - `anchorui_test:hud_corner`, anchored to the bottom-right corner to test resizing and GUI Scale.
@@ -173,7 +175,7 @@ To edit widget placement:
 5. Use **Hide / Show** to control whether a selected widget is displayed in gameplay. Hidden widgets keep their layout bounds by default, so other widgets can remain attached. In a parent with automatic row/column/grid layout, `layout.collapseHidden: true` instead lets visible siblings close the gap and excludes hidden children from scroll overflow.
 6. Press **R** to reset the selected widget's **position offset only**. Use **Reset** to restore the selected widget's overrides (position, anchors, visibility and component layout values).
 7. Controls now appear in a **narrow, vertical panel at the right edge**. Drag the panel by its title bar to move it anywhere on-screen. Its default placement leaves the bottom-right HUD widget uncovered. Press **Tab** to hide the panel temporarily, then press Tab again to restore it.
-8. **Show demo / Hide demo** toggles the bundled HUD test resources for easier testing.
+8. **Show demo / Hide demo** toggles the example HUD test resources for easier testing.
 9. Choose **Save** (or Ctrl+S) to persist the current settings and close, or **Cancel / Esc** to discard all unsaved changes.
 
 The editor saves the player's client-side layout overrides at:
@@ -307,7 +309,7 @@ For a basic check, enable `/anchorui test rpg on`, open **F8**, select a health 
 
 ### Demo HUD spacing
 
-The built-in HUD preview now has **zero gap** between its connected elements: the header/body, body/diamond, diamond/extra label and extra label/copied header use `x: 0` or `y: 0` wherever their edges are attached. The bottom-right corner widget keeps its intentional `x: -16, y: -16` screen padding.
+The example HUD preview now has **zero gap** between its connected elements: the header/body, body/panel, panel/extra label and extra label/copied header use `x: 0` or `y: 0` wherever their edges are attached. The bottom-right corner widget keeps its intentional `x: -16, y: -16` screen padding.
 
 HUD-specific overrides in `config/anchorui/hud-layouts/` and legacy unassigned overrides in `config/anchorui/hud-layout.json` are applied in addition to resource-defined offsets. If you previously dragged a demo element, click **Reset** on that widget on the affected widgets to restore edge-to-edge placement; changing the demo JSON does not automatically erase existing saved user preferences.
 
@@ -348,7 +350,7 @@ A bound progress bar reads the data when rendering but **does not recreate the w
 
 ## RPG bar consistency
 
-The bundled RPG health and food progress bars now inherit identical padding, track background and overlaid one-pixel border from `anchorui:style/rpg_progress`; each bar supplies only its own fill color and data binding. This prevents mismatched second-bar frames when the shared skin changes. The standalone starter resource pack still supplies matching per-widget styling. Enable the RPG test separately with `/anchorui test rpg on` and use F8 to inspect or override each bar.
+The example RPG health and food progress bars now inherit identical padding, track background and overlaid one-pixel border from `anchorui:style/rpg_progress`; each bar supplies only its own fill color and data binding. This prevents mismatched second-bar frames when the shared skin changes. The standalone starter resource pack still supplies matching per-widget styling. Enable the RPG test separately with `/anchorui test rpg on` and use F8 to inspect or override each bar.
 
 ### Collapsible editor panels
 

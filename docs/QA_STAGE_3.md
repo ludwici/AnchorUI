@@ -1,5 +1,7 @@
 # Stage 3 — Appearance, input and rendering QA (NeoForge 1.21.1)
 
+Install and enable the external [AnchorUI-Demos resource pack](../examples/resourcepack/README.md) before running this checklist. Demo JSON and textures are no longer bundled in the mod JAR.
+
 This checklist tests **in-game** behavior. Java unit tests check style merges, color parsing, layout and focus eligibility; GPU layering, texture reload and actual keyboard/mouse routing require the Minecraft client. Do not mark the remaining Stage 3 runtime QA complete from a successful Gradle build alone.
 
 ## 1. Compact themed screen and focus

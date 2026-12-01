@@ -45,6 +45,8 @@ jobs:
       - name: Build with Gradle
         run: |
           gradle build --no-daemon --stacktrace
+      - name: Verify example resources are not packaged
+        run: python3 tools/check_example_resources.py
       - uses: actions/upload-artifact@v4
         with:
           name: anchorui-${{ github.event_name == 'pull_request' && 'pr' || github.ref_name }}-${{ github.run_number }}

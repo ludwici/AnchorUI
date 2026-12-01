@@ -1,5 +1,7 @@
 # Stage 1 / Stage 2 — Runtime QA and hidden-space policy
 
+Install and enable the external [AnchorUI-Demos resource pack](../examples/resourcepack/README.md) before running this checklist. Demo JSON and textures are no longer bundled in the mod JAR.
+
 The Stage 1 Conditions / `anchorui:cases` / guarded-action engine and Stage 2 automatic layouts have automated test coverage. The checks below verify the **actual Minecraft client**, not just mathematical layout calculations. Only mark in-client QA complete after carrying out these steps on the current `1.21.1` branch.
 
 ## Hidden-child layout policy

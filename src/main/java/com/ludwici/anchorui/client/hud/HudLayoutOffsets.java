@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import com.ludwici.anchorui.api.UiDocument;
 
 public final class HudLayoutOffsets {
     public record Offset(int x, int y) {
@@ -60,7 +61,7 @@ public final class HudLayoutOffsets {
             throw new IllegalArgumentException("Created widget ID differs from its stored definition: " + qualified);
         }
         value.addProperty("id", qualified);
-        new com.ludwici.anchorui.api.UiDocument.WidgetDefinition(value);
+        new UiDocument.WidgetDefinition(value);
         if (createdWidgets.putIfAbsent(qualified, value) != null) {
             throw new IllegalArgumentException("Duplicate created widget: " + qualified);
         }

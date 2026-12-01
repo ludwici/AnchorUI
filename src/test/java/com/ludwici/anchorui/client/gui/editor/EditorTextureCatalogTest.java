@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.HashSet;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -49,7 +50,7 @@ public class EditorTextureCatalogTest {
         ResourceLocation modItem = id("irons_spellbooks:textures/item/fire_staff.png");
         ResourceLocation customHud = id("anchorui:anchorui/gui/health_frame.png");
         ResourceLocation normalGui = id("other_mod:gui/custom_screen.jpg");
-        java.util.Set<String> scanned = new java.util.HashSet<>();
+        Set<String> scanned = new HashSet<>();
         EditorTextureCatalog catalog = EditorTextureCatalog.collectFromRoots(List.of("vanilla", "mod/irons_spellbooks", "mod/anchorui", "mod/other_mod"), root -> {
             assertFalse(root.isBlank(), "ResourceManager rejects an empty starting path");
             scanned.add(root);

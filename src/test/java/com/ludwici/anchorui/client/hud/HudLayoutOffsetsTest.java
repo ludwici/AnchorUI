@@ -12,6 +12,8 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
+import com.ludwici.anchorui.client.gui.editor.EditorWidgetCreation;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -25,7 +27,7 @@ public class HudLayoutOffsetsTest {
     @Test
     public void createdWidgetsSurviveSaveReloadAndAreCopiedIndependently() throws IOException {
         HudLayoutOffsets original = new HudLayoutOffsets();
-        JsonObject definition = com.ludwici.anchorui.client.gui.editor.EditorWidgetCreation.newWidget("anchorui:text", "anchorui:editor_text_1", 14, -7);
+        JsonObject definition = EditorWidgetCreation.newWidget("anchorui:text", "anchorui:editor_text_1", 14, -7);
         original.addCreatedWidget("anchorui:editor_text_1", definition);
         original.set("anchorui:editor_text_1", 5, 9);
         Path file = directory.resolve("anchorui/created-widgets.json");
@@ -48,7 +50,7 @@ public class HudLayoutOffsetsTest {
     @Test
     public void createdWidgetIdsAreValidatedAndCannotDuplicate() {
         HudLayoutOffsets layout = new HudLayoutOffsets();
-        JsonObject sample = com.ludwici.anchorui.client.gui.editor.EditorWidgetCreation.newWidget("anchorui:panel", "anchorui:editor_panel_1", 0, 0);
+        JsonObject sample = EditorWidgetCreation.newWidget("anchorui:panel", "anchorui:editor_panel_1", 0, 0);
         layout.addCreatedWidget("anchorui:editor_panel_1", sample);
         assertThrows(IllegalArgumentException.class, () -> layout.addCreatedWidget("anchorui:editor_panel_1", sample));
         assertThrows(IllegalArgumentException.class, () -> layout.addCreatedWidget("anchorui:wrong", sample));
@@ -282,7 +284,7 @@ public class HudLayoutOffsetsTest {
         assertEquals(2, original.anchorConstraints(id).size());
     }
 
-    private static java.util.Map<String, AnchorLayout.Bounds> positioned(PositionElement parent, PositionElement child, HudLayoutOffsets overrides) {
+    private static Map<String, AnchorLayout.Bounds> positioned(PositionElement parent, PositionElement child, HudLayoutOffsets overrides) {
         return AnchorLayout.resolve(640, 360, List.of(new AnchorLayout.Frame("moda:parent", adjusted("moda:parent", parent, overrides), 90, 18), new AnchorLayout.Frame("modb:child", adjusted("modb:child", child, overrides), 60, 12)));
     }
 

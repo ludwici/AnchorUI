@@ -13,6 +13,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import java.util.List;
 import java.util.Map;
+import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -203,7 +204,7 @@ public class TemplateListExpanderTest {
         try (InputStream stream = TemplateListExpanderTest.class.getResourceAsStream("/assets/anchorui/anchorui/templates/quest_row.json")) {
             assertTrue(stream != null, "Expected file-backed template in main resources");
             fileDefinition = JsonParser.parseReader(new InputStreamReader(stream, StandardCharsets.UTF_8)).getAsJsonObject();
-        } catch (java.io.IOException exception) {
+        } catch (IOException exception) {
             throw new AssertionError(exception);
         }
         JsonObject config = object("""

@@ -16,6 +16,9 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.Assertions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -147,8 +150,8 @@ public class StageOneTwoLayoutIntegrationTest {
     @Test
     public void bundledPolicyDemoShowsReserveAndCollapseUsingOneConditionalState() throws Exception {
         var input = getClass().getClassLoader().getResourceAsStream("assets/anchorui/anchorui/screens/hidden_space_policy_demo.json");
-        org.junit.jupiter.api.Assertions.assertNotNull(input);
-        try (var reader = new java.io.InputStreamReader(input, java.nio.charset.StandardCharsets.UTF_8)) {
+        Assertions.assertNotNull(input);
+        try (var reader = new InputStreamReader(input, StandardCharsets.UTF_8)) {
             JsonObject doc = JsonParser.parseReader(reader).getAsJsonObject();
             assertFalse(doc.getAsJsonObject("state").get("hideMiddle").getAsBoolean());
             var entities = doc.getAsJsonArray("entities");

@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.io.IOException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -57,7 +58,7 @@ public class NumberBindingSpecTest {
                 assertEquals("anchorui:player.max_health", entities.get(1).getAsJsonObject().getAsJsonObject("max").get("bind").getAsString());
                 assertEquals("anchorui:player.food", entities.get(2).getAsJsonObject().getAsJsonObject("value").get("bind").getAsString());
             }
-        } catch (java.io.IOException exception) {
+        } catch (IOException exception) {
             throw new IllegalStateException(exception);
         }
     }

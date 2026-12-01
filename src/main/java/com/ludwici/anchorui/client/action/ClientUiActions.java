@@ -14,6 +14,7 @@ import com.ludwici.anchorui.client.UiResourceManager;
 import com.ludwici.anchorui.client.ScreenIds;
 import com.ludwici.anchorui.client.gui.AnchorScreen;
 import net.minecraft.resources.ResourceLocation;
+import com.google.gson.JsonObject;
 
 public final class ClientUiActions {
     private ClientUiActions() {
@@ -102,7 +103,7 @@ public final class ClientUiActions {
         return host.uiState();
     }
 
-    private static String stateKey(com.google.gson.JsonObject config) {
+    private static String stateKey(JsonObject config) {
         JsonElement raw = config.get("key");
         if (raw == null || !raw.isJsonPrimitive() || !raw.getAsJsonPrimitive().isString()) {
             throw new IllegalArgumentException("UI state action requires a string 'key'");

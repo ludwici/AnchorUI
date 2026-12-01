@@ -9,6 +9,10 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import com.ludwici.anchorui.api.binding.DataBindingSpec;
+import java.util.Locale;
 
 public final class AppearanceInspectorControls {
     public record Control(WidgetEditorRegistry.Field field, String value, boolean modified, String sourceValue) {
@@ -83,12 +87,12 @@ public final class AppearanceInspectorControls {
         if (field.kind() == WidgetEditorRegistry.Kind.TEXT && "text".equals(field.path()) && value.stripLeading().startsWith("{")) {
             JsonElement candidate;
             try {
-                candidate = com.google.gson.JsonParser.parseString(value);
-            } catch (com.google.gson.JsonParseException exception) {
+                candidate = JsonParser.parseString(value);
+            } catch (JsonParseException exception) {
                 return literal;
             }
             if (isTextBinding(field, candidate)) {
-                com.ludwici.anchorui.api.binding.DataBindingSpec.parse(candidate, new JsonPrimitive(""), com.ludwici.anchorui.api.binding.DataBindingSpec.Kind.STRING);
+                DataBindingSpec.parse(candidate, new JsonPrimitive(""), DataBindingSpec.Kind.STRING);
                 return candidate;
             }
         }
@@ -108,7 +112,7 @@ public final class AppearanceInspectorControls {
                 if (!trimmed.matches("#(?:[a-fA-F0-9]{6}|[a-fA-F0-9]{8})")) {
                     throw new IllegalArgumentException("Color must be #RRGGBB or #AARRGGBB");
                 }
-                yield new JsonPrimitive(trimmed.toUpperCase(java.util.Locale.ROOT));
+                yield new JsonPrimitive(trimmed.toUpperCase(Locale.ROOT));
             }
             case TEXTURE -> {
                 if (trimmed.isBlank() || ResourceLocation.tryParse(trimmed) == null) {

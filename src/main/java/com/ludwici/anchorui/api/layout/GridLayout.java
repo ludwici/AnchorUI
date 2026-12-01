@@ -7,6 +7,7 @@ import net.minecraft.util.GsonHelper;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Arrays;
 
 public final class GridLayout {
     public enum Align {
@@ -81,7 +82,7 @@ public final class GridLayout {
         int[] widths = new int[columns];
         int[] heights = new int[rows];
         if (config.cellWidth() > 0) {
-            java.util.Arrays.fill(widths, config.cellWidth());
+            Arrays.fill(widths, config.cellWidth());
         } else if (!autoWidth) {
             int free = Math.max(0, availableWidth - config.columnGap() * (columns - 1));
             for (int column = 0; column < columns; column++) {
@@ -94,7 +95,7 @@ public final class GridLayout {
             }
         }
         if (config.cellHeight() > 0) {
-            java.util.Arrays.fill(heights, config.cellHeight());
+            Arrays.fill(heights, config.cellHeight());
         } else {
             for (int index = 0; index < items.size(); index++) {
                 StackLayout.Item item = items.get(index);

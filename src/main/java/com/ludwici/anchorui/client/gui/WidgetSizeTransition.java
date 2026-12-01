@@ -10,6 +10,7 @@ import com.ludwici.anchorui.api.widget.WidgetContext;
 import com.ludwici.anchorui.api.layout.AnchorLayout;
 import com.ludwici.anchorui.api.layout.WidgetTransforms;
 import com.ludwici.anchorui.api.animation.UiAnimationSpec;
+import java.util.Set;
 
 /**
  * Resolves target visual size from bindings and animates it without
@@ -43,7 +44,7 @@ public final class WidgetSizeTransition {
         }
         JsonObject config = raw.getAsJsonObject();
         for (var entry : config.entrySet()) {
-            if (!java.util.Set.of("duration", "easing", "width", "height").contains(entry.getKey())) {
+            if (!Set.of("duration", "easing", "width", "height").contains(entry.getKey())) {
                 throw new IllegalArgumentException("Unknown sizeTransition property '" + entry.getKey() + "'");
             }
         }

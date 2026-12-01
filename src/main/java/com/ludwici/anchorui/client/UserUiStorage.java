@@ -21,6 +21,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.NoSuchFileException;
 
 /** Local, explicitly user-owned UI documents. Bundled resource-pack documents are never modified. */
 public final class UserUiStorage {
@@ -127,7 +129,7 @@ public final class UserUiStorage {
     public static void create(Path configRoot, Kind kind, ResourceLocation id) throws IOException {
         Path file = path(configRoot, kind, id);
         if (Files.exists(legacyPath(configRoot, kind, id))) {
-            throw new java.nio.file.FileAlreadyExistsException(legacyPath(configRoot, kind, id).toString());
+            throw new FileAlreadyExistsException(legacyPath(configRoot, kind, id).toString());
         }
         Files.createDirectories(file.getParent());
         JsonObject definition = new JsonObject();
@@ -143,7 +145,7 @@ public final class UserUiStorage {
         boolean deletedCurrent = Files.deleteIfExists(path(configRoot, kind, id));
         boolean deletedLegacy = Files.deleteIfExists(legacyPath(configRoot, kind, id));
         if (!deletedCurrent && !deletedLegacy) {
-            throw new java.nio.file.NoSuchFileException(id.toString());
+            throw new NoSuchFileException(id.toString());
         }
         if (kind == Kind.SCREEN) {
             Files.deleteIfExists(screenLayoutPath(configRoot, id));

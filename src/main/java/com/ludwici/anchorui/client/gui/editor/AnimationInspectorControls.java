@@ -9,6 +9,7 @@ import com.ludwici.anchorui.api.widget.WidgetEditorRegistry;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Collections;
 
 public final class AnimationInspectorControls {
     private AnimationInspectorControls() {
@@ -62,7 +63,7 @@ public final class AnimationInspectorControls {
         List<JsonObject> tracks = list(current);
         int next = index + direction;
         if (next >= 0 && next < tracks.size()) {
-            java.util.Collections.swap(tracks, index, next);
+            Collections.swap(tracks, index, next);
         }
         return validated(array(tracks));
     }

@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.HashSet;
+import java.util.Set;
 
 public final class WidgetEditorRegistry {
     public enum Kind {
@@ -176,7 +178,7 @@ public final class WidgetEditorRegistry {
         Objects.requireNonNull(type, "Widget editor type must not be null");
         Objects.requireNonNull(fields, "Widget editor fields must not be null");
         List<Field> values = List.copyOf(fields);
-        java.util.Set<String> names = new java.util.HashSet<>();
+        Set<String> names = new HashSet<>();
         for (Field field : values) {
             if (!names.add(field.path())) {
                 throw new IllegalArgumentException("Duplicate editor field: " + field.path());

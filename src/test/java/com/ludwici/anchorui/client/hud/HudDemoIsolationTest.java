@@ -7,6 +7,10 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import com.ludwici.anchorui.api.style.UiStyle;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.minecraft.resources.ResourceLocation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -46,8 +50,8 @@ public class HudDemoIsolationTest {
         JsonObject health = rpg.getAsJsonArray("entities").get(1).getAsJsonObject();
         JsonObject food = rpg.getAsJsonArray("entities").get(2).getAsJsonObject();
         JsonObject rawStyle = hud("anchorui/anchorui/style/rpg_progress.json");
-        com.ludwici.anchorui.api.style.UiStyle style = new com.ludwici.anchorui.api.style.UiStyle(rawStyle);
-        net.minecraft.resources.ResourceLocation type = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("anchorui", "progress");
+        UiStyle style = new UiStyle(rawStyle);
+        ResourceLocation type = ResourceLocation.fromNamespaceAndPath("anchorui", "progress");
         var healthStyle = style.get(type, health);
         var foodStyle = style.get(type, food);
         assertEquals(health.getAsJsonObject("size"), food.getAsJsonObject("size"));
@@ -63,9 +67,9 @@ public class HudDemoIsolationTest {
 
     @Test
     public void externalStarterUsesMatchingBarStyles() {
-        var resource = java.nio.file.Path.of("examples/resourcepack/AnchorUI-Starter/assets/mypack/anchorui/hud/status.json");
+        var resource = Path.of("examples/resourcepack/AnchorUI-Starter/assets/mypack/anchorui/hud/status.json");
         try {
-            JsonObject pack = JsonParser.parseString(java.nio.file.Files.readString(resource, StandardCharsets.UTF_8)).getAsJsonObject();
+            JsonObject pack = JsonParser.parseString(Files.readString(resource, StandardCharsets.UTF_8)).getAsJsonObject();
             var health = pack.getAsJsonArray("entities").get(1).getAsJsonObject();
             var food = pack.getAsJsonArray("entities").get(2).getAsJsonObject();
             assertEquals(health.getAsJsonObject("size"), food.getAsJsonObject("size"));

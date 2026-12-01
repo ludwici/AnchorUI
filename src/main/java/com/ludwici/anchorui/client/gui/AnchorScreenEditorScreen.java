@@ -47,6 +47,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Objects;
 
 public final class AnchorScreenEditorScreen extends Screen {
     private static final int WIDTH = 234;
@@ -60,7 +63,7 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
     private static PanelPlacement savedPlacement;
     private static final float INSPECTOR_SCALE = 0.83F;
-    private static final List<String> ANCHOR_CHOICES = java.util.Arrays.stream(ElementAnchor.values()).map(ElementAnchor::name).toList();
+    private static final List<String> ANCHOR_CHOICES = Arrays.stream(ElementAnchor.values()).map(ElementAnchor::name).toList();
 
     private record InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty property, boolean modified, LayoutInspectorControls.Control layoutControl, AppearanceInspectorControls.Control appearanceControl) {
         private InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty property, boolean modified) {
@@ -301,7 +304,7 @@ public final class AnchorScreenEditorScreen extends Screen {
 
     private void select(String id) {
         String previousId = selected == null ? null : selected.id();
-        if (!java.util.Objects.equals(id, previousId)) {
+        if (!Objects.equals(id, previousId)) {
             editorDropdown.close();
             inspectedId = null;
             sourceProperties = List.of();
@@ -1367,7 +1370,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                 for (ResetHitbox hitbox : resetHitboxes) {
                     if (hitbox.contains(mouseX, mouseY)) {
                         if (selected != null && target.resetEditorProperty(selected.id(), hitbox.property())) {
-                            status = "Restored " + hitbox.property().name().toLowerCase(java.util.Locale.ROOT);
+                            status = "Restored " + hitbox.property().name().toLowerCase(Locale.ROOT);
                             refreshSelection();
                         }
                         return true;

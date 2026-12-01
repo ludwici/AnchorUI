@@ -12,6 +12,7 @@ import net.minecraft.util.GsonHelper;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.io.IOException;
 
 public final class TextureRegion {
     private static final Set<ResourceLocation> MISSING_WARNED = ConcurrentHashMap.newKeySet();
@@ -47,7 +48,7 @@ public final class TextureRegion {
                 && TextureImageFormats.needsConversion(texture)) {
             try {
                 TextureImageFormats.ensureRegistered(context.minecraft(), texture);
-            } catch (java.io.IOException exception) {
+            } catch (IOException exception) {
                 throw new IllegalArgumentException("Cannot decode image texture '" + texture + "': " + exception.getMessage(), exception);
             }
         }

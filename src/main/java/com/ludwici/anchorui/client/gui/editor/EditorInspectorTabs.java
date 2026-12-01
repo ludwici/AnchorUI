@@ -2,6 +2,7 @@ package com.ludwici.anchorui.client.gui.editor;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import java.util.Objects;
 
 /** A small shared navigation bar for HUD and Screen inspectors. */
 public final class EditorInspectorTabs {
@@ -40,7 +41,7 @@ public final class EditorInspectorTabs {
     }
 
     public void select(Page page) {
-        selected = java.util.Objects.requireNonNull(page);
+        selected = Objects.requireNonNull(page);
     }
 
     public boolean click(double mouseX, double mouseY, int left, int top, int width) {

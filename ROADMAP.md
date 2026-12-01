@@ -243,7 +243,8 @@ AnchorUI provides reusable, JSON-driven tools for assembling Minecraft HUDs and 
 - [ ] Complete the stable extension boundary and in-client API QA.
 - [ ] High: export F8-authored HUDs and screens as distributable JSON / resource packs.
 - [ ] Medium: shared HUD/screen editor architecture and removal of duplicated inspector/input handling (deferred).
-- [ ] Medium: separate intentionally broken test fixtures from public demos (deferred).
+- [x] Move demonstration screens, HUDs, fixtures and their assets to the optional AnchorUI-Demos resource pack; use the same files in regression tests and verify they are not packaged in the mod JAR.
+- [ ] Medium: separate intentionally broken test fixtures and their Java support from public demos (deferred).
 - [ ] Medium: undo/redo for editor changes.
 - [ ] Medium: versioned JSON Schema for HUDs, screens, widgets, templates and styles, IDE completion, defaults and CI validation; custom namespaced widget extensions remain supported.
 - [ ] Medium: copy and duplicate widgets in the editor.

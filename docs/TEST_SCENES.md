@@ -1,16 +1,16 @@
 # Тестовые сцены Anchor UI
 
-Тестовая среда работает на клиенте NeoForge 1.21.1 и использует основной путь от JSON до интерфейса: `UiDocument → AnchorScreen → AnchorLayout`.
+Тестовая среда работает на клиенте NeoForge и Fabric 1.21.1 и использует основной путь от JSON до интерфейса: `UiDocument → AnchorScreen → AnchorLayout`.
 
 ## Запуск
 
-1. Запусти Minecraft с модом Anchor UI. Для разработки можно выполнить `./gradlew runClient`.
+1. Запусти Minecraft с модом Anchor UI (для разработки — `./gradlew runClient`). Установи и включи внешний ресурс-пак [AnchorUI-Demos](../examples/resourcepack/README.md): тестовые ресурсы больше не входят в JAR.
 2. Войди в одиночный мир или подключись к серверу. Для команды не требуются права оператора или установка Anchor UI на сервер.
 3. В чате введи `/anchorui test list` для списка сцен либо `/anchorui test scene1` для запуска нужной сцены.
 4. Кнопки со стрелками переключают сцены. **G** включает и отключает контуры, ID элементов и центральные направляющие. **Esc** закрывает экран.
 5. В `scene5` измени размер окна или значение «Масштаб интерфейса» в настройках Minecraft.
 
-JSON-файлы находятся в `src/main/resources/assets/anchorui/anchorui/test/scenes/`. После изменений ресурсов используй **F3+T**.
+JSON-файлы находятся в `examples/resourcepack/AnchorUI-Demos/assets/anchorui/anchorui/test/scenes/`. После изменений ресурсов используй **F3+T**.
 
 ## Проверки
 
@@ -89,7 +89,7 @@ GitHub Actions запускает `gradle build`, включая JUnit-тест�
 
 ## Пространства имён у типов виджетов
 
-Во всех встроенных тестовых сценах используются полные типы: `anchorui:text` и `anchorui:panel`.
+В тестовых сценах 1–10 используются полные типы: `anchorui:text` и `anchorui:panel`.
 
 Короткие значения `text` и `panel` разрешаются в namespace `anchorui`.
 

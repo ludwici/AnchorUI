@@ -2,6 +2,8 @@
 
 Start here when authoring an interface in another mod (for example an RPG HUD, phone, profile, settings or quest screen). This is an index of existing capabilities, not a new API. The implementation and tests in the target branch are authoritative. The development API has not yet been released as a stable ABI.
 
+To try the framework before integrating it, install the [external example resource packs](../examples/README.md). The library JAR contains no demo screens or HUDs.
+
 ## 1. Choose the branch and dependency
 
 | Loader | Branch | Client registration |

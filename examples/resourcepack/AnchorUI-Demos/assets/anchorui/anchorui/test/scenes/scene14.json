@@ -1,5 +1,4 @@
 {
-  "item": "minecraft:amethyst_shard",
   "style": "anchorui:style/default",
   "imports": [
     "anchorui_test:foreign_header"

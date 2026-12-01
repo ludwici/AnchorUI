@@ -51,6 +51,8 @@ tasks.named('test', Test).configure {
     useJUnitPlatform()
 }
 
+sourceSets.test.resources.srcDir 'examples/resourcepack/AnchorUI-Demos'
+
 sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
 sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
 

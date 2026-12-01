@@ -1,13 +1,18 @@
 package com.ludwici.anchorui.api;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.ludwici.anchorui.client.UiResourceCompiler;
+import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class ResourcePackStarterTest {
+    private static final Path DEMOS = Path.of("examples", "resourcepack", "AnchorUI-Demos");
     private static final Path STARTER = Path.of("examples", "resourcepack", "AnchorUI-Starter");
 
     private static JsonObject read(String path) throws IOException {
@@ -49,7 +55,39 @@ public class ResourcePackStarterTest {
         try (Stream<Path> resources = Files.walk(Path.of("src", "main", "resources", "assets"))) {
             assertFalse(resources.filter(Files::isRegularFile).anyMatch(path -> path.toString().replace('\\', '/').contains("/lore/")));
         }
-        assertTrue(Files.isRegularFile(Path.of("src/main/resources/assets/anchorui/anchorui/hud/hud1.json")));
-        assertTrue(Files.isRegularFile(Path.of("src/main/resources/assets/anchorui/anchorui/test/scenes/scene14.json")));
+        assertTrue(Files.isRegularFile(DEMOS.resolve("assets/anchorui/anchorui/hud/hud1.json")));
+        assertFalse(Files.exists(Path.of("src/main/resources/assets/anchorui/anchorui/hud")));
+        assertTrue(Files.isRegularFile(DEMOS.resolve("assets/anchorui/anchorui/test/scenes/scene14.json")));
+        assertFalse(Files.exists(Path.of("src/main/resources/assets/anchorui/anchorui/test")));
+        assertFalse(Files.exists(Path.of("src/main/resources/assets/anchorui/anchorui/screens")));
+    }
+
+    @Test
+    public void demoPackCompilesAsExternalResources() throws IOException {
+        JsonObject metadata = JsonParser.parseString(Files.readString(DEMOS.resolve("pack.mcmeta"), StandardCharsets.UTF_8)).getAsJsonObject();
+        assertEquals(34, metadata.getAsJsonObject("pack").get("pack_format").getAsInt());
+        Map<ResourceLocation, JsonElement> resources = new LinkedHashMap<>();
+        Path assets = DEMOS.resolve("assets");
+        try (Stream<Path> files = Files.walk(assets)) {
+            for (Path file : files.filter(Files::isRegularFile).filter(path -> path.toString().endsWith(".json")).toList()) {
+                Path relative = assets.relativize(file);
+                String namespace = relative.getName(0).toString();
+                if (!relative.getName(1).toString().equals("anchorui")) {
+                    continue;
+                }
+                String path = relative.subpath(2, relative.getNameCount()).toString().replace('\\', '/');
+                ResourceLocation id = ResourceLocation.fromNamespaceAndPath(namespace, path.substring(0, path.length() - 5));
+                JsonObject document = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+                resources.put(id, document);
+                assertFalse(Files.exists(Path.of("src/main/resources/assets").resolve(relative)), "Example resource duplicated in main: " + relative);
+                if (path.startsWith("test/")) {
+                    assertFalse(document.has("item"), "Obsolete item field: " + relative);
+                }
+            }
+        }
+        var compiled = UiResourceCompiler.compile(resources);
+        assertEquals(39, compiled.screens().size());
+        assertEquals(7, compiled.huds().size());
+        assertTrue(compiled.issues().isEmpty(), () -> compiled.issues().toString());
     }
 }

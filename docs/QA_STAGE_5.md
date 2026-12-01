@@ -1,5 +1,7 @@
 # Stage 5 — Animation tracks QA
 
+Install and enable the external [AnchorUI-Demos resource pack](../examples/resourcepack/README.md) before running this checklist. Demo JSON and textures are no longer bundled in the mod JAR.
+
 Run these checks in Minecraft 1.21.1, with a build containing the
 `animations` array implementation. JUnit covers parsing and timing; a
 client is required to check visual rendering and hitboxes.

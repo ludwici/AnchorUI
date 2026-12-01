@@ -1,5 +1,6 @@
 package com.ludwici.anchorui.client;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.ludwici.anchorui.AnchorUI;
@@ -24,12 +25,17 @@ import static com.ludwici.anchorui.AnchorUI.GSON;
 
 public class UiResourceManager extends SimpleJsonResourceReloadListener implements IdentifiableResourceReloadListener {
     public static final UiResourceManager INSTANCE = new UiResourceManager();
-    private volatile UiResourceCompiler.Snapshot snapshot = UiResourceCompiler.empty();
-    private volatile long revision;
+    private record Published(UiResourceCompiler.Snapshot snapshot, long revision) {
+    }
+
+    private volatile Published published = new Published(UiResourceCompiler.empty(), 0);
     private Map<ResourceLocation, JsonElement> resourceObjects = Map.of();
     private final Set<ResourceLocation> warnedMissingStyles = ConcurrentHashMap.newKeySet();
 
     public record HudDocument(UiDocument entity, boolean testOnly, String testGroup) {
+    }
+
+    public record HudMetadata(boolean testOnly, String testGroup) {
     }
 
     private UiResourceManager() {
@@ -74,11 +80,11 @@ public class UiResourceManager extends SimpleJsonResourceReloadListener implemen
         warnedMissingStyles.clear();
         TextureRegion.clearMissingResourceWarnings();
         TextureImageFormats.clear();
-        snapshot = updated;
-        revision++;
+        published = new Published(updated, published.revision() + 1);
     }
 
     public UiStyle getStyle(String id) {
+        UiResourceCompiler.Snapshot snapshot = published.snapshot();
         ResourceLocation key = ResourceLocation.tryParse(id);
         if (key != null && !key.getPath().startsWith("style/")) {
             key = ResourceLocation.fromNamespaceAndPath(key.getNamespace(), "style/" + key.getPath());
@@ -102,7 +108,7 @@ public class UiResourceManager extends SimpleJsonResourceReloadListener implemen
         if (!key.getPath().startsWith("style/")) {
             key = ResourceLocation.fromNamespaceAndPath(key.getNamespace(), "style/" + key.getPath());
         }
-        UiStyle style = snapshot.styles().get(key);
+        UiStyle style = published.snapshot().styles().get(key);
         if (style == null) {
             throw new IllegalArgumentException("Missing select option style: " + key);
         }
@@ -111,36 +117,68 @@ public class UiResourceManager extends SimpleJsonResourceReloadListener implemen
             if (!root.get("anchorui:option").isJsonObject()) {
                 throw new IllegalArgumentException("Select option style 'anchorui:option' must be an object: " + key);
             }
-            return root.getAsJsonObject("anchorui:option").deepCopy();
+            return root.getAsJsonObject("anchorui:option");
         }
         return root;
     }
 
     public UiDocument getScreen(ResourceLocation id) {
-        return snapshot.screen(id);
+        return published.snapshot().screen(id);
+    }
+
+    public Set<ResourceLocation> getScreenIds() {
+        return published.snapshot().screenIds();
+    }
+
+    public Set<ResourceLocation> getHudIds() {
+        return published.snapshot().hudIds();
+    }
+
+    public boolean hasScreen(ResourceLocation id) {
+        return published.snapshot().hasScreen(id);
+    }
+
+    public boolean hasHud(ResourceLocation id) {
+        return published.snapshot().hasHud(id);
+    }
+
+    public HudDocument getHud(ResourceLocation id) {
+        return published.snapshot().hud(id);
+    }
+
+    public HudMetadata getHudMetadata(ResourceLocation id) {
+        return published.snapshot().hudMetadata(id);
+    }
+
+    public UiResourceCompiler.HudSources getHudSources(Set<String> enabledTestGroups) {
+        return published.snapshot().hudSources(enabledTestGroups);
+    }
+
+    public JsonArray getHudAnimationsForWidget(String widgetId) {
+        return published.snapshot().hudAnimationsForWidget(widgetId);
     }
 
     public Map<ResourceLocation, UiDocument> getData() {
-        return snapshot.screens();
+        return published.snapshot().screens();
     }
 
     public WidgetDefinitionRegistry getDefinitions() {
-        return snapshot.definitions();
+        return published.snapshot().definitions();
     }
 
     public Map<ResourceLocation, HudDocument> getHudDocuments() {
-        return snapshot.huds();
+        return published.snapshot().huds();
     }
 
     public long getRevision() {
-        return revision;
+        return published.revision();
     }
 
     public List<UiResourceCompiler.Issue> getResourceIssues() {
-        return snapshot.issues();
+        return published.snapshot().issues();
     }
 
     public Map<ResourceLocation, UiStyle> getStyles() {
-        return snapshot.styles();
+        return published.snapshot().styles();
     }
 }

@@ -958,6 +958,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
         UiStyle theme = UiResourceManager.INSTANCE.getStyle(document.style);
         List<DeclaredWidget> definitions = new ArrayList<>();
         List<TemplateListState> listStates = new ArrayList<>();
+        Map<String, JsonObject> resourceTemplates = null;
         WidgetContext context = new WidgetContext(minecraft, this, document, widgetRegistry);
         try {
             int index = 0;
@@ -970,7 +971,10 @@ public class AnchorScreen extends Screen implements UiStateHost {
                     BoundData items = BoundData.parse(element.settings, "items", new JsonArray(), DataBindingSpec.Kind.LIST);
                     JsonArray rows = items.get(context).getAsJsonArray();
                     listStates.add(new TemplateListState(items, context, rows.deepCopy()));
-                    for (TemplateListExpander.Entry row : TemplateListExpander.expand(element.settings, rows, listId, UiResourceManager.INSTANCE.getDefinitions().exportForResolution())) {
+                    if (resourceTemplates == null) {
+                        resourceTemplates = UiResourceManager.INSTANCE.getDefinitions().exportForResolution();
+                    }
+                    for (TemplateListExpander.Entry row : TemplateListExpander.expand(element.settings, rows, listId, resourceTemplates)) {
                         UiDocument.WidgetDefinition rowElement = new UiDocument.WidgetDefinition(row.settings());
                         String rowId = WidgetIds.id(rowElement.id, document.namespace);
                         widgetItemContexts.put(rowId, row.itemContext());

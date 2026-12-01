@@ -165,7 +165,7 @@ public final class AnchorHudManager {
     }
 
     public List<ResourceLocation> getAvailableHuds() {
-        return UiResourceManager.INSTANCE.getHudDocuments().keySet().stream().sorted(Comparator.comparing(ResourceLocation::toString)).toList();
+        return UiResourceManager.INSTANCE.getHudIds().stream().sorted(Comparator.comparing(ResourceLocation::toString)).toList();
     }
 
     public void selectDefaultHud() {
@@ -173,8 +173,8 @@ public final class AnchorHudManager {
             return;
         }
         for (ResourceLocation id : getAvailableHuds()) {
-            UiResourceManager.HudDocument hud = UiResourceManager.INSTANCE.getHudDocuments().get(id);
-            if (!hud.testOnly() || enabledTestGroups.contains(hud.testGroup())) {
+            UiResourceManager.HudMetadata hud = UiResourceManager.INSTANCE.getHudMetadata(id);
+            if (hud != null && (!hud.testOnly() || enabledTestGroups.contains(hud.testGroup()))) {
                 activeUserHud = id;
                 return;
             }
@@ -182,7 +182,7 @@ public final class AnchorHudManager {
     }
 
     public void setActiveUserHud(ResourceLocation id) {
-        if (id != null && !UiResourceManager.INSTANCE.getHudDocuments().containsKey(id)) {
+        if (id != null && !UiResourceManager.INSTANCE.hasHud(id)) {
             throw new IllegalArgumentException("Unknown HUD: " + id);
         }
         activeUserHud = id;
@@ -595,7 +595,7 @@ public final class AnchorHudManager {
             lastSaveError = "HUD editor is not initialized";
             return null;
         }
-        if (activeUserHud != null && !UiResourceManager.INSTANCE.getHudDocuments().containsKey(activeUserHud)) {
+        if (activeUserHud != null && !UiResourceManager.INSTANCE.hasHud(activeUserHud)) {
             lastSaveError = "The selected HUD is no longer available";
             return null;
         }
@@ -772,14 +772,7 @@ public final class AnchorHudManager {
     }
 
     private JsonArray sourceAnimations(String id) {
-        for (var entry : UiResourceManager.INSTANCE.getHudDocuments().values()) {
-            for (UiDocument.WidgetDefinition element : entry.entity().entities) {
-                if (id.equals(element.id)) {
-                    return entry.entity().animations.deepCopy();
-                }
-            }
-        }
-        return new JsonArray();
+        return UiResourceManager.INSTANCE.getHudAnimationsForWidget(id);
     }
 
     public boolean setPreviewAnimations(String id, JsonArray tracks) {
@@ -1182,25 +1175,11 @@ public final class AnchorHudManager {
 
         List<Description> declared = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
-        var hudSources = UiResourceManager.INSTANCE.getHudDocuments().entrySet().stream().sorted(Comparator.comparing(entry -> entry.getKey().toString())).toList();
-        for (var sourceEntry : hudSources) {
+        var hudSources = UiResourceManager.INSTANCE.getHudSources(enabledTestGroups);
+        widgetOwners.putAll(hudSources.owners());
+        for (var sourceEntry : hudSources.documents()) {
             ResourceLocation source = sourceEntry.getKey();
             UiResourceManager.HudDocument hud = sourceEntry.getValue();
-            for (int i = 0; i < hud.entity().entities.size(); i++) {
-                UiDocument.WidgetDefinition element = hud.entity().entities.get(i);
-                try {
-                    String id = WidgetIds.id(element.id.isBlank() ? element.type.getPath().replace('/', '_') + "_" + i : element.id, hud.entity().namespace);
-                    widgetOwners.putIfAbsent(id, source);
-                } catch (IllegalArgumentException ignored) {
-                }
-            }
-        }
-        for (var sourceEntry : hudSources) {
-            ResourceLocation source = sourceEntry.getKey();
-            UiResourceManager.HudDocument hud = sourceEntry.getValue();
-            if (hud.testOnly() && !enabledTestGroups.contains(hud.testGroup())) {
-                continue;
-            }
             int index = 0;
             for (UiDocument.WidgetDefinition element : hud.entity().entities) {
                 String defaultId = element.type.getPath().replace('/', '_') + "_" + index;
@@ -1228,7 +1207,7 @@ public final class AnchorHudManager {
                 }
                 JsonObject settings = entry.getValue();
                 ResourceLocation owner = hudOwner(settings);
-                if (owner != null && !UiResourceManager.INSTANCE.getHudDocuments().containsKey(owner)) {
+                if (owner != null && !UiResourceManager.INSTANCE.hasHud(owner)) {
                     continue;
                 }
                 if (owner != null) {

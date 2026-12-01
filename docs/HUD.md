@@ -88,7 +88,7 @@ NeoForge registers a layer after vanilla chat using `RegisterGuiLayersEvent`; Fa
 - Opening **chat** keeps the HUD visible; opening an inventory, pause menu or other screen hides it until normal gameplay resumes. The HUD editor draws its own interactive preview.
 - GUI size changes, resource reloads and switching worlds rebuild the HUD instances and bounds.
 - Rendering uses cached widgets. There are no server tick handlers or per-frame JSON parsing.
-- HUD widget factories receive `context.screen() == null`. Their default `context.item()` is `ItemStack.EMPTY`.
+- HUD widget factories receive `context.screen() == null`.
 - The normal HUD stays **display-only**. Mouse and keyboard input affect widget positioning only while the HUD editor is open; individual HUD widgets do not receive gameplay clicks.
 - A malformed or unknown widget factory is logged and skipped. Cyclic anchor references reject the shared layout, matching `AnchorLayout` behavior in normal screens.
 

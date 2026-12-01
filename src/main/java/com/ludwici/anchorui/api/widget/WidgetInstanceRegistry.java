@@ -1,6 +1,6 @@
 package com.ludwici.anchorui.api.widget;
 
-import com.ludwici.anchorui.api.LoreEntity;
+import com.ludwici.anchorui.api.UiDocument;
 import net.minecraft.client.gui.components.AbstractWidget;
 
 import java.util.LinkedHashMap;
@@ -9,7 +9,7 @@ import java.util.Optional;
 import java.util.Set;
 
 public final class WidgetInstanceRegistry {
-    private final Map<String, LoreEntity.UiElement> definitions = new LinkedHashMap<>();
+    private final Map<String, UiDocument.WidgetDefinition> definitions = new LinkedHashMap<>();
     private final Map<String, AbstractWidget> widgets = new LinkedHashMap<>();
 
     public void clear() {
@@ -17,7 +17,7 @@ public final class WidgetInstanceRegistry {
         widgets.clear();
     }
 
-    public void declare(String id, LoreEntity.UiElement element) {
+    public void declare(String id, UiDocument.WidgetDefinition element) {
         if (definitions.putIfAbsent(id, element) != null) {
             throw new IllegalArgumentException("Duplicate widget id: " + id);
         }
@@ -32,7 +32,7 @@ public final class WidgetInstanceRegistry {
         }
     }
 
-    public Optional<LoreEntity.UiElement> definition(String id) {
+    public Optional<UiDocument.WidgetDefinition> definition(String id) {
         return Optional.ofNullable(definitions.get(id));
     }
 

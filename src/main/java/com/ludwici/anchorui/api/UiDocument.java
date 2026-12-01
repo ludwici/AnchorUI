@@ -11,28 +11,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.LinkedHashMap;
 
-public class LoreEntity {
-    public final String title;
-    public final String item;
-    public final String model;
+public class UiDocument {
     public final String style;
-    public final float scale;
     public final String namespace;
     public final JsonElement onOpen;
     public final JsonElement onClose;
     public final JsonObject initialState;
     public final JsonArray animations;
-    public final boolean hasExplicitWidgets;
-    public final List<LoreComponent> components = new ArrayList<>();
-    public final List<UiElement> entities = new ArrayList<>();
-    public final Map<String, String> widgetParents = new LinkedHashMap<>();
+    public final List<WidgetDefinition> entities;
+    public final Map<String, String> widgetParents;
+    private final JsonObject source;
 
-    public LoreEntity(JsonObject root) {
+    public UiDocument(JsonObject root) {
         this(root, "anchorui");
     }
 
-    public LoreEntity(JsonObject root, String namespace) {
+    public UiDocument(JsonObject root, String namespace) {
         this.namespace = namespace;
+        source = root.deepCopy();
         if (root.has("state") && !root.get("state").isJsonObject()) {
             throw new IllegalArgumentException("Screen 'state' must be a JSON object");
         }
@@ -46,51 +42,43 @@ public class LoreEntity {
         animations = root.has("animations") ? root.getAsJsonArray("animations").deepCopy() : new JsonArray();
         onOpen = root.has("onOpen") ? root.get("onOpen").deepCopy() : null;
         onClose = root.has("onClose") ? root.get("onClose").deepCopy() : null;
-        this.hasExplicitWidgets = root.has("entities");
-        title = GsonHelper.getAsString(root, "title", "");
-        item = GsonHelper.getAsString(root, "item", "");
-        model = GsonHelper.getAsString(root, "model", "");
         style = GsonHelper.getAsString(root, "style", "anchorui:style/default");
-        scale = GsonHelper.getAsFloat(root, "scale", 1.0F);
-        if (root.has("lore")) {
-            for (var entry : GsonHelper.getAsJsonArray(root, "lore")) {
-                components.add(new LoreComponent(entry.getAsJsonObject()));
-            }
-        }
+        Map<String, String> parents = new LinkedHashMap<>();
         if (root.has("widgetParents")) {
             JsonObject parentDefinitions = GsonHelper.getAsJsonObject(root, "widgetParents");
             for (var entry : parentDefinitions.entrySet()) {
-                widgetParents.put(entry.getKey(), entry.getValue().getAsString());
+                parents.put(entry.getKey(), entry.getValue().getAsString());
             }
         }
+        widgetParents = Map.copyOf(parents);
+        List<WidgetDefinition> elements = new ArrayList<>();
         if (root.has("entities")) {
             for (var entry : GsonHelper.getAsJsonArray(root, "entities")) {
-                entities.add(new UiElement(entry.getAsJsonObject()));
+                elements.add(new WidgetDefinition(entry.getAsJsonObject()));
             }
         }
+        entities = List.copyOf(elements);
     }
 
-    public static class UiElement {
+    public UiDocument copy() {
+        return new UiDocument(source, namespace);
+    }
+
+    public static class WidgetDefinition {
         public final ResourceLocation type;
         public final String id;
         public final String text;
         public final String path;
         public final float scale;
         public final JsonObject settings;
-        public final List<LoreComponent> lore = new ArrayList<>();
 
-        public UiElement(JsonObject root) {
+        public WidgetDefinition(JsonObject root) {
             type = WidgetTypeIds.parse(GsonHelper.getAsString(root, "type"));
             id = GsonHelper.getAsString(root, "id", "");
             text = root.has("text") && root.get("text").isJsonPrimitive() && root.get("text").getAsJsonPrimitive().isString() ? root.get("text").getAsString() : "";
             path = GsonHelper.getAsString(root, "path", "");
             scale = GsonHelper.getAsFloat(root, "scale", 1.0F);
             settings = root.deepCopy();
-            if (root.has("lore")) {
-                for (var entry : GsonHelper.getAsJsonArray(root, "lore")) {
-                    lore.add(new LoreComponent(entry.getAsJsonObject()));
-                }
-            }
         }
     }
 }

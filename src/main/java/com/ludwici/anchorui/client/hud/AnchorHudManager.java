@@ -5,7 +5,7 @@ import com.google.gson.JsonArray;
 import com.ludwici.anchorui.api.animation.UiAnimationSpec;
 import com.ludwici.anchorui.client.gui.editor.AnimationInspectorControls;
 import com.ludwici.anchorui.AnchorUI;
-import com.ludwici.anchorui.api.LoreEntity;
+import com.ludwici.anchorui.api.UiDocument;
 import com.ludwici.anchorui.api.animation.UiAnimationSpec;
 import com.ludwici.anchorui.api.condition.BoundCondition;
 import com.ludwici.anchorui.api.layout.AnchorLayout;
@@ -20,7 +20,7 @@ import com.ludwici.anchorui.client.gui.editor.WidgetListPanel;
 import com.ludwici.anchorui.api.layout.ContainerScroll;
 import com.ludwici.anchorui.api.layout.WidgetContainers;
 import com.ludwici.anchorui.api.layout.WidgetTransforms;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.api.style.ElementAnchor;
 import com.ludwici.anchorui.api.style.PositionElement;
 import com.ludwici.anchorui.api.style.PaddingElement;
@@ -29,7 +29,7 @@ import com.ludwici.anchorui.api.widget.WidgetConfigException;
 import com.ludwici.anchorui.api.widget.WidgetContext;
 import com.ludwici.anchorui.api.widget.WidgetIds;
 import com.ludwici.anchorui.api.widget.WidgetInstanceRegistry;
-import com.ludwici.anchorui.client.LoreLoader;
+import com.ludwici.anchorui.client.UiResourceManager;
 import com.ludwici.anchorui.client.UserUiStorage;
 import com.ludwici.anchorui.client.gui.AnchoredWidget;
 import com.ludwici.anchorui.client.gui.WidgetAnimation;
@@ -43,7 +43,6 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -77,10 +76,10 @@ public final class AnchorHudManager {
         }
     }
 
-    private record Description(String id, LoreEntity entity, LoreEntity.UiElement element) {
+    private record Description(String id, UiDocument entity, UiDocument.WidgetDefinition element) {
     }
 
-    private record PlacedWidget(String id, AbstractWidget widget, LoreStyle.Element style, PositionElement position,
+    private record PlacedWidget(String id, AbstractWidget widget, UiStyle.Element style, PositionElement position,
                                 boolean baseVisible, boolean baseActive, WidgetContext context,
                                 BoundCondition visibleWhen, BoundCondition enabledWhen, String containerParent,
                                 boolean clipChildren, WidgetTransforms.Group group, ContainerLayout.AutoSize autoSize,
@@ -166,7 +165,7 @@ public final class AnchorHudManager {
     }
 
     public List<ResourceLocation> getAvailableHuds() {
-        return LoreLoader.INSTANCE.getHudDocuments().keySet().stream().sorted(Comparator.comparing(ResourceLocation::toString)).toList();
+        return UiResourceManager.INSTANCE.getHudDocuments().keySet().stream().sorted(Comparator.comparing(ResourceLocation::toString)).toList();
     }
 
     public void selectDefaultHud() {
@@ -174,7 +173,7 @@ public final class AnchorHudManager {
             return;
         }
         for (ResourceLocation id : getAvailableHuds()) {
-            LoreLoader.HudDocument hud = LoreLoader.INSTANCE.getHudDocuments().get(id);
+            UiResourceManager.HudDocument hud = UiResourceManager.INSTANCE.getHudDocuments().get(id);
             if (!hud.testOnly() || enabledTestGroups.contains(hud.testGroup())) {
                 activeUserHud = id;
                 return;
@@ -183,7 +182,7 @@ public final class AnchorHudManager {
     }
 
     public void setActiveUserHud(ResourceLocation id) {
-        if (id != null && !LoreLoader.INSTANCE.getHudDocuments().containsKey(id)) {
+        if (id != null && !UiResourceManager.INSTANCE.getHudDocuments().containsKey(id)) {
             throw new IllegalArgumentException("Unknown HUD: " + id);
         }
         activeUserHud = id;
@@ -768,7 +767,7 @@ public final class AnchorHudManager {
             lastSaveError = "HUD editor is not initialized";
             return null;
         }
-        if (activeUserHud != null && !LoreLoader.INSTANCE.getHudDocuments().containsKey(activeUserHud)) {
+        if (activeUserHud != null && !UiResourceManager.INSTANCE.getHudDocuments().containsKey(activeUserHud)) {
             lastSaveError = "The selected HUD is no longer available";
             return null;
         }
@@ -911,7 +910,7 @@ public final class AnchorHudManager {
     public List<AppearanceInspectorControls.Control> getAppearanceControls(String id) {
         for (PlacedWidget placed : widgets) {
             if (placed.id().equals(id)) {
-                LoreEntity.UiElement definition = registry.definition(id).orElse(null);
+                UiDocument.WidgetDefinition definition = registry.definition(id).orElse(null);
                 if (definition == null) {
                     return List.of();
                 }
@@ -933,7 +932,7 @@ public final class AnchorHudManager {
     public JsonArray getDefaultAnimations(String id) {
         for (PlacedWidget placed : widgets) {
             if (placed.id().equals(id)) {
-                LoreEntity.UiElement definition = registry.definition(id).orElse(null);
+                UiDocument.WidgetDefinition definition = registry.definition(id).orElse(null);
                 JsonObject settings = sourceSettingsById.getOrDefault(id, placed.style().resolvedSettings);
                 if (settings.has("animations")) {
                     return UiAnimationSpec.array(settings);
@@ -945,8 +944,8 @@ public final class AnchorHudManager {
     }
 
     private JsonArray sourceAnimations(String id) {
-        for (var entry : LoreLoader.INSTANCE.getHudDocuments().values()) {
-            for (LoreEntity.UiElement element : entry.entity().entities) {
+        for (var entry : UiResourceManager.INSTANCE.getHudDocuments().values()) {
+            for (UiDocument.WidgetDefinition element : entry.entity().entities) {
                 if (id.equals(element.id)) {
                     return entry.entity().animations.deepCopy();
                 }
@@ -1220,7 +1219,7 @@ public final class AnchorHudManager {
             vanillaHandles = List.copyOf(references);
             vanillaSnapshot = snapshot;
         }
-        long revision = LoreLoader.INSTANCE.getRevision();
+        long revision = UiResourceManager.INSTANCE.getRevision();
         if (builtRevision != revision || builtWidth != width || builtHeight != height || builtLevel != minecraft.level || !builtTestGroups.equals(enabledTestGroups)) {
             rebuild(minecraft, width, height, revision);
         } else if (geometryChanged) {
@@ -1358,12 +1357,12 @@ public final class AnchorHudManager {
 
         List<Description> declared = new ArrayList<>();
         List<String> warnings = new ArrayList<>();
-        var hudSources = LoreLoader.INSTANCE.getHudDocuments().entrySet().stream().sorted(Comparator.comparing(entry -> entry.getKey().toString())).toList();
+        var hudSources = UiResourceManager.INSTANCE.getHudDocuments().entrySet().stream().sorted(Comparator.comparing(entry -> entry.getKey().toString())).toList();
         for (var sourceEntry : hudSources) {
             ResourceLocation source = sourceEntry.getKey();
-            LoreLoader.HudDocument hud = sourceEntry.getValue();
+            UiResourceManager.HudDocument hud = sourceEntry.getValue();
             for (int i = 0; i < hud.entity().entities.size(); i++) {
-                LoreEntity.UiElement element = hud.entity().entities.get(i);
+                UiDocument.WidgetDefinition element = hud.entity().entities.get(i);
                 try {
                     String id = WidgetIds.id(element.id.isBlank() ? element.type.getPath().replace('/', '_') + "_" + i : element.id, hud.entity().namespace);
                     widgetOwners.putIfAbsent(id, source);
@@ -1373,12 +1372,12 @@ public final class AnchorHudManager {
         }
         for (var sourceEntry : hudSources) {
             ResourceLocation source = sourceEntry.getKey();
-            LoreLoader.HudDocument hud = sourceEntry.getValue();
+            UiResourceManager.HudDocument hud = sourceEntry.getValue();
             if (hud.testOnly() && !enabledTestGroups.contains(hud.testGroup())) {
                 continue;
             }
             int index = 0;
-            for (LoreEntity.UiElement element : hud.entity().entities) {
+            for (UiDocument.WidgetDefinition element : hud.entity().entities) {
                 String defaultId = element.type.getPath().replace('/', '_') + "_" + index;
                 try {
                     String id = WidgetIds.id(element.id.isBlank() ? defaultId : element.id, hud.entity().namespace);
@@ -1404,16 +1403,16 @@ public final class AnchorHudManager {
                 }
                 JsonObject settings = entry.getValue();
                 ResourceLocation owner = hudOwner(settings);
-                if (owner != null && !LoreLoader.INSTANCE.getHudDocuments().containsKey(owner)) {
+                if (owner != null && !UiResourceManager.INSTANCE.getHudDocuments().containsKey(owner)) {
                     continue;
                 }
                 if (owner != null) {
                     widgetOwners.put(entry.getKey(), owner);
                 }
-                LoreEntity.UiElement element = new LoreEntity.UiElement(settings);
+                UiDocument.WidgetDefinition element = new UiDocument.WidgetDefinition(settings);
                 registry.declare(entry.getKey(), element);
                 String namespace = entry.getKey().substring(0, entry.getKey().indexOf(':'));
-                declared.add(new Description(entry.getKey(), new LoreEntity(new JsonObject(), namespace), element));
+                declared.add(new Description(entry.getKey(), new UiDocument(new JsonObject(), namespace), element));
             } catch (RuntimeException exception) {
                 warnings.add("Invalid editor-created HUD widget '" + entry.getKey() + "': " + exception.getMessage());
             }
@@ -1421,8 +1420,8 @@ public final class AnchorHudManager {
 
         List<PlacedWidget> created = new ArrayList<>();
         for (Description definition : declared) {
-            LoreEntity entity = definition.entity();
-            LoreEntity.UiElement element = definition.element();
+            UiDocument entity = definition.entity();
+            UiDocument.WidgetDefinition element = definition.element();
             var factory = AnchorWidgetRegistry.find(element.type).orElse(null);
             if (factory == null) {
                 warnings.add("Unknown HUD widget type '" + element.type + "' on element '" + definition.id() + "'");
@@ -1431,13 +1430,13 @@ public final class AnchorHudManager {
             try {
                 JsonObject effectiveSettings = currentOffsets().hasAppearanceOverrides(definition.id())
                         ? currentOffsets().widgetSettings(definition.id(), element.settings) : element.settings;
-                LoreEntity.UiElement visualElement = effectiveSettings == element.settings
-                        ? element : new LoreEntity.UiElement(effectiveSettings);
-                LoreStyle theme = LoreLoader.INSTANCE.getStyle(effectiveSettings.has("style") ? effectiveSettings.get("style").getAsString() : entity.style);
-                LoreStyle.Element style = theme.get(element.type, effectiveSettings);
-                LoreStyle.Element sourceStyle = effectiveSettings == element.settings ? style
-                        : LoreLoader.INSTANCE.getStyle(element.settings.has("style") ? element.settings.get("style").getAsString() : entity.style).get(element.type, element.settings);
-                WidgetContext context = new WidgetContext(minecraft, null, ItemStack.EMPTY, entity, registry);
+                UiDocument.WidgetDefinition visualElement = effectiveSettings == element.settings
+                        ? element : new UiDocument.WidgetDefinition(effectiveSettings);
+                UiStyle theme = UiResourceManager.INSTANCE.getStyle(effectiveSettings.has("style") ? effectiveSettings.get("style").getAsString() : entity.style);
+                UiStyle.Element style = theme.get(element.type, effectiveSettings);
+                UiStyle.Element sourceStyle = effectiveSettings == element.settings ? style
+                        : UiResourceManager.INSTANCE.getStyle(element.settings.has("style") ? element.settings.get("style").getAsString() : entity.style).get(element.type, element.settings);
+                WidgetContext context = new WidgetContext(minecraft, null, entity, registry);
                 AbstractWidget widget = factory.create(context, visualElement, style);
                 if (widget == null) {
                     warnings.add("HUD factory returned null for widget '" + definition.id() + "'");

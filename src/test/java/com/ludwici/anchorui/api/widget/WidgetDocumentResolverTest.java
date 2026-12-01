@@ -165,12 +165,7 @@ public class WidgetDocumentResolverTest {
     }
 
     @Test
-    public void legacyDocumentsKeepTheirOriginalFormat() {
-        JsonObject legacy = json("""
-                {"title":"Legacy title","lore":[{"desc":"Legacy lore"}]}
-                """);
-        JsonObject result = WidgetDocumentResolver.resolve(legacy, "anchorui", Map.of());
-        assertFalse(result.has("entities"));
+    public void missingOptionalImportsResolveToAnEmptyWidgetArray() {
         JsonObject emptyImports = json("""
                 {"imports":["missingmod:widget"]}
                 """);
@@ -226,7 +221,7 @@ public class WidgetDocumentResolverTest {
     }
 
     @Test
-    public void bundledAnchorDemoLoadsWithValidNamespacedModelId() {
+    public void bundledAnchorDemoLoadsWithValidNamespacedPanelId() {
         JsonObject document = resource("assets/anchorui/anchorui/test/anchors.json");
         JsonObject expanded = WidgetDocumentResolver.resolve(document, "anchorui", Map.of());
         var elements = expanded.getAsJsonArray("entities");

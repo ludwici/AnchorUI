@@ -3,7 +3,7 @@ package com.ludwici.anchorui.client.gui;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.ludwici.anchorui.api.widget.WidgetContext;
-import com.ludwici.anchorui.client.LoreLoader;
+import com.ludwici.anchorui.client.UiResourceManager;
 import net.minecraft.client.gui.GuiGraphics;
 
 public final class SelectOptionAppearance {
@@ -64,7 +64,7 @@ public final class SelectOptionAppearance {
         }
         JsonObject settings;
         if (choiceStyle.isJsonPrimitive() && choiceStyle.getAsJsonPrimitive().isString()) {
-            settings = LoreLoader.INSTANCE.getOptionStyle(choiceStyle.getAsString(), context.entity().namespace);
+            settings = UiResourceManager.INSTANCE.getOptionStyle(choiceStyle.getAsString(), context.entity().namespace);
         } else if (choiceStyle.isJsonObject()) {
             settings = choiceStyle.getAsJsonObject().deepCopy();
             if (settings.has("ref")) {
@@ -73,7 +73,7 @@ public final class SelectOptionAppearance {
                         || reference.getAsString().isBlank()) {
                     throw new IllegalArgumentException("Select option style ref must be a non-empty id");
                 }
-                JsonObject base = LoreLoader.INSTANCE.getOptionStyle(reference.getAsString(), context.entity().namespace);
+                JsonObject base = UiResourceManager.INSTANCE.getOptionStyle(reference.getAsString(), context.entity().namespace);
                 settings = merge(base, settings);
             }
             if (settings.has("anchorui:option")) {

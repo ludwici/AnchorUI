@@ -6,7 +6,7 @@ import com.ludwici.anchorui.api.layout.WidgetContainers;
 import com.ludwici.anchorui.api.style.ElementAnchor;
 import com.ludwici.anchorui.api.style.PositionElement;
 import com.ludwici.anchorui.client.hud.AnchorHudManager;
-import com.ludwici.anchorui.client.LoreLoader;
+import com.ludwici.anchorui.client.UiResourceManager;
 import com.ludwici.anchorui.client.hud.HudInspectorProperties;
 import com.ludwici.anchorui.client.hud.HudLayoutOffsets;
 import com.google.gson.JsonObject;
@@ -103,9 +103,9 @@ public final class AnchorScreenEditorScreen extends Screen {
     private final Map<Integer, AnimationAction> animationActions = new HashMap<>();
     private final Map<Integer, AnchorAction> anchorActions = new HashMap<>();
 
-    private final ItemLoreScreen target;
+    private final AnchorScreen target;
     private final WidgetListPanel widgetList;
-    private List<ItemLoreScreen.EditorHandle> frameHandles = List.of();
+    private List<AnchorScreen.EditorHandle> frameHandles = List.of();
     private List<WidgetListPanel.Entry> frameEntries = List.of();
     private final List<Button> controls = new ArrayList<>();
     private final EditorDropdown editorDropdown = new EditorDropdown();
@@ -130,7 +130,7 @@ public final class AnchorScreenEditorScreen extends Screen {
     private NativeContainerScrollPanel inspectorScrollBar;
     private int inspectorMouseX;
     private int inspectorMouseY;
-    private ItemLoreScreen.EditorHandle selected;
+    private AnchorScreen.EditorHandle selected;
     private int focusedAnchorIndex = -1;
     private Button hide;
     private Button parent;
@@ -160,7 +160,7 @@ public final class AnchorScreenEditorScreen extends Screen {
     private String status = "";
     private EditorExitConfirmation exitConfirmation;
 
-    public AnchorScreenEditorScreen(ItemLoreScreen target) {
+    public AnchorScreenEditorScreen(AnchorScreen target) {
         super(Component.literal("Anchor UI Screen Editor"));
         this.target = target;
         this.widgetList = new WidgetListPanel(target.editorNamespace());
@@ -315,7 +315,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         }
         selected = null;
         if (id != null) {
-            for (ItemLoreScreen.EditorHandle handle : target.editorHandles()) {
+            for (AnchorScreen.EditorHandle handle : target.editorHandles()) {
                 if (handle.id().equals(id)) {
                     selected = handle;
                     break;
@@ -326,12 +326,12 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private void refreshFrameHandles() {
-        List<ItemLoreScreen.EditorHandle> allHandles = target.editorHandles();
-        frameHandles = allHandles.stream().filter(ItemLoreScreen.EditorHandle::visible).toList();
+        List<AnchorScreen.EditorHandle> allHandles = target.editorHandles();
+        frameHandles = allHandles.stream().filter(AnchorScreen.EditorHandle::visible).toList();
         frameEntries = target.editorWidgetEntries();
         if (selected != null) {
-            ItemLoreScreen.EditorHandle current = null;
-            for (ItemLoreScreen.EditorHandle handle : allHandles) {
+            AnchorScreen.EditorHandle current = null;
+            for (AnchorScreen.EditorHandle handle : allHandles) {
                 if (handle.id().equals(selected.id())) {
                     current = handle;
                     break;
@@ -404,10 +404,10 @@ public final class AnchorScreenEditorScreen extends Screen {
         snapped = null;
     }
 
-    private ItemLoreScreen.EditorHandle hit(double x, double y) {
-        List<ItemLoreScreen.EditorHandle> handles = frameHandles;
+    private AnchorScreen.EditorHandle hit(double x, double y) {
+        List<AnchorScreen.EditorHandle> handles = frameHandles;
         for (int i = handles.size() - 1; i >= 0; i--) {
-            ItemLoreScreen.EditorHandle handle = handles.get(i);
+            AnchorScreen.EditorHandle handle = handles.get(i);
             AnchorLayout.Bounds b = handle.bounds();
             if (b.width() > 0 && b.height() > 0 && x >= b.x() && x < b.x() + b.width()
                     && y >= b.y() && y < b.y() + b.height()) {
@@ -417,9 +417,9 @@ public final class AnchorScreenEditorScreen extends Screen {
         return null;
     }
 
-    private ItemLoreScreen.EditorHandle hitParentPanel(double x, double y) {
+    private AnchorScreen.EditorHandle hitParentPanel(double x, double y) {
         for (int index = frameHandles.size() - 1; index >= 0; index--) {
-            ItemLoreScreen.EditorHandle handle = frameHandles.get(index);
+            AnchorScreen.EditorHandle handle = frameHandles.get(index);
             if (!target.editorIsContainer(handle.id()) || selected != null && selected.id().equals(handle.id())) {
                 continue;
             }
@@ -579,7 +579,7 @@ public final class AnchorScreenEditorScreen extends Screen {
             current = ("point".equals(action.field()) ? entry.point() : entry.anchor()).name();
         } else {
             options.add("screen");
-            for (ItemLoreScreen.EditorHandle handle : target.editorHandles()) {
+            for (AnchorScreen.EditorHandle handle : target.editorHandles()) {
                 if (!handle.id().equals(id) && !options.contains(handle.id())) {
                     options.add(handle.id());
                 }
@@ -681,7 +681,7 @@ public final class AnchorScreenEditorScreen extends Screen {
     protected void renderBlurredBackground(float partialTick) {
     }
 
-    boolean edits(ItemLoreScreen screen) {
+    boolean edits(AnchorScreen screen) {
         return target == screen;
     }
 
@@ -694,7 +694,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         inspectorMouseY = inspectorInteractive ? mouseY : Integer.MIN_VALUE;
         target.renderEditorPreview(graphics, partialTick);
         refreshFrameHandles();
-        for (ItemLoreScreen.EditorHandle handle : frameHandles) {
+        for (AnchorScreen.EditorHandle handle : frameHandles) {
             AnchorLayout.Bounds b = handle.bounds();
             int color = selected != null && selected.id().equals(handle.id()) ? SELECTED : OUTLINE;
             outline(graphics, b.x(), b.y(), b.width(), b.height(), color);
@@ -766,7 +766,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         PositionElement.Constraint constraint = anchors.get(focusedAnchorIndex);
         AnchorLayout.Bounds targetBounds = "screen".equals(constraint.relativeTo()) ? new AnchorLayout.Bounds(0, 0, width, height) : null;
         if (targetBounds == null) {
-            for (ItemLoreScreen.EditorHandle handle : frameHandles) {
+            for (AnchorScreen.EditorHandle handle : frameHandles) {
                 if (handle.id().equals(constraint.relativeTo())) {
                     targetBounds = handle.bounds();
                     break;
@@ -1050,7 +1050,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         inspectorSections.clearHeaders();
         animationActions.clear();
         anchorActions.clear();
-        EditorDiagnostics.Summary diagnostics = EditorDiagnostics.summarize(target.getLayoutError(), target.getLayoutWarnings(), LoreLoader.INSTANCE.getResourceIssues().stream().filter(issue -> issue.appliesToScreen(target.editorResourceId())).toList());
+        EditorDiagnostics.Summary diagnostics = EditorDiagnostics.summarize(target.getLayoutError(), target.getLayoutWarnings(), UiResourceManager.INSTANCE.getResourceIssues().stream().filter(issue -> issue.appliesToScreen(target.editorResourceId())).toList());
         if (inspectorTabs.active(EditorInspectorTabs.Page.MORE) && !diagnostics.empty()) {
             appendSection(lines, "diagnostics", diagnostics.title());
             if (inspectorSections.expanded("diagnostics")) {
@@ -1397,9 +1397,9 @@ public final class AnchorScreenEditorScreen extends Screen {
             snapped = null;
             return true;
         }
-        ItemLoreScreen.EditorHandle hit = hit(mouseX, mouseY);
+        AnchorScreen.EditorHandle hit = hit(mouseX, mouseY);
         if (pickingParent && selected != null) {
-            ItemLoreScreen.EditorHandle panel = hitParentPanel(mouseX, mouseY);
+            AnchorScreen.EditorHandle panel = hitParentPanel(mouseX, mouseY);
             chooseParentTarget(panel == null ? "screen" : panel.id());
             return true;
         }
@@ -1455,7 +1455,7 @@ public final class AnchorScreenEditorScreen extends Screen {
             snapped = new HudSnap.Result(desiredX, desiredY, null, null);
         } else {
             List<HudSnap.Widget> targets = new ArrayList<>();
-            for (ItemLoreScreen.EditorHandle handle : frameHandles) {
+            for (AnchorScreen.EditorHandle handle : frameHandles) {
                 AnchorLayout.Bounds b = handle.bounds();
                 targets.add(new HudSnap.Widget(handle.id(), handle.relativeTo(), b.x(), b.y(), b.width(), b.height(), handle.visible()));
             }

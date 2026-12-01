@@ -24,7 +24,6 @@ For registration signatures and lifecycle, read [Java extension API](JAVA_EXTENS
 | Row, column, flex sizing, grid, padding, clipping, scrolling | Panel `children`, `layout`, `autoSize`, `scroll` | [Visual widgets](VISUAL_WIDGETS.md) |
 | Health/XP/custom progress bars | `anchorui:progress`, bindings, skins, `sizeTransition` | [Visual widgets](VISUAL_WIDGETS.md), [Animations](ANIMATIONS.md) |
 | Repeated data-driven rows/cards | `anchorui:template_list`, named templates, item context, registered layouts; `data_list` for simple data | [Template lists](TEMPLATE_LIST.md) |
-| Item model / item lore | `anchorui:model`, `anchorui:list`; model renders an item, not an arbitrary player entity | [Custom widgets](CUSTOM_WIDGETS.md) |
 | Show/hide, enable/disable, alternative components | `visibleWhen`, `enabledWhen`, `anchorui:cases`, action guards | [Conditions](CONDITIONS.md) |
 | Switch screens / local tabs / expanded panels | `anchorui:open_screen`, `close_screen`, `set_state`, `toggle_state`, screen `state` and optional `stateHandoff` | [UI state](UI_STATE.md), [UI events](UI_EVENTS.md) |
 | Reusable styles and components | `style`, `ref`, `imports`, widget/template definitions | [Widget references](WIDGET_REFERENCES.md), [README](../README.md) |
@@ -94,18 +93,16 @@ assets/mymod/textures/gui/
 
 Use the public screen ID `mymod:phone` in commands and JSON navigation. Widget instance IDs are different from factory type IDs; short widget IDs resolve in the resource namespace. Refer to [Widget references](WIDGET_REFERENCES.md) for cross-mod references, reusable definitions and overrides. No old `lore/` path or extra game-root JSON loader is needed. The editor's user-created HUDs/screens and overrides are managed separately by AnchorUI.
 
-Test with `/anchorui screen open mymod:phone`, `/anchorui hud list`, F8 and F3+T. To open a resource screen from Java without issuing a command, reuse the same path as the built-in client command (run on the Minecraft client thread):
+Test with `/anchorui screen open mymod:phone`, `/anchorui hud list`, F8 and F3+T. Open a resource-defined screen through the client-only public API on the Minecraft client thread:
 
 ```java
-ResourceLocation id = ScreenIds.resolve("mymod:phone");
-LoreEntity entity = LoreLoader.INSTANCE.getData().get(id);
-if (entity != null) {
-    Minecraft minecraft = Minecraft.getInstance();
-    minecraft.setScreen(new ItemLoreScreen(minecraft.screen, ItemStack.EMPTY, entity, id));
-}
+import com.ludwici.anchorui.api.AnchorUIClient;
+import net.minecraft.resources.ResourceLocation;
+
+boolean opened = AnchorUIClient.openScreen(ResourceLocation.fromNamespaceAndPath("mymod", "phone"));
 ```
 
-Mojang-mapped imports: `com.ludwici.anchorui.client.ScreenIds`, `com.ludwici.anchorui.client.LoreLoader`, `com.ludwici.anchorui.api.LoreEntity`, `com.ludwici.anchorui.client.gui.ItemLoreScreen`, and Minecraft's `Minecraft`, `ResourceLocation`, `ItemStack`. Adapt the Minecraft imports to the consumer's mappings. The caller owns authorization and missing-screen handling. The internal resolved ID includes `screens/`; the public command/action ID does not need it.
+The overload `openScreen(id, JsonObject initialState)` overrides declared state keys before opening. Unknown keys and mismatched types are rejected; a missing resource returns false without replacing the current screen. Use `mymod:phone` or `mymod:screens/phone`. Callers on other threads must schedule work on the Minecraft client thread. Gameplay authorization remains the integrating mod's responsibility.
 
 ## 5. Java only for missing capabilities or actual mod state
 
@@ -124,6 +121,6 @@ See [Java extension API](JAVA_EXTENSION_API.md) for the full extension table and
 
 Both branches provide the core system and share the loader-independent scrollbar. Fabric additionally has `scaleFitScreen` / `scaleFitMargin` responsive scaling as described in its [Visual widgets](VISUAL_WIDGETS.md) page; verify before relying on it on NeoForge. Text shadow defaults to false on both; text clipping implementation can differ with loader rendering hooks. Do not assume every newer change in one branch already exists in the other.
 
-The HUD uses NeoForge's GUI layer event or Fabric's HUD render callback; do not assume identical overlay ordering. API is development-stage: inspect the target branch's actual registries, tests and build metadata when implementing a new integration. Useful source anchors: `Events` (built-in widgets), `WidgetTypeIds`, `MinecraftDataSources`, `ClientUiActions`, `PositionElement`, `LoreStyle.Element`, `DataBindingSpec`, `OptionalJsonDefaultsTest`.
+The HUD uses NeoForge's GUI layer event or Fabric's HUD render callback; do not assume identical overlay ordering. API is development-stage: inspect the target branch's actual registries, tests and build metadata when implementing a new integration. Useful source anchors: `Events` (built-in widgets), `WidgetTypeIds`, `MinecraftDataSources`, `ClientUiActions`, `PositionElement`, `UiStyle.Element`, `DataBindingSpec`, `OptionalJsonDefaultsTest`.
 
 For integration work, compile against the target loader and test the actual screen in Minecraft. The framework's unit tests cannot validate the consumer's visual layout, packet authorization or runtime compatibility. For AnchorUI changes verify CI on affected branches and the generated JAR. See [Test scenes](TEST_SCENES.md), [Resource reload](RESOURCE_RELOAD.md) and [Performance](PERFORMANCE.md).

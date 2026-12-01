@@ -1,7 +1,7 @@
 package com.ludwici.anchorui.client.gui.editor;
 
 import com.google.gson.JsonObject;
-import com.ludwici.anchorui.api.LoreEntity;
+import com.ludwici.anchorui.api.UiDocument;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +24,7 @@ public class EditorWidgetCreationTest {
             assertEquals(-8, first.getAsJsonObject("position").get("y").getAsInt());
             assertTrue(first.getAsJsonObject("size").get("width").getAsInt() > 0);
             assertTrue(first.getAsJsonObject("size").get("height").getAsInt() > 0);
-            assertEquals(ResourceLocation.parse(type), new LoreEntity.UiElement(first).type);
+            assertEquals(ResourceLocation.parse(type), new UiDocument.WidgetDefinition(first).type);
             first.addProperty("customState", true);
             assertFalse(second.has("customState"));
         }

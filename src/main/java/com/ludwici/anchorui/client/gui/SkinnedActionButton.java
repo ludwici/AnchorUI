@@ -1,7 +1,7 @@
 package com.ludwici.anchorui.client.gui;
 
 import com.google.gson.JsonObject;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.api.widget.WidgetContext;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -22,7 +22,7 @@ public final class SkinnedActionButton extends AbstractButton {
     private final int focusColor;
     private final int textColor;
 
-    public SkinnedActionButton(WidgetContext context, String label, LoreStyle.Element style,
+    public SkinnedActionButton(WidgetContext context, String label, UiStyle.Element style,
                                JsonObject settings, Consumer<SkinnedActionButton> onPress) {
         super(0, 0, style.size.width > 0 ? style.size.width : 120, style.size.height > 0 ? style.size.height : 20, Component.literal(label));
         this.context = context;

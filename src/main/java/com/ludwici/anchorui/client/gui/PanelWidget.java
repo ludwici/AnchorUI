@@ -1,7 +1,7 @@
 package com.ludwici.anchorui.client.gui;
 
 import com.google.gson.JsonObject;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.api.layout.RoundedPanelGeometry;
 
 import java.util.List;
@@ -20,7 +20,7 @@ public final class PanelWidget extends AnchoredWidget {
     private int cachedHeight = -1;
     private List<RoundedPanelGeometry.Band> cachedBands = List.of();
 
-    public PanelWidget(WidgetContext context, JsonObject settings, LoreStyle.Element style) {
+    public PanelWidget(WidgetContext context, JsonObject settings, UiStyle.Element style) {
         super(style.size.width > 0 ? style.size.width : 120, style.size.height > 0 ? style.size.height : 70, style);
         JsonObject appearance = style.resolvedSettings;
         fillColor = appearance.has("fillColor") ? WidgetColors.parse(GsonHelper.getAsString(appearance, "fillColor")) : style.background.color;

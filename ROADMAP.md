@@ -173,7 +173,6 @@ The completed functionality above does **not** imply finished visual consistency
 - [ ] In-game check: `stack_layout_demo` and `advanced_layout_demo` preserve F8 overrides, reflow on state changes, handle various GUI scales and keep scroll/clipping and focus correct.
 - [x] Separate test/anchor and RPG HUD toggles.
 - [x] Namespaced screen commands without showing the internal `screens/` path.
-- [ ] 3D model `scene4` off-screen positioning: **deferred**, not a release blocker.
 - [ ] Minor text vertical alignment observation: **deferred**, not a release blocker.
 
 ## 5. Explicitly outside the framework
@@ -240,7 +239,8 @@ AnchorUI provides reusable, JSON-driven tools for assembling Minecraft HUDs and 
 
 ## 8. Release preparation and post-release backlog
 
-- [ ] High: public client screen-opening API with initial state, resource ID validation and a documented stable extension boundary; protect loaded document snapshots from external mutation.
+- [x] Add public client screen-opening API with initial state and resource ID validation; protect published document snapshots from external mutation.
+- [ ] Complete the stable extension boundary and in-client API QA.
 - [ ] High: export F8-authored HUDs and screens as distributable JSON / resource packs.
 - [ ] Medium: shared HUD/screen editor architecture and removal of duplicated inspector/input handling (deferred).
 - [ ] Medium: separate intentionally broken test fixtures from public demos (deferred).

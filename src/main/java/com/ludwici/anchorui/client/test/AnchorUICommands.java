@@ -2,16 +2,15 @@ package com.ludwici.anchorui.client.test;
 
 import com.ludwici.anchorui.AnchorUI;
 import com.ludwici.anchorui.KeyRegistry;
-import com.ludwici.anchorui.api.LoreEntity;
+import com.ludwici.anchorui.api.UiDocument;
 import com.ludwici.anchorui.api.animation.UiAnimationTriggerRegistry;
-import com.ludwici.anchorui.client.LoreLoader;
+import com.ludwici.anchorui.client.UiResourceManager;
 import com.ludwici.anchorui.client.ScreenIds;
 import com.ludwici.anchorui.client.UserUiStorage;
 import com.ludwici.anchorui.client.hud.AnchorHudManager;
 import com.ludwici.anchorui.client.hud.AnchorHudEditorScreen;
-import com.ludwici.anchorui.client.gui.ItemLoreScreen;
+import com.ludwici.anchorui.api.AnchorUIClient;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import net.minecraft.client.Minecraft;
@@ -22,7 +21,7 @@ import net.minecraft.network.chat.Component;
 import java.util.concurrent.atomic.AtomicLong;
 import java.io.IOException;
 
-public final class AnchorUITestCommands {
+public final class AnchorUICommands {
     private static final AtomicLong TEST_PULSE_REVISION = new AtomicLong();
 
     static {
@@ -33,7 +32,7 @@ public final class AnchorUITestCommands {
     private static boolean pendingHudEditor;
     private static ResourceLocation pendingScreen;
 
-    private AnchorUITestCommands() {
+    private AnchorUICommands() {
     }
 
     public static void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
@@ -68,7 +67,7 @@ public final class AnchorUITestCommands {
         var screens = ClientCommandManager.literal("screen");
         var openScreen = ClientCommandManager.literal("open");
         openScreen.then(ClientCommandManager.argument("id", StringArgumentType.greedyString()).suggests((context, builder) -> {
-            LoreLoader.INSTANCE.getData().keySet().stream().filter(id -> id.getPath().startsWith("screens/")).map(ScreenIds::display).sorted().forEach(builder::suggest);
+            UiResourceManager.INSTANCE.getData().keySet().stream().filter(id -> id.getPath().startsWith("screens/")).map(ScreenIds::display).sorted().forEach(builder::suggest);
             return builder.buildFuture();
         }).executes(context -> queueScreen(StringArgumentType.getString(context, "id"))));
         screens.then(openScreen);
@@ -119,14 +118,12 @@ public final class AnchorUITestCommands {
 
     private static void openPendingScreen(ResourceLocation id) {
         Minecraft minecraft = Minecraft.getInstance();
-        LoreEntity entity = LoreLoader.INSTANCE.getData().get(id);
-        if (entity == null) {
+        if (!AnchorUIClient.openScreen(id)) {
             if (minecraft.player != null) {
                 minecraft.player.displayClientMessage(Component.literal("Anchor UI: screen '" + id + "' not found in client resources"), false);
             }
             return;
         }
-        minecraft.setScreen(new ItemLoreScreen(minecraft.screen, ItemStack.EMPTY, entity, id));
     }
 
     private static int queueHudEditor() {
@@ -138,7 +135,7 @@ public final class AnchorUITestCommands {
 
     private static int queueHudEditor(String rawId) {
         ResourceLocation id = UserUiStorage.resolve(UserUiStorage.Kind.HUD, rawId);
-        if (id == null || !LoreLoader.INSTANCE.getHudDocuments().containsKey(id)) {
+        if (id == null || !UiResourceManager.INSTANCE.getHudDocuments().containsKey(id)) {
             notifyPlayer("Anchor UI: HUD '" + rawId + "' was not found");
             return 0;
         }
@@ -169,21 +166,21 @@ public final class AnchorUITestCommands {
             return 0;
         }
         boolean registered = kind == UserUiStorage.Kind.HUD
-                ? LoreLoader.INSTANCE.getHudDocuments().containsKey(id)
-                : LoreLoader.INSTANCE.getData().containsKey(id);
+                ? UiResourceManager.INSTANCE.getHudDocuments().containsKey(id)
+                : UiResourceManager.INSTANCE.getData().containsKey(id);
         if (registered || UserUiStorage.exists(kind, id)) {
             notifyPlayer("Anchor UI: " + kind.name().toLowerCase(java.util.Locale.ROOT) + " '" + UserUiStorage.display(kind, id) + "' already exists");
             return 0;
         }
         try {
             UserUiStorage.create(kind, id);
-            LoreLoader.INSTANCE.refreshUserDocuments();
+            UiResourceManager.INSTANCE.refreshUserDocuments();
             registered = kind == UserUiStorage.Kind.HUD
-                    ? LoreLoader.INSTANCE.getHudDocuments().containsKey(id)
-                    : LoreLoader.INSTANCE.getData().containsKey(id);
+                    ? UiResourceManager.INSTANCE.getHudDocuments().containsKey(id)
+                    : UiResourceManager.INSTANCE.getData().containsKey(id);
             if (!registered) {
                 UserUiStorage.delete(kind, id);
-                LoreLoader.INSTANCE.refreshUserDocuments();
+                UiResourceManager.INSTANCE.refreshUserDocuments();
                 notifyPlayer("Anchor UI: new " + kind.name().toLowerCase(java.util.Locale.ROOT) + " could not be loaded");
                 return 0;
             }
@@ -219,12 +216,12 @@ public final class AnchorUITestCommands {
             } else if (id.equals(pendingScreen)) {
                 pendingScreen = null;
             }
-            LoreLoader.INSTANCE.refreshUserDocuments();
+            UiResourceManager.INSTANCE.refreshUserDocuments();
             notifyPlayer("Anchor UI: deleted " + kind.name().toLowerCase(java.util.Locale.ROOT) + " '" + UserUiStorage.display(kind, id) + "'");
             return Command.SINGLE_SUCCESS;
         } catch (IOException | RuntimeException exception) {
             AnchorUI.LOGGER.error("Failed to delete Anchor UI {}", kind, exception);
-            LoreLoader.INSTANCE.refreshUserDocuments();
+            UiResourceManager.INSTANCE.refreshUserDocuments();
             notifyPlayer("Anchor UI: delete failed: " + exception.getMessage());
             return 0;
         }
@@ -233,7 +230,7 @@ public final class AnchorUITestCommands {
     private static int listUi(UserUiStorage.Kind kind) {
         var ids = kind == UserUiStorage.Kind.HUD
                 ? AnchorHudManager.INSTANCE.getAvailableHuds()
-                : LoreLoader.INSTANCE.getData().keySet().stream().filter(id -> id.getPath().startsWith("screens/")).sorted(java.util.Comparator.comparing(ResourceLocation::toString)).toList();
+                : UiResourceManager.INSTANCE.getData().keySet().stream().filter(id -> id.getPath().startsWith("screens/")).sorted(java.util.Comparator.comparing(ResourceLocation::toString)).toList();
         notifyPlayer("Anchor UI: " + ids.size() + " " + (kind == UserUiStorage.Kind.HUD ? "HUD(s)" : "Screen(s)"));
         for (ResourceLocation id : ids) {
             notifyPlayer(" - " + UserUiStorage.display(kind, id) + (UserUiStorage.exists(kind, id) ? " (local)" : " (resource pack)"));
@@ -300,7 +297,7 @@ public final class AnchorUITestCommands {
 
     public static void openScene(TestScene scene) {
         Minecraft minecraft = Minecraft.getInstance();
-        LoreEntity entity = LoreLoader.INSTANCE.getData().get(scene.resource());
+        UiDocument entity = UiResourceManager.INSTANCE.getScreen(scene.resource());
         if (entity == null) {
             if (minecraft.player != null) {
                 minecraft.player.displayClientMessage(Component.literal("Anchor UI: сцена " + scene.id() + " не найдена. Проверь ресурсы и перезагрузи их (F3+T)."), false);

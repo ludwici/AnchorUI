@@ -1,19 +1,18 @@
 package com.ludwici.anchorui.client.test;
 
-import com.ludwici.anchorui.api.LoreEntity;
-import com.ludwici.anchorui.client.gui.ItemLoreScreen;
+import com.ludwici.anchorui.api.UiDocument;
+import com.ludwici.anchorui.client.gui.AnchorScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.ItemStack;
 import org.lwjgl.glfw.GLFW;
 
-public class TestSceneScreen extends ItemLoreScreen {
+public class TestSceneScreen extends AnchorScreen {
     private final TestScene scene;
     private boolean guides;
 
-    public TestSceneScreen(TestScene scene, LoreEntity entity) {
-        super(null, ItemStack.EMPTY, entity, scene.resource());
+    public TestSceneScreen(TestScene scene, UiDocument entity) {
+        super(null, entity, scene.resource());
         this.scene = scene;
     }
 
@@ -21,9 +20,9 @@ public class TestSceneScreen extends ItemLoreScreen {
     protected void init() {
         super.init();
         int center = width / 2;
-        addRenderableWidget(Button.builder(Component.literal("<"), button -> AnchorUITestCommands.openScene(scene.previous())).bounds(center - 95, height - 26, 28, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("<"), button -> AnchorUICommands.openScene(scene.previous())).bounds(center - 95, height - 26, 28, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), button -> onClose()).bounds(center - 62, height - 26, 124, 20).build());
-        addRenderableWidget(Button.builder(Component.literal(">"), button -> AnchorUITestCommands.openScene(scene.next())).bounds(center + 67, height - 26, 28, 20).build());
+        addRenderableWidget(Button.builder(Component.literal(">"), button -> AnchorUICommands.openScene(scene.next())).bounds(center + 67, height - 26, 28, 20).build());
     }
 
     @Override

@@ -10,9 +10,9 @@ import net.minecraft.network.chat.Component;
 import java.util.Map;
 import com.ludwici.anchorui.api.state.UiStateHost;
 import com.ludwici.anchorui.api.widget.WidgetContext;
-import com.ludwici.anchorui.client.LoreLoader;
+import com.ludwici.anchorui.client.UiResourceManager;
 import com.ludwici.anchorui.client.ScreenIds;
-import com.ludwici.anchorui.client.gui.ItemLoreScreen;
+import com.ludwici.anchorui.client.gui.AnchorScreen;
 import net.minecraft.resources.ResourceLocation;
 
 public final class ClientUiActions {
@@ -40,13 +40,13 @@ public final class ClientUiActions {
                 if (context.screen() == null || context.minecraft().screen != context.screen()) {
                     return;
                 }
-                var doc = LoreLoader.INSTANCE.getData().get(id);
+                var doc = UiResourceManager.INSTANCE.getScreen(id);
                 if (doc == null) {
                     navigationError(context, "Unknown target screen '" + ScreenIds.display(id) + "'");
                     return;
                 }
                 try {
-                    ItemLoreScreen destination = new ItemLoreScreen(context.screen(), context.item(), doc, id);
+                    AnchorScreen destination = new AnchorScreen(context.screen(), doc, id);
                     if (!handoff.isEmpty()) {
                         UiStateHandoff.copy(screenState(context), destination.uiState(), handoff);
                     }

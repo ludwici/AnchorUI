@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class LoreParser {
+public class RichTextParser {
     private static class Tag {
         String name;
         Map<String, Object> attrs;
@@ -18,8 +18,8 @@ public class LoreParser {
         }
     }
 
-    public static List<LorePiece> parse(String input) {
-        List<LorePiece> result = new ArrayList<>();
+    public static List<RichTextPiece> parse(String input) {
+        List<RichTextPiece> result = new ArrayList<>();
         Deque<Tag> tagStack = new ArrayDeque<>();
 
         int i = 0;
@@ -28,7 +28,7 @@ public class LoreParser {
         while (i < input.length()) {
             if (input.charAt(i) == '<') {
                 if (currentText.length() > 0) {
-                    result.add(new LorePiece(currentText.toString(), mergeTags(tagStack)));
+                    result.add(new RichTextPiece(currentText.toString(), mergeTags(tagStack)));
                     currentText.setLength(0);
                 }
 
@@ -58,15 +58,15 @@ public class LoreParser {
         }
 
         if (currentText.length() > 0) {
-            result.add(new LorePiece(currentText.toString(), mergeTags(tagStack)));
+            result.add(new RichTextPiece(currentText.toString(), mergeTags(tagStack)));
         }
 
         return result;
     }
 
-    public static Component toComponent(List<LorePiece> pieces) {
+    public static Component toComponent(List<RichTextPiece> pieces) {
         MutableComponent result = Component.empty();
-        for (LorePiece piece : pieces) {
+        for (RichTextPiece piece : pieces) {
             result.append(Component.literal(piece.text).withStyle(piece.getStyle()));
         }
         return result;

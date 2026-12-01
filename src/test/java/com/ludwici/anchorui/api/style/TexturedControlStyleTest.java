@@ -42,7 +42,7 @@ public class TexturedControlStyleTest {
                   }
                 }
                 """).getAsJsonObject();
-        LoreStyle.Element resolved = new LoreStyle(style).get(ResourceLocation.fromNamespaceAndPath("anchorui", "checkbox"), overrides);
+        UiStyle.Element resolved = new UiStyle(style).get(ResourceLocation.fromNamespaceAndPath("anchorui", "checkbox"), overrides);
         JsonObject textures = resolved.resolvedSettings.getAsJsonObject("textures");
         assertEquals("mymod:textures/gui/overridden_on.png", textures.getAsJsonObject("indicator").get("on").getAsString());
         assertEquals("mymod:textures/gui/off.png", textures.getAsJsonObject("indicator").get("off").getAsString());

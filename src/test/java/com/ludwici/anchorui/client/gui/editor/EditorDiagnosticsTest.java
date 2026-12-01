@@ -1,6 +1,6 @@
 package com.ludwici.anchorui.client.gui.editor;
 
-import com.ludwici.anchorui.client.LoreResourceCompiler;
+import com.ludwici.anchorui.client.UiResourceCompiler;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
@@ -50,9 +50,9 @@ public class EditorDiagnosticsTest {
     }
     @Test
     public void includesOnlyRelevantResourceErrorsAndPreservesSeverity() {
-        LoreResourceCompiler.Issue screen = new LoreResourceCompiler.Issue(LoreResourceCompiler.Severity.ERROR, ResourceLocation.parse("othermod:screens/failed"), "Invalid entities", null);
-        LoreResourceCompiler.Issue hud = new LoreResourceCompiler.Issue(LoreResourceCompiler.Severity.ERROR, ResourceLocation.parse("othermod:hud/failed"), "Invalid HUD state", null);
-        LoreResourceCompiler.Issue template = new LoreResourceCompiler.Issue(LoreResourceCompiler.Severity.WARNING, ResourceLocation.parse("othermod:templates/shared"), "Overrides widgets definition", null);
+        UiResourceCompiler.Issue screen = new UiResourceCompiler.Issue(UiResourceCompiler.Severity.ERROR, ResourceLocation.parse("othermod:screens/failed"), "Invalid entities", null);
+        UiResourceCompiler.Issue hud = new UiResourceCompiler.Issue(UiResourceCompiler.Severity.ERROR, ResourceLocation.parse("othermod:hud/failed"), "Invalid HUD state", null);
+        UiResourceCompiler.Issue template = new UiResourceCompiler.Issue(UiResourceCompiler.Severity.WARNING, ResourceLocation.parse("othermod:templates/shared"), "Overrides widgets definition", null);
         assertTrue(screen.appliesToScreen(ResourceLocation.parse("othermod:screens/failed")));
         assertFalse(screen.appliesToScreen(ResourceLocation.parse("othermod:screens/different")));
         assertFalse(screen.appliesToHud());

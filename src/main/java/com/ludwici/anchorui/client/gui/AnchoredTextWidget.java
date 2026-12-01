@@ -1,7 +1,7 @@
 package com.ludwici.anchorui.client.gui;
 
-import com.ludwici.anchorui.api.LoreParser;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.RichTextParser;
+import com.ludwici.anchorui.api.style.UiStyle;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -23,19 +23,19 @@ public class AnchoredTextWidget extends AnchoredWidget {
     private final boolean multiline;
     private final int lineHeight;
 
-    public AnchoredTextWidget(String text, Font font, LoreStyle.Element style) {
-        this(LoreParser.parseComponent(text), font, style, null);
+    public AnchoredTextWidget(String text, Font font, UiStyle.Element style) {
+        this(RichTextParser.parseComponent(text), font, style, null);
     }
 
-    public AnchoredTextWidget(String text, Font font, LoreStyle.Element style, Screen screen) {
-        this(LoreParser.parseComponent(text), font, style, screen);
+    public AnchoredTextWidget(String text, Font font, UiStyle.Element style, Screen screen) {
+        this(RichTextParser.parseComponent(text), font, style, screen);
     }
 
-    public AnchoredTextWidget(Component message, Font font, LoreStyle.Element style) {
+    public AnchoredTextWidget(Component message, Font font, UiStyle.Element style) {
         this(message, font, style, null);
     }
 
-    public AnchoredTextWidget(Component message, Font font, LoreStyle.Element style, Screen screen) {
+    public AnchoredTextWidget(Component message, Font font, UiStyle.Element style, Screen screen) {
         super(measureWidth(message, font, style), measureHeight(message, font, style), style);
         this.font = font;
         this.screen = screen;
@@ -51,11 +51,11 @@ public class AnchoredTextWidget extends AnchoredWidget {
         }
     }
 
-    private static boolean isMultiline(Component message, LoreStyle.Element style) {
+    private static boolean isMultiline(Component message, UiStyle.Element style) {
         return style.textWrap || message.getString().contains("\n");
     }
 
-    private static int measureWidth(Component message, Font font, LoreStyle.Element style) {
+    private static int measureWidth(Component message, Font font, UiStyle.Element style) {
         if (style.size.width > 0) {
             return style.size.width;
         }
@@ -69,7 +69,7 @@ public class AnchoredTextWidget extends AnchoredWidget {
         return max + style.padding.left + style.padding.right;
     }
 
-    private static int measureHeight(Component message, Font font, LoreStyle.Element style) {
+    private static int measureHeight(Component message, Font font, UiStyle.Element style) {
         if (style.size.height > 0) {
             return style.size.height;
         }
@@ -157,7 +157,7 @@ public class AnchoredTextWidget extends AnchoredWidget {
     }
 
     private void renderRichTooltip(GuiGraphics graphics, Style hovered, int mouseX, int mouseY) {
-        if (screen instanceof ItemLoreScreen ui) {
+        if (screen instanceof AnchorScreen ui) {
             ui.queueRichTextTooltip(hovered);
         } else {
             graphics.renderComponentHoverEffect(font, hovered, mouseX, mouseY);

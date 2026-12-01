@@ -1,9 +1,8 @@
 {
-  "item": "minecraft:amethyst_shard",
   "style": "anchorui:style/default",
   "entities": [
     {
-      "type": "anchorui:model",
+      "type": "anchorui:panel",
       "id": "model",
       "text": "",
       "position": {
@@ -26,14 +25,12 @@
       "background": {
         "color": "AA284D67"
       },
-      "color": "#FFFFFF",
-      "path": "minecraft:amethyst_shard",
-      "scale": 4
+      "color": "#FFFFFF"
     },
     {
-      "type": "anchorui:list",
+      "type": "anchorui:text",
       "id": "rich",
-      "text": "",
+      "text": "<b>Bold text</b> and <i>italic text</i>.\n\n<u>Underlined</u> text. Hover <t id=\"Anchor UI tooltip works\"><u>this phrase</u></t> for a tooltip.\n\nWord wrapping: a deliberately long sentence that must break into multiple lines inside this column.\n\n??????",
       "position": {
         "point": "TOPLEFT",
         "anchor": "TOPRIGHT",
@@ -55,21 +52,7 @@
         "color": "AA363843"
       },
       "color": "#FFFFFF",
-      "lore": [
-        {
-          "desc": "<b>Bold text</b> and <i>italic text</i>."
-        },
-        {
-          "desc": "<u>Underlined</u> text. Hover <t id=\"Anchor UI tooltip works\"><u>this phrase</u></t> for a tooltip."
-        },
-        {
-          "desc": "Word wrapping: a deliberately long sentence that must break into multiple lines inside this column."
-        },
-        {
-          "desc": "Hidden entry: tooltip should not reveal this.",
-          "hidden": true
-        }
-      ]
+      "wrap": true
     }
   ]
 }

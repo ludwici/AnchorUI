@@ -2,8 +2,8 @@ package com.ludwici.anchorui.client;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.ludwici.anchorui.api.LoreEntity;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.UiDocument;
+import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.api.widget.WidgetDefinitionRegistry;
 import com.ludwici.anchorui.api.widget.WidgetDocumentResolver;
 import com.ludwici.anchorui.api.widget.WidgetIds;
@@ -19,7 +19,7 @@ import java.util.Map;
  * Builds a complete, isolated resource snapshot before the reload listener publishes it.
  * A broken resource is reported without preventing unrelated screens and HUDs from loading.
  */
-public final class LoreResourceCompiler {
+public final class UiResourceCompiler {
     public enum Severity {
         WARNING, ERROR
     }
@@ -43,8 +43,8 @@ public final class LoreResourceCompiler {
         }
     }
 
-    public record Snapshot(Map<ResourceLocation, LoreEntity> screens, Map<ResourceLocation, LoreStyle> styles,
-                           WidgetDefinitionRegistry definitions, Map<ResourceLocation, LoreLoader.HudDocument> huds,
+    public record Snapshot(Map<ResourceLocation, UiDocument> screens, Map<ResourceLocation, UiStyle> styles,
+                           WidgetDefinitionRegistry definitions, Map<ResourceLocation, UiResourceManager.HudDocument> huds,
                            List<Issue> issues) {
         public Snapshot {
             screens = Map.copyOf(screens);
@@ -52,9 +52,28 @@ public final class LoreResourceCompiler {
             huds = Map.copyOf(huds);
             issues = List.copyOf(issues);
         }
+
+        @Override
+        public Map<ResourceLocation, UiDocument> screens() {
+            Map<ResourceLocation, UiDocument> copies = new LinkedHashMap<>();
+            screens.forEach((id, document) -> copies.put(id, document.copy()));
+            return Map.copyOf(copies);
+        }
+
+        @Override
+        public Map<ResourceLocation, UiResourceManager.HudDocument> huds() {
+            Map<ResourceLocation, UiResourceManager.HudDocument> copies = new LinkedHashMap<>();
+            huds.forEach((id, hud) -> copies.put(id, new UiResourceManager.HudDocument(hud.entity().copy(), hud.testOnly(), hud.testGroup())));
+            return Map.copyOf(copies);
+        }
+
+        public UiDocument screen(ResourceLocation id) {
+            UiDocument document = screens.get(id);
+            return document == null ? null : document.copy();
+        }
     }
 
-    private LoreResourceCompiler() {
+    private UiResourceCompiler() {
     }
 
     public static Snapshot empty() {
@@ -66,7 +85,7 @@ public final class LoreResourceCompiler {
         Map<ResourceLocation, JsonObject> rawDefinitions = new LinkedHashMap<>();
         Map<ResourceLocation, JsonObject> rawTemplates = new LinkedHashMap<>();
         Map<ResourceLocation, JsonObject> rawHuds = new LinkedHashMap<>();
-        Map<ResourceLocation, LoreStyle> loadedStyles = new LinkedHashMap<>();
+        Map<ResourceLocation, UiStyle> loadedStyles = new LinkedHashMap<>();
         List<Issue> issues = new ArrayList<>();
 
         for (var entry : objects.entrySet()) {
@@ -83,7 +102,7 @@ public final class LoreResourceCompiler {
                     if (json.has("anchorui:option") && !json.get("anchorui:option").isJsonObject()) {
                         throw new IllegalArgumentException("Style 'anchorui:option' must be a JSON object");
                     }
-                    loadedStyles.put(resource, new LoreStyle(json));
+                    loadedStyles.put(resource, new UiStyle(json));
                 } else if (path.startsWith("widgets/") || path.startsWith("templates/")) {
                     boolean template = path.startsWith("templates/");
                     String prefix = template ? "templates/" : "widgets/";
@@ -112,24 +131,24 @@ public final class LoreResourceCompiler {
         }
         WidgetDefinitionRegistry definitions = new WidgetDefinitionRegistry(rawDefinitions);
         Map<String, JsonObject> available = definitions.exportForResolution();
-        Map<ResourceLocation, LoreEntity> screens = new LinkedHashMap<>();
+        Map<ResourceLocation, UiDocument> screens = new LinkedHashMap<>();
         for (var entry : rawDocuments.entrySet()) {
             ResourceLocation resource = entry.getKey();
             try {
                 JsonObject expanded = WidgetDocumentResolver.resolve(entry.getValue(), resource.getNamespace(), available, warning -> issues.add(new Issue(Severity.WARNING, resource, warning, null)));
-                screens.put(resource, new LoreEntity(expanded, resource.getNamespace()));
+                screens.put(resource, new UiDocument(expanded, resource.getNamespace()));
             } catch (RuntimeException exception) {
                 issues.add(new Issue(Severity.ERROR, resource, "Failed to load screen: " + exception.getMessage(), exception));
             }
         }
-        Map<ResourceLocation, LoreLoader.HudDocument> huds = new LinkedHashMap<>();
+        Map<ResourceLocation, UiResourceManager.HudDocument> huds = new LinkedHashMap<>();
         for (var entry : rawHuds.entrySet()) {
             ResourceLocation resource = entry.getKey();
             try {
                 JsonObject expanded = WidgetDocumentResolver.resolve(entry.getValue(), resource.getNamespace(), available, warning -> issues.add(new Issue(Severity.WARNING, resource, warning, null)));
                 boolean testOnly = GsonHelper.getAsBoolean(entry.getValue(), "testOnly", false);
                 String testGroup = GsonHelper.getAsString(entry.getValue(), "testGroup", "hud1");
-                huds.put(resource, new LoreLoader.HudDocument(new LoreEntity(expanded, resource.getNamespace()), testOnly, testGroup));
+                huds.put(resource, new UiResourceManager.HudDocument(new UiDocument(expanded, resource.getNamespace()), testOnly, testGroup));
             } catch (RuntimeException exception) {
                 issues.add(new Issue(Severity.ERROR, resource, "Failed to load HUD: " + exception.getMessage(), exception));
             }

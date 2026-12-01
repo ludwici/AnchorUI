@@ -56,7 +56,7 @@ public class TemplateListReuseTest {
         ItemContext shifted = item("{\"id\":\"first\"}", "first", 1);
 
         assertTrue(TemplateListReuse.canReuse(definition, definition, previous, shifted));
-        WidgetContext context = new WidgetContext(null, null, null, null).withItemContext(previous);
+        WidgetContext context = new WidgetContext(null, null, null).withItemContext(previous);
         previous.moveToIndex(shifted.index());
         assertSame(previous, context.itemContext());
         assertEquals(1, context.itemContext().index());

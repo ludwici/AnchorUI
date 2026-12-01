@@ -40,7 +40,7 @@ public class StageThreeVisualResourcesTest {
             assertFalse(widget.has("padding"));
             assertFalse(widget.has("background"));
         }
-        LoreStyle shared = new LoreStyle(style);
+        UiStyle shared = new UiStyle(style);
         for (String key : new String[]{"borderColor", "borderWidth", "padding", "background"}) {
             var a = shared.get(ResourceLocation.parse("anchorui:progress"), first).resolvedSettings.get(key);
             var b = shared.get(ResourceLocation.parse("anchorui:progress"), second).resolvedSettings.get(key);

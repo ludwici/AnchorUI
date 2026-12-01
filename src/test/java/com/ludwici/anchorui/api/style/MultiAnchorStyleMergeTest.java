@@ -19,7 +19,7 @@ public class MultiAnchorStyleMergeTest {
 
     @Test
     public void explicitMultipleAnchorsReplaceLegacyStylePositionFields() {
-        LoreStyle style = new LoreStyle(json("""
+        UiStyle style = new UiStyle(json("""
                 {
                   "anchorui:panel": {
                     "position": {
@@ -34,7 +34,7 @@ public class MultiAnchorStyleMergeTest {
                   }
                 }
                 """));
-        LoreStyle.Element overridden = style.get(ResourceLocation.parse("anchorui:panel"), json("""
+        UiStyle.Element overridden = style.get(ResourceLocation.parse("anchorui:panel"), json("""
                 {
                   "position": {
                     "anchors": [
@@ -57,7 +57,7 @@ public class MultiAnchorStyleMergeTest {
 
     @Test
     public void legacyPositionOverrideCanReplaceInheritedMultiAnchorStyle() {
-        LoreStyle style = new LoreStyle(json("""
+        UiStyle style = new UiStyle(json("""
                 {
                   "anchorui:panel": {
                     "position": {
@@ -69,7 +69,7 @@ public class MultiAnchorStyleMergeTest {
                   }
                 }
                 """));
-        LoreStyle.Element result = style.get(ResourceLocation.parse("anchorui:panel"), json("""
+        UiStyle.Element result = style.get(ResourceLocation.parse("anchorui:panel"), json("""
                 {
                   "position": {
                     "point":"CENTER",

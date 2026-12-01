@@ -35,9 +35,7 @@ public final class EditorDropdown {
         options = List.of();
     }
 
-    public void open(int originX, int originY, int originWidth, int originHeight,
-                     int screenWidth, int screenHeight, List<String> choices,
-                     String current, Consumer<String> action) {
+    public void open(int originX, int originY, int originWidth, int originHeight, int screenWidth, int screenHeight, List<String> choices, String current, Consumer<String> action) {
         Objects.requireNonNull(choices, "Dropdown choices are required");
         Objects.requireNonNull(action, "Dropdown selection action is required");
         if (choices.isEmpty()) {

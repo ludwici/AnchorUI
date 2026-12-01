@@ -151,8 +151,7 @@ public final class AnchorUICommands {
         return builder.buildFuture();
     }
 
-    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestLocal(
-            UserUiStorage.Kind kind, com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
+    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestLocal(UserUiStorage.Kind kind, com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
         for (ResourceLocation id : UserUiStorage.list(kind)) {
             builder.suggest(UserUiStorage.display(kind, id));
         }

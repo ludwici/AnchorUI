@@ -15,8 +15,7 @@ public final class WidgetContainers {
     private WidgetContainers() {
     }
 
-    public static <T> List<T> parentFirst(List<T> widgets, Function<T, String> id,
-                                          Map<String, String> structuralParents) {
+    public static <T> List<T> parentFirst(List<T> widgets, Function<T, String> id, Map<String, String> structuralParents) {
         Map<String, T> indexed = new LinkedHashMap<>();
         for (T widget : widgets) {
             indexed.put(id.apply(widget), widget);
@@ -30,9 +29,7 @@ public final class WidgetContainers {
         return List.copyOf(result);
     }
 
-    private static <T> void appendParentFirst(String childId, Map<String, T> indexed,
-                                              Map<String, String> structuralParents,
-                                              Set<String> visiting, Set<String> seen, List<T> result) {
+    private static <T> void appendParentFirst(String childId, Map<String, T> indexed, Map<String, String> structuralParents, Set<String> visiting, Set<String> seen, List<T> result) {
         if (seen.contains(childId)) {
             return;
         }
@@ -76,16 +73,11 @@ public final class WidgetContainers {
         return new WidgetTransforms.Group(scale, "center".equals(origin), fitScreen, fitMargin);
     }
 
-    public static Map<String, AnchorLayout.Bounds> clips(Map<String, AnchorLayout.Bounds> bounds,
-                                                         Map<String, String> parents, Set<String> clippingContainers,
-                                                         Map<String, PaddingElement> paddings) {
+    public static Map<String, AnchorLayout.Bounds> clips(Map<String, AnchorLayout.Bounds> bounds, Map<String, String> parents, Set<String> clippingContainers, Map<String, PaddingElement> paddings) {
         return clips(bounds, parents, clippingContainers, paddings, Map.of());
     }
 
-    public static Map<String, AnchorLayout.Bounds> clips(Map<String, AnchorLayout.Bounds> bounds,
-                                                         Map<String, String> parents, Set<String> clippingContainers,
-                                                         Map<String, PaddingElement> paddings,
-                                                         Map<String, WidgetTransforms.Transform> transforms) {
+    public static Map<String, AnchorLayout.Bounds> clips(Map<String, AnchorLayout.Bounds> bounds, Map<String, String> parents, Set<String> clippingContainers, Map<String, PaddingElement> paddings, Map<String, WidgetTransforms.Transform> transforms) {
         Map<String, AnchorLayout.Bounds> result = new LinkedHashMap<>();
         AnchorLayout.Bounds screen = bounds.get("screen");
         if (screen == null) {

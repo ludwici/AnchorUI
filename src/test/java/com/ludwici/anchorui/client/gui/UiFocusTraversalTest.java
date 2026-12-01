@@ -13,8 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class UiFocusTraversalTest {
     private static final AnchorLayout.Bounds VIEWPORT = new AnchorLayout.Bounds(0, 0, 320, 240);
 
-    private static UiFocusTraversal.Candidate candidate(String id, boolean visible, boolean active,
-                                                        AnchorLayout.Bounds bounds, AnchorLayout.Bounds clip) {
+    private static UiFocusTraversal.Candidate candidate(String id, boolean visible, boolean active, AnchorLayout.Bounds bounds, AnchorLayout.Bounds clip) {
         return new UiFocusTraversal.Candidate(id, visible, active, bounds, clip);
     }
 

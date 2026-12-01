@@ -33,8 +33,7 @@ public final class EditorWidgetOrder {
     public record Node(String id, int depth, boolean hasChildren) {
     }
 
-    public static List<Node> hierarchy(Collection<String> ids, String currentNamespace,
-                                       Map<String, String> parents, Set<String> collapsed) {
+    public static List<Node> hierarchy(Collection<String> ids, String currentNamespace, Map<String, String> parents, Set<String> collapsed) {
         List<String> ordered = sorted(ids, currentNamespace);
         Set<String> available = new HashSet<>(ordered);
         Map<String, List<String>> children = new LinkedHashMap<>();
@@ -62,8 +61,7 @@ public final class EditorWidgetOrder {
         return List.copyOf(result);
     }
 
-    private static void append(List<Node> result, String id, int depth,
-                               Map<String, List<String>> children, Set<String> collapsed, Set<String> seen) {
+    private static void append(List<Node> result, String id, int depth, Map<String, List<String>> children, Set<String> collapsed, Set<String> seen) {
         if (!seen.add(id)) {
             return;
         }

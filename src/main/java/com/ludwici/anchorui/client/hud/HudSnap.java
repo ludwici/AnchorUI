@@ -23,16 +23,14 @@ public final class HudSnap {
         return snapInternal(moving, desiredX, desiredY, widgets, null, null);
     }
 
-    public static Result snap(Widget moving, int desiredX, int desiredY, List<Widget> widgets,
-                              int screenWidth, int screenHeight) {
+    public static Result snap(Widget moving, int desiredX, int desiredY, List<Widget> widgets, int screenWidth, int screenHeight) {
         if (screenWidth <= 0 || screenHeight <= 0) {
             throw new IllegalArgumentException("Screen dimensions must be positive");
         }
         return snapInternal(moving, desiredX, desiredY, widgets, screenWidth / 2, screenHeight / 2);
     }
 
-    private static Result snapInternal(Widget moving, int desiredX, int desiredY, List<Widget> widgets,
-                                       Integer centerX, Integer centerY) {
+    private static Result snapInternal(Widget moving, int desiredX, int desiredY, List<Widget> widgets, Integer centerX, Integer centerY) {
         Map<String, Widget> byId = new HashMap<>();
         for (Widget widget : widgets) {
             byId.put(widget.id(), widget);

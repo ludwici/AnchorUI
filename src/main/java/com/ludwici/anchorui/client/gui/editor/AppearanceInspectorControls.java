@@ -31,8 +31,7 @@ public final class AppearanceInspectorControls {
     private AppearanceInspectorControls() {
     }
 
-    public static List<Control> describe(String id, ResourceLocation type, JsonObject settings,
-                                         HudLayoutOffsets offsets) {
+    public static List<Control> describe(String id, ResourceLocation type, JsonObject settings, HudLayoutOffsets offsets) {
         List<Control> result = new ArrayList<>();
         for (WidgetEditorRegistry.Field field : WidgetEditorRegistry.fields(type)) {
             JsonElement source = read(settings, field.path());

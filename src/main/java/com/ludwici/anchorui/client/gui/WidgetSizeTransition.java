@@ -93,8 +93,7 @@ public final class WidgetSizeTransition {
         return new Dimension(BoundNumber.parse(source, "value", 0.0), BoundNumber.parse(source, "max", 1.0), new UiSizeInterpolator(duration, easing));
     }
 
-    public AnchorLayout.Bounds clippedBounds(AnchorLayout.Bounds layout,
-                                             WidgetTransforms.Transform parent, UiAnimationSpec.Frame animation, long now) {
+    public AnchorLayout.Bounds clippedBounds(AnchorLayout.Bounds layout, WidgetTransforms.Transform parent, UiAnimationSpec.Frame animation, long now) {
         AnchorLayout.Bounds physical = WidgetAnimation.physicalBounds(layout, parent, animation);
         int width = (int) Math.ceil(physical.width() * widthFraction(1.0, now));
         int height = (int) Math.ceil(physical.height() * heightFraction(1.0, now));

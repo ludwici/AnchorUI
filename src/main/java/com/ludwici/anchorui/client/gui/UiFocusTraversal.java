@@ -6,8 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class UiFocusTraversal {
-    public record Candidate(String id, boolean visible, boolean active,
-                            AnchorLayout.Bounds bounds, AnchorLayout.Bounds clip) {
+    public record Candidate(String id, boolean visible, boolean active, AnchorLayout.Bounds bounds, AnchorLayout.Bounds clip) {
     }
 
     private UiFocusTraversal() {
@@ -19,8 +18,7 @@ public final class UiFocusTraversal {
                 && (candidate.clip() == null || intersects(candidate.bounds(), candidate.clip()));
     }
 
-    public static String next(List<Candidate> candidates, AnchorLayout.Bounds viewport,
-                              String currentId, boolean backwards) {
+    public static String next(List<Candidate> candidates, AnchorLayout.Bounds viewport, String currentId, boolean backwards) {
         List<String> available = new ArrayList<>();
         for (Candidate candidate : candidates) {
             if (reachable(candidate, viewport)) {

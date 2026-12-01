@@ -15,8 +15,7 @@ public final class WidgetEditorRegistry {
         TEXT, COLOR, TEXTURE, INTEGER, NUMBER, BOOLEAN, CHOICE
     }
 
-    public record Field(String path, String label, Kind kind, JsonPrimitive fallback,
-                        double min, double max, double step, List<String> choices) {
+    public record Field(String path, String label, Kind kind, JsonPrimitive fallback, double min, double max, double step, List<String> choices) {
         public Field {
             Objects.requireNonNull(path);
             Objects.requireNonNull(label);

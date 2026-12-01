@@ -43,7 +43,7 @@ jobs:
       - name: Check Java source formatting
         run: |
           python3 -m unittest discover -s tools -p 'test_format_java_calls.py'
-          python3 tools/format_java_calls.py --check --report-edits
+          python3 tools/format_java_calls.py --check
       - name: Build with Gradle
         run: gradle build --no-daemon --stacktrace
       - name: Validate Fabric JAR metadata

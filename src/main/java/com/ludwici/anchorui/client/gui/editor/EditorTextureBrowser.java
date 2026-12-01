@@ -54,8 +54,7 @@ public final class EditorTextureBrowser {
     private boolean draggingScroll;
     private String error = "";
 
-    public EditorTextureBrowser(ResourceManager resources, String initial, int screenWidth, int screenHeight,
-                                Consumer<String> onApply, Runnable onCancel) {
+    public EditorTextureBrowser(ResourceManager resources, String initial, int screenWidth, int screenHeight, Consumer<String> onApply, Runnable onCancel) {
         this.resources = resources;
         this.onApply = onApply;
         this.onCancel = onCancel;

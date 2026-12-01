@@ -24,13 +24,7 @@ public class AdvancedContainerLayoutTest {
         return new AnchorLayout.Frame(id, new PositionElement(ElementAnchor.TOPLEFT, ElementAnchor.TOPLEFT, target, x, y), width, height);
     }
 
-    private static ContainerLayout.Result layout(List<AnchorLayout.Frame> frames,
-                                                   Map<String, PaddingElement> pads,
-                                                   Map<String, ContainerLayout.AutoSize> auto,
-                                                   Map<String, String> parents,
-                                                   Map<String, ? extends ContainerAutoLayout> layouts,
-                                                   Map<String, StackLayout.Rules> rules,
-                                                   Set<String> hidden) {
+    private static ContainerLayout.Result layout(List<AnchorLayout.Frame> frames, Map<String, PaddingElement> pads, Map<String, ContainerLayout.AutoSize> auto, Map<String, String> parents, Map<String, ? extends ContainerAutoLayout> layouts, Map<String, StackLayout.Rules> rules, Set<String> hidden) {
         return ContainerLayout.resolve(500, 320, frames, pads, auto, parents, layouts, rules, hidden, Set.of(),
                 warning -> {
                     throw new AssertionError(warning);

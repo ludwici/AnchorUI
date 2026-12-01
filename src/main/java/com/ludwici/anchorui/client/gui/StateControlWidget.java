@@ -67,10 +67,7 @@ public final class StateControlWidget extends AbstractButton implements UiChange
     private int scrollStart;
     private int highlight;
 
-    private StateControlWidget(WidgetContext context, Kind kind, UiLocalState state, String key,
-                               String label, List<UiControlOptions.Choice> options, int width, int height,
-                               int textColor, int fillColor, int borderColor, int accentColor,
-                               int hoverColor, int disabledColor, int focusColor, JsonObject visualSettings) {
+    private StateControlWidget(WidgetContext context, Kind kind, UiLocalState state, String key, String label, List<UiControlOptions.Choice> options, int width, int height, int textColor, int fillColor, int borderColor, int accentColor, int hoverColor, int disabledColor, int focusColor, JsonObject visualSettings) {
         super(0, 0, width, height, Component.literal(label));
         this.context = context;
         this.kind = kind;
@@ -105,8 +102,7 @@ public final class StateControlWidget extends AbstractButton implements UiChange
         return value;
     }
 
-    public static StateControlWidget create(WidgetContext context, UiDocument.WidgetDefinition element,
-                                            UiStyle.Element style, Kind kind) {
+    public static StateControlWidget create(WidgetContext context, UiDocument.WidgetDefinition element, UiStyle.Element style, Kind kind) {
         if (!(context.screen() instanceof UiStateHost host)) {
             throw new IllegalArgumentException(kind.name().toLowerCase() + " requires an AnchorUI screen with Local UI State");
         }
@@ -324,8 +320,7 @@ public final class StateControlWidget extends AbstractButton implements UiChange
         }
     }
 
-    private boolean drawToggleTexture(GuiGraphics graphics, String part, int x, int y, int width, int height,
-                                      boolean on, boolean hovered) {
+    private boolean drawToggleTexture(GuiGraphics graphics, String part, int x, int y, int width, int height, boolean on, boolean hovered) {
         String base = on ? "on" : "off";
         if (!active) {
             return textures.render(graphics, part, x, y, width, height, on ? "onDisabled" : "offDisabled", base);
@@ -435,9 +430,7 @@ public final class StateControlWidget extends AbstractButton implements UiChange
         }
     }
 
-    private boolean renderOptionBackground(GuiGraphics graphics, SelectOptionAppearance appearance,
-                                           int x, int y, int width, int height,
-                                           boolean selected, boolean hovered) {
+    private boolean renderOptionBackground(GuiGraphics graphics, SelectOptionAppearance appearance, int x, int y, int width, int height, boolean selected, boolean hovered) {
         String[] statePriority = selected
                 ? hovered ? new String[]{"selectedHover", "selected", "hover"} : new String[]{"selected"}
                 : hovered ? new String[]{"hover"} : new String[0];

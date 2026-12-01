@@ -19,8 +19,7 @@ public final class ControlVisualStates {
         return hovered ? new String[]{"hover", "normal"} : new String[]{"normal"};
     }
 
-    public static boolean needsFocusOutline(StateControlTextures textures, boolean active,
-                                            boolean hovered, boolean focused) {
+    public static boolean needsFocusOutline(StateControlTextures textures, boolean active, boolean hovered, boolean focused) {
         return active && focused && !textures.hasVariant("background", "focused")
                 && !(hovered && textures.hasVariant("background", "hoverFocused"));
     }

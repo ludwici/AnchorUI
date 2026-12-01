@@ -63,8 +63,7 @@ public final class AnchorHudManager {
         OFFSET, PARENT, POINT, ANCHOR, VISIBILITY
     }
 
-    public record HudHandle(String id, AnchorLayout.Bounds bounds, String relativeTo, ElementAnchor point, ElementAnchor anchor, HudLayoutOffsets.Offset offset, boolean visible, boolean hiddenByUser,
-                            String defaultParent, ElementAnchor defaultPoint, ElementAnchor defaultAnchor, boolean defaultVisible) {
+    public record HudHandle(String id, AnchorLayout.Bounds bounds, String relativeTo, ElementAnchor point, ElementAnchor anchor, HudLayoutOffsets.Offset offset, boolean visible, boolean hiddenByUser, String defaultParent, ElementAnchor defaultPoint, ElementAnchor defaultAnchor, boolean defaultVisible) {
         public boolean isModified(EditableProperty property) {
             return switch (property) {
                 case OFFSET -> !offset.equals(HudLayoutOffsets.Offset.ZERO);
@@ -79,11 +78,7 @@ public final class AnchorHudManager {
     private record Description(String id, UiDocument entity, UiDocument.WidgetDefinition element) {
     }
 
-    private record PlacedWidget(String id, AbstractWidget widget, UiStyle.Element style, PositionElement position,
-                                boolean baseVisible, boolean baseActive, WidgetContext context,
-                                BoundCondition visibleWhen, BoundCondition enabledWhen, String containerParent,
-                                boolean clipChildren, WidgetTransforms.Group group, ContainerLayout.AutoSize autoSize,
-                                ContainerScroll.Config scroll, int preferredWidth, int preferredHeight) {
+    private record PlacedWidget(String id, AbstractWidget widget, UiStyle.Element style, PositionElement position, boolean baseVisible, boolean baseActive, WidgetContext context, BoundCondition visibleWhen, BoundCondition enabledWhen, String containerParent, boolean clipChildren, WidgetTransforms.Group group, ContainerLayout.AutoSize autoSize, ContainerScroll.Config scroll, int preferredWidth, int preferredHeight) {
         private PositionElement effectivePosition(HudLayoutOffsets offsets) {
             HudLayoutOffsets.Offset delta = offsets.get(id);
             return offsets.effectivePosition(id, position).translated(delta.x(), delta.y());
@@ -485,8 +480,7 @@ public final class AnchorHudManager {
                 });
     }
 
-    private static Set<String> relevantLayoutHidden(Set<String> hidden, Map<String, String> parents,
-                                                     Set<String> collapsingParents) {
+    private static Set<String> relevantLayoutHidden(Set<String> hidden, Map<String, String> parents, Set<String> collapsingParents) {
         Set<String> result = new HashSet<>();
         for (var entry : parents.entrySet()) {
             if (collapsingParents.contains(entry.getValue()) && hidden.contains(entry.getKey())) {

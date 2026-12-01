@@ -65,16 +65,12 @@ public final class AnchorHudEditorScreen extends Screen {
     private static PanelPlacement savedPlacement;
     private static final List<String> ANCHOR_CHOICES = java.util.Arrays.stream(ElementAnchor.values()).map(ElementAnchor::name).toList();
 
-    private record InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty reset,
-                                 boolean modified, String vanillaParent, LayoutInspectorControls.Control layoutControl,
-                                 AppearanceInspectorControls.Control appearanceControl) {
-        private InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty reset,
-                              boolean modified, String vanillaParent) {
+    private record InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty reset, boolean modified, String vanillaParent, LayoutInspectorControls.Control layoutControl, AppearanceInspectorControls.Control appearanceControl) {
+        private InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty reset, boolean modified, String vanillaParent) {
             this(text, color, reset, modified, vanillaParent, null, null);
         }
 
-        private InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty reset,
-                              boolean modified, String vanillaParent, LayoutInspectorControls.Control layoutControl) {
+        private InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty reset, boolean modified, String vanillaParent, LayoutInspectorControls.Control layoutControl) {
             this(text, color, reset, modified, vanillaParent, layoutControl, null);
         }
     }
@@ -865,8 +861,7 @@ public final class AnchorHudEditorScreen extends Screen {
         }
     }
 
-    private void drawLayoutControl(GuiGraphics graphics, LayoutInspectorControls.Control control,
-                                   int lineY, int top, int bottom) {
+    private void drawLayoutControl(GuiGraphics graphics, LayoutInspectorControls.Control control, int lineY, int top, int bottom) {
         int controlY = EditorInspectorButton.centeredInRow(lineY, INSPECTOR_LINE_HEIGHT);
         int first = panelX + panelWidth - 79;
         int next = panelX + panelWidth - 61;
@@ -1019,8 +1014,7 @@ public final class AnchorHudEditorScreen extends Screen {
         }
     }
 
-    private void drawAppearanceControl(GuiGraphics graphics, AppearanceInspectorControls.Control control,
-                                       int lineY, int top, int bottom) {
+    private void drawAppearanceControl(GuiGraphics graphics, AppearanceInspectorControls.Control control, int lineY, int top, int bottom) {
         int controlY = EditorInspectorButton.centeredInRow(lineY, INSPECTOR_LINE_HEIGHT);
         int left = panelX + panelWidth - 79;
         int next = panelX + panelWidth - 61;

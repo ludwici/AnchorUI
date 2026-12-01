@@ -58,8 +58,7 @@ public final class ContainerLayout {
      * Custom Java layouts are always evaluated to preserve their dynamic behavior.
      */
     public static final class Cache {
-        private record Input(ContainerAutoLayout layout, int width, int height, List<StackLayout.Item> items,
-                             boolean autoWidth, boolean autoHeight) {
+        private record Input(ContainerAutoLayout layout, int width, int height, List<StackLayout.Item> items, boolean autoWidth, boolean autoHeight) {
         }
 
         private record Entry(Input input, ContainerAutoLayout.Arrangement arrangement) {
@@ -68,8 +67,7 @@ public final class ContainerLayout {
         private final Map<String, Entry> entries = new HashMap<>();
         private final AnchorLayout.Cache anchors = new AnchorLayout.Cache();
 
-        ContainerAutoLayout.Arrangement arrange(String container, ContainerAutoLayout layout, int width, int height,
-                                                List<StackLayout.Item> items, boolean autoWidth, boolean autoHeight) {
+        ContainerAutoLayout.Arrangement arrange(String container, ContainerAutoLayout layout, int width, int height, List<StackLayout.Item> items, boolean autoWidth, boolean autoHeight) {
             if (!(layout instanceof StackLayout.Config) && !(layout instanceof GridLayout.Config)) {
                 entries.remove(container);
                 return layout.arrange(width, height, items, autoWidth, autoHeight);
@@ -98,32 +96,19 @@ public final class ContainerLayout {
     private ContainerLayout() {
     }
 
-    public static Result resolve(int screenWidth, int screenHeight, Collection<AnchorLayout.Frame> frames,
-                                 Map<String, PaddingElement> containers, Map<String, AutoSize> autoSizes,
-                                 Map<String, String> parents, Consumer<String> warnings) {
+    public static Result resolve(int screenWidth, int screenHeight, Collection<AnchorLayout.Frame> frames, Map<String, PaddingElement> containers, Map<String, AutoSize> autoSizes, Map<String, String> parents, Consumer<String> warnings) {
         return resolve(screenWidth, screenHeight, frames, containers, autoSizes, parents, Map.of(), Set.of(), Set.of(), warnings);
     }
 
-    public static Result resolve(int screenWidth, int screenHeight, Collection<AnchorLayout.Frame> frames,
-                                 Map<String, PaddingElement> containers, Map<String, AutoSize> autoSizes,
-                                 Map<String, String> parents, Map<String, ? extends ContainerAutoLayout> layouts,
-                                 Set<String> hidden, Set<String> unmanaged, Consumer<String> warnings) {
+    public static Result resolve(int screenWidth, int screenHeight, Collection<AnchorLayout.Frame> frames, Map<String, PaddingElement> containers, Map<String, AutoSize> autoSizes, Map<String, String> parents, Map<String, ? extends ContainerAutoLayout> layouts, Set<String> hidden, Set<String> unmanaged, Consumer<String> warnings) {
         return resolve(screenWidth, screenHeight, frames, containers, autoSizes, parents, layouts, Map.of(), hidden, unmanaged, warnings);
     }
 
-    public static Result resolve(int screenWidth, int screenHeight, Collection<AnchorLayout.Frame> frames,
-                                 Map<String, PaddingElement> containers, Map<String, AutoSize> autoSizes,
-                                 Map<String, String> parents, Map<String, ? extends ContainerAutoLayout> layouts,
-                                 Map<String, StackLayout.Rules> itemRules,
-                                 Set<String> hidden, Set<String> unmanaged, Consumer<String> warnings) {
+    public static Result resolve(int screenWidth, int screenHeight, Collection<AnchorLayout.Frame> frames, Map<String, PaddingElement> containers, Map<String, AutoSize> autoSizes, Map<String, String> parents, Map<String, ? extends ContainerAutoLayout> layouts, Map<String, StackLayout.Rules> itemRules, Set<String> hidden, Set<String> unmanaged, Consumer<String> warnings) {
         return resolve(screenWidth, screenHeight, frames, containers, autoSizes, parents, layouts, itemRules, hidden, unmanaged, null, warnings);
     }
 
-    public static Result resolve(int screenWidth, int screenHeight, Collection<AnchorLayout.Frame> frames,
-                                 Map<String, PaddingElement> containers, Map<String, AutoSize> autoSizes,
-                                 Map<String, String> parents, Map<String, ? extends ContainerAutoLayout> layouts,
-                                 Map<String, StackLayout.Rules> itemRules,
-                                 Set<String> hidden, Set<String> unmanaged, Cache cache, Consumer<String> warnings) {
+    public static Result resolve(int screenWidth, int screenHeight, Collection<AnchorLayout.Frame> frames, Map<String, PaddingElement> containers, Map<String, AutoSize> autoSizes, Map<String, String> parents, Map<String, ? extends ContainerAutoLayout> layouts, Map<String, StackLayout.Rules> itemRules, Set<String> hidden, Set<String> unmanaged, Cache cache, Consumer<String> warnings) {
         Map<String, AnchorLayout.Frame> definitions = new LinkedHashMap<>();
         for (AnchorLayout.Frame frame : frames) {
             if (definitions.putIfAbsent(frame.id(), frame) != null) {

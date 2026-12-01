@@ -102,8 +102,7 @@ public final class VanillaHudGeometry {
         return Map.copyOf(references);
     }
 
-    private static void put(Map<String, Reference> references, State state, String id,
-                            int x, int y, int width, int height) {
+    private static void put(Map<String, Reference> references, State state, String id, int x, int y, int width, int height) {
         references.put(id, new Reference(id, new AnchorLayout.Bounds(x, y, Math.max(0, width), Math.max(0, height)), state.active(id)));
     }
 

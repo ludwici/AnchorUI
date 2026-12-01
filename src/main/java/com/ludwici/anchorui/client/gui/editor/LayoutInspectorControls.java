@@ -37,8 +37,7 @@ public final class LayoutInspectorControls {
         return describe(id, source, overrides, gridChild, gridChild);
     }
 
-    public static List<Control> describe(String id, JsonObject source, HudLayoutOffsets overrides,
-                                         boolean structuralChild, boolean gridChild) {
+    public static List<Control> describe(String id, JsonObject source, HudLayoutOffsets overrides, boolean structuralChild, boolean gridChild) {
         if (source == null) {
             return List.of();
         }
@@ -89,8 +88,7 @@ public final class LayoutInspectorControls {
         return List.copyOf(controls);
     }
 
-    private static Control control(HudLayoutOffsets overrides, String id, JsonObject source, String section, String field,
-                                   String label, String value) {
+    private static Control control(HudLayoutOffsets overrides, String id, JsonObject source, String section, String field, String label, String value) {
         String original = sourceValue(source, section, field);
         JsonElement override = overrides.settingOverride(id, section, field);
         return new Control(section, field, label, value, override != null && !sameValue(value, original), original);

@@ -43,9 +43,7 @@ public final class UiResourceCompiler {
         }
     }
 
-    public record Snapshot(Map<ResourceLocation, UiDocument> screens, Map<ResourceLocation, UiStyle> styles,
-                           WidgetDefinitionRegistry definitions, Map<ResourceLocation, UiResourceManager.HudDocument> huds,
-                           List<Issue> issues) {
+    public record Snapshot(Map<ResourceLocation, UiDocument> screens, Map<ResourceLocation, UiStyle> styles, WidgetDefinitionRegistry definitions, Map<ResourceLocation, UiResourceManager.HudDocument> huds, List<Issue> issues) {
         public Snapshot {
             screens = Map.copyOf(screens);
             styles = Map.copyOf(styles);

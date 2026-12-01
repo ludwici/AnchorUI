@@ -223,8 +223,8 @@ public final class EditorInspector {
     private void drawLayoutControl(GuiGraphics graphics, LayoutInspectorControls.Control control, int lineY, int top, int bottom, int panelRight, Font font, int inspectorMouseX, int inspectorMouseY) {
         int controlY = EditorInspectorButton.centeredInRow(lineY, LINE_HEIGHT);
         int first = panelRight - 79;
-        int next = panelX() + inspectorWidth - 61;
-        int reset = panelX() + inspectorWidth - 24;
+        int next = panelRight - 61;
+        int reset = panelRight - 24;
         boolean choice = !LayoutInspectorControls.choices(control).isEmpty();
         boolean checkbox = control.booleanField();
         if (checkbox) {

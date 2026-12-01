@@ -21,6 +21,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.function.Predicate;
 
 public final class WidgetLayoutRuntime {
     public interface Entry {
@@ -123,6 +125,24 @@ public final class WidgetLayoutRuntime {
             }
         }
         return Set.copyOf(result);
+    }
+
+
+    public static <T> boolean collapsedVisibilityChanged(List<T> entries, Function<T, String> id, Function<T, String> parent, Predicate<T> hidden, Set<String> collapsingParents, Set<String> previous) {
+        if (collapsingParents.isEmpty()) {
+            return !previous.isEmpty();
+        }
+        int count = 0;
+        for (T entry : entries) {
+            String parentId = parent.apply(entry);
+            if (parentId != null && collapsingParents.contains(parentId) && hidden.test(entry)) {
+                if (!previous.contains(id.apply(entry))) {
+                    return true;
+                }
+                count++;
+            }
+        }
+        return count != previous.size();
     }
 
     public static void applyBounds(List<? extends Entry> entries, Map<String, AnchorLayout.Bounds> bounds) {

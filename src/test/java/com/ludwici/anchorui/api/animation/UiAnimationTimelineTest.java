@@ -164,4 +164,18 @@ public class UiAnimationTimelineTest {
         assertEquals(0, UiAnimationSpec.parse(JsonParser.parseString("{\"animations\":[]}").getAsJsonObject(), defaults).tracks().size());
         assertEquals("default", UiAnimationSpec.parse(JsonParser.parseString("{}").getAsJsonObject(), defaults).tracks().getFirst().id());
     }
+
+    @Test
+    public void equalWatchedObjectsDoNotRetriggerAndSnapshotsRemainIsolated() {
+        UiAnimationTimeline timeline = new UiAnimationTimeline(spec("""
+                {"animations":[{"id":"pulse","trigger":"change","duration":100,"from":{"scale":1.2},"watch":{"bind":"demo:health"}}]}
+                """));
+        var input = JsonParser.parseString("{\"health\":20}").getAsJsonObject();
+        timeline.update(true, Map.of("pulse", input), 0L);
+        timeline.update(true, Map.of("pulse", input.deepCopy()), 10000000L);
+        assertEquals(1.0, timeline.sample(10000000L).scale(), 0.00001);
+        input.addProperty("health", 15);
+        timeline.update(true, Map.of("pulse", input), 20000000L);
+        assertEquals(1.2, timeline.sample(20000000L).scale(), 0.00001);
+    }
 }

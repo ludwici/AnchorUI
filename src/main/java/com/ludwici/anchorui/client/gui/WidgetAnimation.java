@@ -65,11 +65,11 @@ public final class WidgetAnimation {
     }
 
     public void update(boolean visible, long now) {
-        Map<String, JsonElement> values = new HashMap<>();
+        Map<String, JsonElement> values = watches.isEmpty() ? Map.of() : new HashMap<>();
         for (var entry : watches.entrySet()) {
             values.put(entry.getKey(), entry.getValue().get(context));
         }
-        Map<ResourceLocation, Long> revisions = new HashMap<>();
+        Map<ResourceLocation, Long> revisions = !visible || customTriggerIds.isEmpty() ? Map.of() : new HashMap<>();
         if (visible) {
             for (ResourceLocation id : customTriggerIds) {
                 if (!UiAnimationTriggerRegistry.contains(id)) {

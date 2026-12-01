@@ -42,6 +42,9 @@ Run after all six client refactoring stages, on Minecraft 1.21.1 **NeoForge and 
 
 ## Performance (stage 6)
 
+- [ ] Compare a literal Template List with a live bound list; literal rows stay stable and live rows still update immediately. Reorder keyed entries while animating, reload/replace a widget with the same ID and verify custom triggers and watched data use its current context.
+- [ ] Toggle nested hidden children repeatedly, including swapping which child is hidden without changing the count; check collapse and reappearance, enabled state propagation and scrollbar behavior on both HUD and Screen.
+
 - [ ] Compare same world, GUI scale, JVM flags and pack before/after refactor using representative HUD and template lists; note frame time, allocation rate, and rebuild spikes. Check F3+T, window resize, changing list entries and extended gameplay.
 - [ ] Check latest.log for unexpected layout, factory, rendering or event errors; distinguish deliberate regression fixtures.
 

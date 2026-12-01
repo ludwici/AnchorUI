@@ -141,8 +141,11 @@ final class ScreenWidgetManager {
                 UiStyle styleSource = element.settings.has("style") ? UiResourceManager.INSTANCE.getStyle(element.settings.get("style").getAsString()) : theme;
                 UiStyle.Element style = styleSource.get(element.type, element.settings);
                 UiDocument.WidgetDefinition original = definition.element();
-                UiStyle originalTheme = original.settings.has("style") ? UiResourceManager.INSTANCE.getStyle(original.settings.get("style").getAsString()) : theme;
-                UiStyle.Element originalStyle = originalTheme.get(original.type, original.settings);
+                UiStyle.Element originalStyle = style;
+                if (element != original) {
+                    UiStyle originalTheme = original.settings.has("style") ? UiResourceManager.INSTANCE.getStyle(original.settings.get("style").getAsString()) : theme;
+                    originalStyle = originalTheme.get(original.type, original.settings);
+                }
                 sourceSettingsById.put(definition.id(), originalStyle.resolvedSettings.deepCopy());
                 ItemContext rowContext = widgetItemContexts.get(definition.id());
                 RetainedWidget previous = retained.get(definition.id());

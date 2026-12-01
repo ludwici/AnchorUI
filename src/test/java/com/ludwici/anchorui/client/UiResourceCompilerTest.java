@@ -128,9 +128,7 @@ public class UiResourceCompilerTest {
     }
     @Test
     public void exposedDocumentsCannotMutatePublishedSnapshot() {
-        var compiled = UiResourceCompiler.compile(Map.of(
-                id("screens/example"), json("{\"state\":{\"tab\":\"home\"},\"entities\":[{\"type\":\"anchorui:text\",\"id\":\"label\",\"text\":\"Original\"}]}"),
-                id("hud/example"), json("{\"entities\":[{\"type\":\"anchorui:text\",\"id\":\"label\",\"text\":\"HUD\"}]}")));
+        var compiled = UiResourceCompiler.compile(Map.of( id("screens/example"), json("{\"state\":{\"tab\":\"home\"},\"entities\":[{\"type\":\"anchorui:text\",\"id\":\"label\",\"text\":\"Original\"}]}"), id("hud/example"), json("{\"entities\":[{\"type\":\"anchorui:text\",\"id\":\"label\",\"text\":\"HUD\"}]}")));
         var screen = compiled.screens().get(id("screens/example"));
         screen.initialState.addProperty("tab", "changed");
         screen.entities.getFirst().settings.addProperty("text", "Changed");

@@ -11,10 +11,10 @@ import com.ludwici.anchorui.api.layout.ContainerScroll;
 
 import java.util.Locale;
 
-public class LoreStyle {
+public class UiStyle {
     private final JsonObject root;
 
-    public LoreStyle(JsonObject root) {
+    public UiStyle(JsonObject root) {
         this.root = root.deepCopy();
     }
 

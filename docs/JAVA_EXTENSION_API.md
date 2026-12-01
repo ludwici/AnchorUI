@@ -136,9 +136,13 @@ event. A missing registration is reported and can be supplied later;
 an exception from another mod's trigger is reported once and isolated
 from the rest of the UI.
 
+## Public client entry point
+
+Use `com.ludwici.anchorui.api.AnchorUIClient.openScreen(ResourceLocation)` or `openScreen(ResourceLocation, JsonObject)` on the client thread. See the [integration guide](INTEGRATION_GUIDE.md). The supported development extension surface is the documented registry APIs and this entry point; runtime screen, editor, loader and compiler implementations are internal and may change. No stable ABI is promised until release.
+
 ## Resource reload snapshots
 
-`LoreLoader.INSTANCE.getRevision()` increments when a new client resource snapshot is published. The related read-only accessors `getData()`, `getStyles()`, `getDefinitions()` and `getHudDocuments()` expose the currently loaded documents. The new `getResourceIssues()` accessor returns immutable issue records with severity, resource ID, message and optional cause. These can be used by custom development tools; built-in F8 inspectors already filter them by screen/HUD relevance.
+`UiResourceManager.INSTANCE.getRevision()` increments when a new client resource snapshot is published. The related read-only accessors `getData()`, `getStyles()`, `getDefinitions()` and `getHudDocuments()` expose detached document copies or read-only registry views; modifying returned document JSON does not mutate the published snapshot. The new `getResourceIssues()` accessor returns immutable issue records with severity, resource ID, message and optional cause. These can be used by custom development tools; built-in F8 inspectors already filter them by screen/HUD relevance.
 
 Resource-pack JSON definitions belong to the reload lifecycle, but the global Java extension registries **do not**: register factories once during client startup, never inside reload callbacks. Valid `templates/` definitions override corresponding `widgets/` definitions, while malformed templates cannot replace working widget definitions. See [Resource reload and diagnostics](RESOURCE_RELOAD.md) for failure boundaries, in-client F3+T tests and limitations of the Minecraft JSON parser.
 

@@ -4,7 +4,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.ludwici.anchorui.api.WidgetTypeIds;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.client.hud.HudLayoutOffsets;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +20,7 @@ public class InspectorSourceStyleRegressionTest {
     @Test
     public void previewMustNotBecomeTheDefaultUsedForResetHighlighting() {
         String id = "demo:panel";
-        LoreStyle theme = new LoreStyle(json("""
+        UiStyle theme = new UiStyle(json("""
                 {
                   "anchorui:panel": {
                     "type": "anchorui:panel",

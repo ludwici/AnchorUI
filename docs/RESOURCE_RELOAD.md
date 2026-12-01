@@ -25,7 +25,7 @@ Both F8 inspectors include a collapsed **DIAGNOSTICS** category when issues are 
 - Messages identify the file ID; errors and warnings have different labels. Duplicates are hidden, and the first 24 items are shown with a count of omitted issues.
 - The full error details and exception stack traces remain in `latest.log`.
 
-The `getResourceIssues()` method on `LoreLoader.INSTANCE` exposes immutable issue records with `severity()`, `resource()`, `message()`, and `cause()` for integration code and diagnostics. This is a client-side API.
+The `getResourceIssues()` method on `UiResourceManager.INSTANCE` exposes immutable issue records with `severity()`, `resource()`, `message()`, and `cause()` for integration code and diagnostics. This is a client-side API.
 
 If an already-open JSON screen's resource disappears or becomes invalid after F3+T, AnchorUI retains its previous screen instance rather than replacing it with a broken one. If corrected resources arrive on a subsequent reload, the screen can adopt the replacement, retaining compatible UI state. The HUD is rebuilt against the new valid set of documents.
 
@@ -42,4 +42,4 @@ A resource pack that is **removed** is not retained in the new global registries
 7. Repeat on different **GUI Scales** and window sizes, before and after a reload. Check positions, clipping, scrollbars, editor selection, keyboard focus and Cancel/Save.
 8. Enter and leave a multiplayer server. Resource-pack UI evaluation is client-side; any action that changes authoritative gameplay state must still be validated by the integrating mod's server code.
 
-**Automated coverage:** `LoreResourceCompilerTest` tests malformed resource isolation, template precedence, optional missing references and fresh snapshots. `EditorDiagnosticsTest` tests source scoping, severity, deduplication and bounded presentation. The Gradle build does not replace these Minecraft-client visual/manual checks. Profiling is deferred.
+**Automated coverage:** `UiResourceCompilerTest` tests malformed resource isolation, template precedence, optional missing references and fresh snapshots. `EditorDiagnosticsTest` tests source scoping, severity, deduplication and bounded presentation. The Gradle build does not replace these Minecraft-client visual/manual checks. Profiling is deferred.

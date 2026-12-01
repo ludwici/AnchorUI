@@ -98,7 +98,7 @@ public class TestSceneLayoutTest {
         for (int i = 1; i <= 10; i++) {
             for (var entry : resource(i).getAsJsonArray("entities")) {
                 String type = entry.getAsJsonObject().get("type").getAsString();
-                assertTrue(List.of("anchorui:text", "anchorui:model", "anchorui:list").contains(type), "Unexpected widget type in scene" + i + ": " + type);
+                assertTrue(List.of("anchorui:text", "anchorui:panel").contains(type), "Unexpected widget type in scene" + i + ": " + type);
             }
         }
     }

@@ -19,7 +19,7 @@ import com.ludwici.anchorui.client.gui.editor.EditorDiagnostics;
 import com.ludwici.anchorui.client.gui.editor.AnchorInspectorRows;
 import com.ludwici.anchorui.client.gui.editor.AnchorInspectorControls;
 import com.ludwici.anchorui.client.gui.editor.EditorAnchorGuide;
-import com.ludwici.anchorui.client.LoreLoader;
+import com.ludwici.anchorui.client.UiResourceManager;
 import com.ludwici.anchorui.client.UserUiStorage;
 import net.minecraft.resources.ResourceLocation;
 import com.ludwici.anchorui.client.gui.editor.EditorInspectorCheckbox;
@@ -1074,7 +1074,7 @@ public final class AnchorHudEditorScreen extends Screen {
         if (!status.isEmpty()) {
             appendLine(lines, status, 0xFFFFCF64);
         }
-        EditorDiagnostics.Summary diagnostics = EditorDiagnostics.summarize(manager.getLayoutError(), manager.getLayoutWarnings(), LoreLoader.INSTANCE.getResourceIssues().stream().filter(issue -> issue.appliesToHud()).toList());
+        EditorDiagnostics.Summary diagnostics = EditorDiagnostics.summarize(manager.getLayoutError(), manager.getLayoutWarnings(), UiResourceManager.INSTANCE.getResourceIssues().stream().filter(issue -> issue.appliesToHud()).toList());
         if (inspectorTabs.active(EditorInspectorTabs.Page.MORE) && !diagnostics.empty()) {
             appendSection(lines, "diagnostics", diagnostics.title());
             if (inspectorSections.expanded("diagnostics")) {

@@ -3,11 +3,11 @@ package com.ludwici.anchorui.client.gui;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import com.ludwici.anchorui.api.LoreEntity;
+import com.ludwici.anchorui.api.UiDocument;
 import com.ludwici.anchorui.api.state.UiControlOptions;
 import com.ludwici.anchorui.api.state.UiLocalState;
 import com.ludwici.anchorui.api.state.UiStateHost;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.api.widget.UiChangeSource;
 import com.ludwici.anchorui.api.widget.WidgetContext;
 import net.minecraft.client.gui.GuiGraphics;
@@ -105,8 +105,8 @@ public final class StateControlWidget extends AbstractButton implements UiChange
         return value;
     }
 
-    public static StateControlWidget create(WidgetContext context, LoreEntity.UiElement element,
-                                            LoreStyle.Element style, Kind kind) {
+    public static StateControlWidget create(WidgetContext context, UiDocument.WidgetDefinition element,
+                                            UiStyle.Element style, Kind kind) {
         if (!(context.screen() instanceof UiStateHost host)) {
             throw new IllegalArgumentException(kind.name().toLowerCase() + " requires an AnchorUI screen with Local UI State");
         }
@@ -165,7 +165,7 @@ public final class StateControlWidget extends AbstractButton implements UiChange
     }
 
     private void clickEvent() {
-        if (context.screen() instanceof ItemLoreScreen screen) {
+        if (context.screen() instanceof AnchorScreen screen) {
             screen.dispatchWidgetClick(this);
         }
     }
@@ -181,7 +181,7 @@ public final class StateControlWidget extends AbstractButton implements UiChange
                 } else {
                     highlight = Math.max(0, selectedIndex());
                     scrollStart = Math.max(0, Math.min(highlight - shownOptionCount() + 1, options.size() - shownOptionCount()));
-                    if (context.screen() instanceof ItemLoreScreen screen) {
+                    if (context.screen() instanceof AnchorScreen screen) {
                         screen.closeOtherWidgetPopups(this);
                     }
                     popupOpen = true;

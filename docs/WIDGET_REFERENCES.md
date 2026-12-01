@@ -109,7 +109,7 @@ The normal `ref` syntax remains available inside templates and supports inherite
 
 `AnchorWidgetRegistry` remains the global registry of **factories by type**.
 
-`WidgetDefinitionRegistry`, available at `LoreLoader.INSTANCE.getDefinitions()`, holds immutable snapshots of **exported JSON definitions by qualified ID**, including resource-pack template definitions. It is rebuilt on resource reload; querying a definition returns a copy of its JSON.
+`WidgetDefinitionRegistry`, available at `UiResourceManager.INSTANCE.getDefinitions()`, holds immutable snapshots of **exported JSON definitions by qualified ID**, including resource-pack template definitions. It is rebuilt on resource reload; querying a definition returns a copy of its JSON.
 
 `WidgetInstanceRegistry`, available from `WidgetContext.widgets()`, is a **per-screen registry**. First, every widget in the assembled screen is declared under its qualified ID. Then Anchor UI asks the type registry to create the widget instances, applies style/dimensions, attaches the instances, and finally positions all widgets using `AnchorLayout`.
 

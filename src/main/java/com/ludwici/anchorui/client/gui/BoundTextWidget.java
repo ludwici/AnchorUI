@@ -1,8 +1,8 @@
 package com.ludwici.anchorui.client.gui;
 
-import com.ludwici.anchorui.api.LoreParser;
+import com.ludwici.anchorui.api.RichTextParser;
 import com.ludwici.anchorui.api.binding.BoundText;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.api.widget.WidgetContext;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,7 +20,7 @@ public final class BoundTextWidget extends AnchoredWidget {
     private String lastText;
     private int lastWidth = -1;
 
-    public BoundTextWidget(WidgetContext context, BoundText binding, LoreStyle.Element style) {
+    public BoundTextWidget(WidgetContext context, BoundText binding, UiStyle.Element style) {
         super(style.size.width > 0 ? style.size.width : 160, style.size.height > 0 ? style.size.height : (style.textWrap ? 38 : 16), style);
         this.context = context;
         this.binding = binding;
@@ -39,7 +39,7 @@ public final class BoundTextWidget extends AnchoredWidget {
 
         String text = binding.get(context);
         if (!text.equals(lastText) || innerWidth != lastWidth) {
-            Component component = LoreParser.parseComponent(text);
+            Component component = RichTextParser.parseComponent(text);
             lines = font.split(component, style.textWrap || text.contains("\n") ? innerWidth : Integer.MAX_VALUE);
             lastText = text;
             lastWidth = innerWidth;
@@ -67,7 +67,7 @@ public final class BoundTextWidget extends AnchoredWidget {
             if (mouseX >= lineX && mouseX < lineX + font.width(line) && mouseY >= lineY && mouseY < lineY + font.lineHeight) {
                 var hovered = RichTextHover.styleAt(font, line, mouseX - lineX);
                 if (hovered != null && hovered.getHoverEvent() != null) {
-                    if (context.screen() instanceof ItemLoreScreen ui) {
+                    if (context.screen() instanceof AnchorScreen ui) {
                         ui.queueRichTextTooltip(hovered);
                     } else {
                         graphics.disableScissor();

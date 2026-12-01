@@ -3,13 +3,12 @@ package com.ludwici.anchorui.client.gui;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import com.ludwici.anchorui.api.LoreEntity;
+import com.ludwici.anchorui.api.UiDocument;
 import com.ludwici.anchorui.api.state.UiLocalState;
 import com.ludwici.anchorui.api.state.UiStateHost;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.style.UiStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.world.item.ItemStack;
 import com.ludwici.anchorui.api.widget.UiChangeSource;
 import com.ludwici.anchorui.api.widget.WidgetContext;
 import net.minecraft.client.gui.GuiGraphics;
@@ -41,7 +40,7 @@ public final class ColorPickerWidget extends AbstractWidget implements UiChangeS
     private final UiLocalState state;
     private final String stateKey;
     private final WidgetContext context;
-    private final LoreStyle.Element style;
+    private final UiStyle.Element style;
     private final String label;
     private final EditBox hexInput;
     private final EditBox rgbInput;
@@ -57,7 +56,7 @@ public final class ColorPickerWidget extends AbstractWidget implements UiChangeS
     private String invalidInput = "";
 
     private ColorPickerWidget(WidgetContext context, String label, UiLocalState state,
-                              String stateKey, LoreStyle.Element style) {
+                              String stateKey, UiStyle.Element style) {
         super(0, 0, style.size.width > 0 ? style.size.width : DEFAULT_WIDTH, style.size.height > 0 ? style.size.height : DEFAULT_HEIGHT, Component.literal(label));
         if (getWidth() < MIN_WIDTH || getHeight() < MIN_HEIGHT) {
             throw new IllegalArgumentException("color_picker requires at least " + MIN_WIDTH + "x" + MIN_HEIGHT + " pixels");
@@ -81,7 +80,7 @@ public final class ColorPickerWidget extends AbstractWidget implements UiChangeS
         updateInputValues();
     }
 
-    public static ColorPickerWidget create(WidgetContext context, LoreEntity.UiElement element, LoreStyle.Element style) {
+    public static ColorPickerWidget create(WidgetContext context, UiDocument.WidgetDefinition element, UiStyle.Element style) {
         if (!(context.screen() instanceof UiStateHost host)) {
             throw new IllegalArgumentException("color_picker requires an AnchorUI screen with Local UI State");
         }
@@ -105,8 +104,8 @@ public final class ColorPickerWidget extends AbstractWidget implements UiChangeS
         size.addProperty("width", width);
         size.addProperty("height", height);
         settings.add("size", size);
-        WidgetContext context = new WidgetContext(Minecraft.getInstance(), editor, ItemStack.EMPTY, new LoreEntity(new JsonObject()));
-        return new ColorPickerWidget(context, label, new UiLocalState(initialState), "draftColor", new LoreStyle.Element(settings));
+        WidgetContext context = new WidgetContext(Minecraft.getInstance(), editor, new UiDocument(new JsonObject()));
+        return new ColorPickerWidget(context, label, new UiLocalState(initialState), "draftColor", new UiStyle.Element(settings));
     }
 
     public String applyDraft() {

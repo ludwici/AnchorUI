@@ -60,7 +60,7 @@ public final class HudLayoutOffsets {
             throw new IllegalArgumentException("Created widget ID differs from its stored definition: " + qualified);
         }
         value.addProperty("id", qualified);
-        new com.ludwici.anchorui.api.LoreEntity.UiElement(value);
+        new com.ludwici.anchorui.api.UiDocument.WidgetDefinition(value);
         if (createdWidgets.putIfAbsent(qualified, value) != null) {
             throw new IllegalArgumentException("Duplicate created widget: " + qualified);
         }

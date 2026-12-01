@@ -88,9 +88,9 @@ public final class ClientEvents {
 
 Обычная `WidgetFactory` получает три параметра. `ConfiguredWidgetFactory<T>` получает те же параметры плюс четвёртый — типизированный `config`:
 
-- `WidgetContext`: `minecraft()`, `screen()`, `item()`, `entity()`, `font()` и `resolveItem(String)`.
-- `LoreEntity.UiElement`: `type`, `id`, `text`, `path`, `scale`, `lore`, `settings`.
-- `LoreStyle.Element`: `position`, `size`, `padding`, `background`, `textColor`, `textAlign`, `textWrap`, `textShadow` (по умолчанию false), `hidden`.
+- `WidgetContext`: `minecraft()`, `screen()`, `entity()`, `font()`, `widgets()` и `itemContext()`.
+- `UiDocument.WidgetDefinition`: `type`, `id`, `text`, `path`, `scale`, `settings`.
+- `UiStyle.Element`: `position`, `size`, `padding`, `background`, `textColor`, `textAlign`, `textWrap`, `textShadow` (по умолчанию false), `hidden`.
 
 Anchor UI автоматически выставляет координаты, явно заданные ширину и высоту, видимость и добавляет `AbstractWidget` в `Screen`. Ванильная обработка кликов, наведения и фокуса продолжает работать.
 
@@ -124,15 +124,15 @@ Anchor UI автоматически выставляет координаты, 
 
 Anchor UI загружает все описания и регистрирует их перед созданием экранов. Затем он собирает все определения элементов текущего экрана, вызывает фабрики и разрешает якоря. `WidgetContext.widgets()` позволяет найти объявление по полному ID с помощью `definition(id)` или уже созданный виджет через `widget(id)`. Во время вызова фабрики остальные экземпляры ещё могут отсутствовать, но все объявления уже зарегистрированы.
 
-Каталог ресурсов доступен через `LoreLoader.INSTANCE.getDefinitions()`; `find(ResourceLocation)` возвращает копию JSON-описания. Все определения перечитываются при перезагрузке ресурсов, а экземпляры привязаны к конкретному открытому экрану.
+Каталог ресурсов доступен через `UiResourceManager.INSTANCE.getDefinitions()`; `find(ResourceLocation)` возвращает копию JSON-описания. Все определения перечитываются при перезагрузке ресурсов, а экземпляры привязаны к конкретному открытому экрану.
 
 Пример структуры каталогов и правила импортов приведены в [WIDGET_REFERENCES.md](WIDGET_REFERENCES.md). Игровая проверка — `/anchorui test scene14`.
 
 ## 8. HUD widget factories
 
-Anchor UI's HUD manager on both loaders invokes the **same** `WidgetFactory` and `ConfiguredWidgetFactory<T>` registrations used by `ItemLoreScreen`. HUD JSON lives under `assets/<namespace>/anchorui/hud/<name>.json` and can use `imports`, `ref`, namespaced `id` and `position.relativeTo`. All HUD documents contributed by mods are composed into one layout.
+Anchor UI's HUD manager on both loaders invokes the **same** `WidgetFactory` and `ConfiguredWidgetFactory<T>` registrations used by `AnchorScreen`. HUD JSON lives under `assets/<namespace>/anchorui/hud/<name>.json` and can use `imports`, `ref`, namespaced `id` and `position.relativeTo`. All HUD documents contributed by mods are composed into one layout.
 
-When called from a HUD, `WidgetContext.screen()` returns `null` because no normal `Screen` is open. Factories should rely on `context.minecraft()`, `context.font()`, `context.widgets()`, etc., and handle the nullable screen properly. The HUD supplies an empty `ItemStack` as the default item; an `anchorui:model` widget can specify `path` to display a particular item.
+When called from a HUD, `WidgetContext.screen()` returns `null` because no normal `Screen` is open. Factories should rely on `context.minecraft()`, `context.font()`, `context.widgets()`, etc., and handle the nullable screen properly.
 
 HUD widgets are currently visual only: the manager renders `AbstractWidget` with off-screen mouse coordinates, leaving click/hover/keyboard routing to the future HUD editor. Vanilla buttons can render but cannot be clicked on the ordinary game HUD.
 

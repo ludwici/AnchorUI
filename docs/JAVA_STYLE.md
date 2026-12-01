@@ -7,7 +7,7 @@ and nested calls. Long invocation lines are intentional.
 For example:
 
 ```java
-WidgetAnimation animation = WidgetAnimation.parse(placed.style().resolvedSettings, loreEntity.animation, placed.context());
+WidgetAnimation animation = WidgetAnimation.parse(placed.style().resolvedSettings, document.animation, placed.context());
 ```
 
 This convention applies to invocation expressions **inside bodies only**.

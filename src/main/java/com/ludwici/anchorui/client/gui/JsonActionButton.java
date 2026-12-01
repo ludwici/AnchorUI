@@ -1,8 +1,8 @@
 package com.ludwici.anchorui.client.gui;
 
 import com.ludwici.anchorui.api.action.UiActionRegistry;
-import com.ludwici.anchorui.api.LoreEntity;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.UiDocument;
+import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.api.widget.WidgetContext;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -12,8 +12,8 @@ public final class JsonActionButton {
     private JsonActionButton() {
     }
 
-    public static AbstractWidget create(WidgetContext context, LoreEntity.UiElement element, LoreStyle.Element style) {
-        Runnable fallback = context.screen() instanceof ItemLoreScreen
+    public static AbstractWidget create(WidgetContext context, UiDocument.WidgetDefinition element, UiStyle.Element style) {
+        Runnable fallback = context.screen() instanceof AnchorScreen
                 ? () -> {}
                 : UiActionRegistry.compile(context, element.settings.get("onClick"));
         var settings = style.resolvedSettings;
@@ -21,7 +21,7 @@ public final class JsonActionButton {
                 || settings.has("hoverColor") || settings.has("disabledColor") || settings.has("focusColor")
                 || settings.has("color")) {
             return new SkinnedActionButton(context, element.text, style, settings, button -> {
-                if (context.screen() instanceof ItemLoreScreen screen) {
+                if (context.screen() instanceof AnchorScreen screen) {
                     screen.dispatchWidgetClick(button);
                 } else {
                     fallback.run();
@@ -31,7 +31,7 @@ public final class JsonActionButton {
         int width = style.size.width > 0 ? style.size.width : 120;
         int height = style.size.height > 0 ? style.size.height : 20;
         return Button.builder(Component.literal(element.text), button -> {
-            if (context.screen() instanceof ItemLoreScreen screen) {
+            if (context.screen() instanceof AnchorScreen screen) {
                 screen.dispatchWidgetClick(button);
             } else {
                 fallback.run();

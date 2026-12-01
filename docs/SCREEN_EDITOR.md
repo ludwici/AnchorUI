@@ -17,7 +17,7 @@ Open an example JSON screen with:
 Then press **F8**. The same editor also works with built-in test scenes (`/anchorui test scene1`), screens opened by Anchor UI actions and screens instantiated with the resource-aware Java constructor:
 
 ```java
-new ItemLoreScreen(previousScreen, item, document, resourceId)
+new AnchorScreen(previousScreen, document, resourceId)
 ```
 
 Third-party callers using the original three-argument constructor can still preview and edit widgets, but must supply the document resource ID to persist overrides safely.

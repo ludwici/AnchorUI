@@ -29,7 +29,7 @@ public class ColorValuesTest {
                   }
                 }
                 """).getAsJsonObject();
-        LoreStyle style = new LoreStyle(root);
+        UiStyle style = new UiStyle(root);
         var base = style.get(ResourceLocation.parse("anchorui:text"), null);
         assertEquals(0x8044CCEE, base.textColor);
         var overrides = JsonParser.parseString("""
@@ -38,7 +38,7 @@ public class ColorValuesTest {
                 }
                 """).getAsJsonObject();
         assertEquals(0x00112233, style.get(ResourceLocation.parse("anchorui:text"), overrides).textColor);
-        assertEquals(0xFFFFE278, new LoreStyle(new com.google.gson.JsonObject()).get(ResourceLocation.parse("anchorui:text"), null).textColor);
+        assertEquals(0xFFFFE278, new UiStyle(new com.google.gson.JsonObject()).get(ResourceLocation.parse("anchorui:text"), null).textColor);
     }
 
     @Test

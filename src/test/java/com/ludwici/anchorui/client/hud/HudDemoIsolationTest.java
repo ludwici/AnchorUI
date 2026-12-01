@@ -46,7 +46,7 @@ public class HudDemoIsolationTest {
         JsonObject health = rpg.getAsJsonArray("entities").get(1).getAsJsonObject();
         JsonObject food = rpg.getAsJsonArray("entities").get(2).getAsJsonObject();
         JsonObject rawStyle = hud("anchorui/anchorui/style/rpg_progress.json");
-        com.ludwici.anchorui.api.style.LoreStyle style = new com.ludwici.anchorui.api.style.LoreStyle(rawStyle);
+        com.ludwici.anchorui.api.style.UiStyle style = new com.ludwici.anchorui.api.style.UiStyle(rawStyle);
         net.minecraft.resources.ResourceLocation type = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("anchorui", "progress");
         var healthStyle = style.get(type, health);
         var foodStyle = style.get(type, food);

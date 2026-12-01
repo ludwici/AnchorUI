@@ -1,14 +1,14 @@
 package com.ludwici.anchorui.client.gui;
 
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.style.UiStyle;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.network.chat.Component;
 
 public abstract class AnchoredWidget extends AbstractWidget {
-    protected final LoreStyle.Element style;
+    protected final UiStyle.Element style;
 
-    protected AnchoredWidget(int width, int height, LoreStyle.Element style) {
+    protected AnchoredWidget(int width, int height, UiStyle.Element style) {
         super(0, 0, width, height, Component.empty());
         this.style = style;
         visible = !style.hidden;

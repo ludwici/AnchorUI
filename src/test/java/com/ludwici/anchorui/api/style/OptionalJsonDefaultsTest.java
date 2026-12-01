@@ -5,7 +5,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
-import com.ludwici.anchorui.api.LoreEntity;
+import com.ludwici.anchorui.api.UiDocument;
 import com.ludwici.anchorui.api.WidgetTypeIds;
 import com.ludwici.anchorui.api.binding.BoundText;
 import com.ludwici.anchorui.api.binding.DataBindingSpec;
@@ -26,7 +26,7 @@ public class OptionalJsonDefaultsTest {
 
     @Test
     public void buttonLabelCanBeOmitted() {
-        var element = new LoreEntity.UiElement(json("""
+        var element = new UiDocument.WidgetDefinition(json("""
                 {"type":"anchorui:button","size":{"width":24,"height":24}}
                 """));
         assertEquals("", element.text);
@@ -74,11 +74,11 @@ public class OptionalJsonDefaultsTest {
 
     @Test
     public void textShadowDefaultsToFalseButAllowsExplicitOverrides() {
-        assertFalse(new LoreStyle.Element(new JsonObject()).textShadow);
-        assertTrue(new LoreStyle.Element(json("""
+        assertFalse(new UiStyle.Element(new JsonObject()).textShadow);
+        assertTrue(new UiStyle.Element(json("""
                 {"shadow":true}
                 """)).textShadow);
-        LoreStyle style = new LoreStyle(json("""
+        UiStyle style = new UiStyle(json("""
                 {"anchorui:text":{"text":{"shadow":true}}}
                 """));
         assertTrue(style.get(WidgetTypeIds.TEXT, new JsonObject()).textShadow);

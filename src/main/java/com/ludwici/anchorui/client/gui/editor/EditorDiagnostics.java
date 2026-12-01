@@ -1,6 +1,6 @@
 package com.ludwici.anchorui.client.gui.editor;
 
-import com.ludwici.anchorui.client.LoreResourceCompiler;
+import com.ludwici.anchorui.client.UiResourceCompiler;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -38,13 +38,13 @@ public final class EditorDiagnostics {
         return summarize(error, warnings, List.of());
     }
 
-    public static Summary summarize(String error, List<String> warnings, List<LoreResourceCompiler.Issue> resources) {
+    public static Summary summarize(String error, List<String> warnings, List<UiResourceCompiler.Issue> resources) {
         Set<Entry> unique = new LinkedHashSet<>();
         if (error != null && !error.isBlank()) {
             unique.add(new Entry(Severity.ERROR, error.trim()));
         }
-        for (LoreResourceCompiler.Issue issue : resources) {
-            if (issue.severity() == LoreResourceCompiler.Severity.ERROR) {
+        for (UiResourceCompiler.Issue issue : resources) {
+            if (issue.severity() == UiResourceCompiler.Severity.ERROR) {
                 unique.add(new Entry(Severity.ERROR, issue.display()));
             }
         }
@@ -55,8 +55,8 @@ public final class EditorDiagnostics {
                 }
             }
         }
-        for (LoreResourceCompiler.Issue issue : resources) {
-            if (issue.severity() == LoreResourceCompiler.Severity.WARNING) {
+        for (UiResourceCompiler.Issue issue : resources) {
+            if (issue.severity() == UiResourceCompiler.Severity.WARNING) {
                 unique.add(new Entry(Severity.WARNING, issue.display()));
             }
         }

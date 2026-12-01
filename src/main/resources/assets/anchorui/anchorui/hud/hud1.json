@@ -8,7 +8,7 @@
     {
       "type": "anchorui:text",
       "id": "anchorui:hud_body",
-      "text": "<i>Text and model rendered in the game HUD</i>",
+      "text": "<i>Text and panel rendered in the game HUD</i>",
       "position": {
         "point": "TOPLEFT",
         "anchor": "BOTTOMLEFT",
@@ -34,10 +34,8 @@
       }
     },
     {
-      "type": "anchorui:model",
+      "type": "anchorui:panel",
       "id": "anchorui:hud_item",
-      "path": "minecraft:diamond",
-      "scale": 2,
       "position": {
         "point": "TOPLEFT",
         "anchor": "BOTTOMLEFT",

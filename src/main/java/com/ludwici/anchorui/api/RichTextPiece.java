@@ -7,12 +7,12 @@ import net.minecraft.network.chat.Style;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-public class LorePiece {
+public class RichTextPiece {
     public String text;
     public Map<String, Object> tags = new LinkedHashMap<>();
     private Style style;
 
-    public LorePiece(String text, Map<String, Object> tags) {
+    public RichTextPiece(String text, Map<String, Object> tags) {
         this.text = text;
         this.tags.putAll(tags);
         applyStyle();
@@ -38,6 +38,6 @@ public class LorePiece {
 
     @Override
     public String toString() {
-        return "LorePiece{text='" + text + "', tags=" + tags + "}";
+        return "RichTextPiece{text='" + text + "', tags=" + tags + "}";
     }
 }

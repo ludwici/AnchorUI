@@ -13,7 +13,7 @@ import com.ludwici.anchorui.api.state.UiLocalState;
 import com.ludwici.anchorui.api.state.UiStateHost;
 import com.ludwici.anchorui.AnchorUI;
 import com.ludwici.anchorui.KeyRegistry;
-import com.ludwici.anchorui.api.LoreEntity;
+import com.ludwici.anchorui.api.UiDocument;
 import com.ludwici.anchorui.api.condition.BoundCondition;
 import com.ludwici.anchorui.api.binding.BoundData;
 import com.ludwici.anchorui.api.binding.DataBindingSpec;
@@ -30,7 +30,7 @@ import com.ludwici.anchorui.client.gui.editor.WidgetListPanel;
 import com.ludwici.anchorui.api.layout.ContainerScroll;
 import com.ludwici.anchorui.api.layout.WidgetContainers;
 import com.ludwici.anchorui.api.layout.WidgetTransforms;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.api.style.PaddingElement;
 import com.ludwici.anchorui.api.style.ElementAnchor;
 import com.ludwici.anchorui.api.style.PositionElement;
@@ -43,7 +43,7 @@ import com.ludwici.anchorui.api.widget.TemplateListReuse;
 import com.ludwici.anchorui.api.widget.UiChangeSource;
 import com.ludwici.anchorui.api.widget.WidgetIds;
 import com.ludwici.anchorui.api.widget.WidgetInstanceRegistry;
-import com.ludwici.anchorui.client.LoreLoader;
+import com.ludwici.anchorui.client.UiResourceManager;
 import com.ludwici.anchorui.client.hud.AnchorHudManager;
 import com.ludwici.anchorui.client.hud.HudLayoutOffsets;
 import com.ludwici.anchorui.client.hud.HudLayoutStorage;
@@ -57,7 +57,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -69,18 +68,18 @@ import java.util.Map;
 import java.util.HashSet;
 import java.util.Set;
 
-public class ItemLoreScreen extends Screen implements UiStateHost {
-    private record DeclaredWidget(String id, LoreEntity.UiElement element, String legacyStyle) {
+public class AnchorScreen extends Screen implements UiStateHost {
+    private record DeclaredWidget(String id, UiDocument.WidgetDefinition element) {
     }
 
     private record TemplateListState(BoundData items, WidgetContext context, JsonArray snapshot) {
     }
 
-    private record RetainedWidget(LoreEntity.UiElement definition, PlacedWidget placed, ItemContext itemContext,
+    private record RetainedWidget(UiDocument.WidgetDefinition definition, PlacedWidget placed, ItemContext itemContext,
                                   UiEventBindings events, boolean selfDispatching) {
     }
 
-    private record PlacedWidget(String id, AbstractWidget widget, LoreStyle.Element style, PositionElement position, WidgetContext context,
+    private record PlacedWidget(String id, AbstractWidget widget, UiStyle.Element style, PositionElement position, WidgetContext context,
                                 BoundCondition visibleWhen, BoundCondition enabledWhen, boolean baseVisible, boolean baseActive,
                                 String containerParent, boolean clipChildren, WidgetTransforms.Group group,
                                 ContainerLayout.AutoSize autoSize, ContainerScroll.Config scroll, int preferredWidth, int preferredHeight) {
@@ -92,8 +91,7 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
     }
 
     private final Screen previous;
-    private final ItemStack item;
-    private LoreEntity loreEntity;
+    private UiDocument document;
     private final ResourceLocation documentId;
     private UiLocalState uiState;
     private UiLocalState runtimeStateBeforeEditing;
@@ -144,18 +142,17 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
     private String layoutError;
     private List<String> layoutWarnings = List.of();
 
-    public ItemLoreScreen(Screen previous, ItemStack item, LoreEntity entity) {
-        this(previous, item, entity, null);
+    public AnchorScreen(Screen previous, UiDocument entity) {
+        this(previous, entity, null);
     }
 
-    public ItemLoreScreen(Screen previous, ItemStack item, LoreEntity entity, ResourceLocation documentId) {
+    public AnchorScreen(Screen previous, UiDocument entity, ResourceLocation documentId) {
         super(Component.empty());
         this.previous = previous;
-        this.item = item;
-        this.loreEntity = entity;
+        this.document = entity;
         this.documentId = documentId;
         this.uiState = new UiLocalState(entity.initialState);
-        resourceRevision = LoreLoader.INSTANCE.getRevision();
+        resourceRevision = UiResourceManager.INSTANCE.getRevision();
     }
 
     @Override
@@ -227,7 +224,7 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
     }
 
     List<String> editorStateChoices(String key) {
-        return com.ludwici.anchorui.client.gui.editor.EditorStateValues.choices(key, uiState.get(key), loreEntity.initialState.get(key), sourceSettingsById.values());
+        return com.ludwici.anchorui.client.gui.editor.EditorStateValues.choices(key, uiState.get(key), document.initialState.get(key), sourceSettingsById.values());
     }
 
     void editorRefreshPreview() {
@@ -297,7 +294,7 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
     }
 
     public String editorNamespace() {
-        return documentId == null ? loreEntity.namespace : documentId.getNamespace();
+        return documentId == null ? document.namespace : documentId.getNamespace();
     }
 
     ResourceLocation editorResourceId() {
@@ -601,7 +598,7 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
         HudLayoutOffsets offsets = currentScreenOffsets();
         for (PlacedWidget placed : placedWidgets) {
             if (placed.id().equals(id)) {
-                LoreEntity.UiElement definition = widgetRegistry.definition(id).orElse(null);
+                UiDocument.WidgetDefinition definition = widgetRegistry.definition(id).orElse(null);
                 if (definition == null) {
                     return List.of();
                 }
@@ -624,7 +621,7 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
         for (PlacedWidget placed : placedWidgets) {
             if (placed.id().equals(id)) {
                 JsonObject settings = sourceSettingsById.getOrDefault(id, placed.style().resolvedSettings);
-                return settings.has("animations") ? UiAnimationSpec.array(settings) : loreEntity.animations.deepCopy();
+                return settings.has("animations") ? UiAnimationSpec.array(settings) : document.animations.deepCopy();
             }
         }
         return new JsonArray();
@@ -1119,7 +1116,7 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
         Map<String, RetainedWidget> retained = new HashMap<>();
         if (incremental) {
             for (PlacedWidget placed : placedWidgets) {
-                LoreEntity.UiElement definition = widgetRegistry.definition(placed.id()).orElse(null);
+                UiDocument.WidgetDefinition definition = widgetRegistry.definition(placed.id()).orElse(null);
                 UiEventBindings events = widgetEventBindings.get(placed.id());
                 if (definition != null && events != null) {
                     retained.put(placed.id(), new RetainedWidget(definition, placed, widgetItemContexts.get(placed.id()), events, selfDispatchingClicks.contains(placed.id())));
@@ -1138,7 +1135,7 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
         widgetEventBindings.clear();
         widgetItemContexts.clear();
         resolvedWidgetParents.clear();
-        resolvedWidgetParents.putAll(loreEntity.widgetParents);
+        resolvedWidgetParents.putAll(document.widgetParents);
         templateLists = List.of();
         selfDispatchingClicks.clear();
         hoverTracker.reset();
@@ -1155,38 +1152,32 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
         layoutError = null;
         layoutWarnings = List.of();
 
-        LoreStyle theme = LoreLoader.INSTANCE.getStyle(loreEntity.style);
+        UiStyle theme = UiResourceManager.INSTANCE.getStyle(document.style);
         List<DeclaredWidget> definitions = new ArrayList<>();
         List<TemplateListState> listStates = new ArrayList<>();
-        WidgetContext context = new WidgetContext(minecraft, this, item, loreEntity, widgetRegistry);
+        WidgetContext context = new WidgetContext(minecraft, this, document, widgetRegistry);
         try {
-            if (!loreEntity.hasExplicitWidgets) {
-                declare(definitions, legacy(WidgetTypeIds.TEXT, "title", loreEntity.title, 1.0F), "title");
-                declare(definitions, legacy(WidgetTypeIds.MODEL, "model", "", loreEntity.scale), "model");
-                declare(definitions, legacy(WidgetTypeIds.LIST, "lore", "", 1.0F), "lore");
-            } else {
-                int index = 0;
-                for (LoreEntity.UiElement element : loreEntity.entities) {
-                    String defaultId = element.type.getPath().replace('/', '_') + "_" + index;
-                    String id = element.id.isBlank() ? defaultId : element.id;
-                    declare(definitions, element, id, null);
-                    if (element.type.equals(WidgetTypeIds.TEMPLATE_LIST)) {
-                        String listId = WidgetIds.id(id, loreEntity.namespace);
-                        BoundData items = BoundData.parse(element.settings, "items", new JsonArray(), DataBindingSpec.Kind.LIST);
-                        JsonArray rows = items.get(context).getAsJsonArray();
-                        listStates.add(new TemplateListState(items, context, rows.deepCopy()));
-                        for (TemplateListExpander.Entry row : TemplateListExpander.expand(element.settings, rows, listId, LoreLoader.INSTANCE.getDefinitions().exportForResolution())) {
-                            LoreEntity.UiElement rowElement = new LoreEntity.UiElement(row.settings());
-                            String rowId = WidgetIds.id(rowElement.id, loreEntity.namespace);
-                            widgetItemContexts.put(rowId, row.itemContext());
-                            if (row.parentId() != null) {
-                                resolvedWidgetParents.put(rowId, row.parentId());
-                            }
-                            declare(definitions, rowElement, rowId, null);
+            int index = 0;
+            for (UiDocument.WidgetDefinition element : document.entities) {
+                String defaultId = element.type.getPath().replace('/', '_') + "_" + index;
+                String id = element.id.isBlank() ? defaultId : element.id;
+                declare(definitions, element, id);
+                if (element.type.equals(WidgetTypeIds.TEMPLATE_LIST)) {
+                    String listId = WidgetIds.id(id, document.namespace);
+                    BoundData items = BoundData.parse(element.settings, "items", new JsonArray(), DataBindingSpec.Kind.LIST);
+                    JsonArray rows = items.get(context).getAsJsonArray();
+                    listStates.add(new TemplateListState(items, context, rows.deepCopy()));
+                    for (TemplateListExpander.Entry row : TemplateListExpander.expand(element.settings, rows, listId, UiResourceManager.INSTANCE.getDefinitions().exportForResolution())) {
+                        UiDocument.WidgetDefinition rowElement = new UiDocument.WidgetDefinition(row.settings());
+                        String rowId = WidgetIds.id(rowElement.id, document.namespace);
+                        widgetItemContexts.put(rowId, row.itemContext());
+                        if (row.parentId() != null) {
+                            resolvedWidgetParents.put(rowId, row.parentId());
                         }
+                        declare(definitions, rowElement, rowId);
                     }
-                    index++;
                 }
+                index++;
             }
         } catch (IllegalArgumentException exception) {
             layoutError = exception.getMessage();
@@ -1199,7 +1190,7 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
                 if (widgetRegistry.definition(entry.getKey()).isPresent()) {
                     throw new IllegalArgumentException("Created widget conflicts with resource ID: " + entry.getKey());
                 }
-                declare(definitions, new LoreEntity.UiElement(entry.getValue()), entry.getKey(), null);
+                declare(definitions, new UiDocument.WidgetDefinition(entry.getValue()), entry.getKey());
             } catch (RuntimeException exception) {
                 layoutError = "Invalid editor-created widget '" + entry.getKey() + "': " + exception.getMessage();
                 AnchorUI.LOGGER.error("Anchor UI created widget declaration rejected: {}", layoutError);
@@ -1209,11 +1200,11 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
 
         templateLists = List.copyOf(listStates);
         JsonObject screenSettings = new JsonObject();
-        if (loreEntity.onOpen != null) {
-            screenSettings.add("onOpen", loreEntity.onOpen);
+        if (document.onOpen != null) {
+            screenSettings.add("onOpen", document.onOpen);
         }
-        if (loreEntity.onClose != null) {
-            screenSettings.add("onClose", loreEntity.onClose);
+        if (document.onClose != null) {
+            screenSettings.add("onClose", document.onClose);
         }
         try {
             screenEventBindings = UiEventBindings.compile(context, screenSettings, "onOpen", "onClose");
@@ -1235,15 +1226,15 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
         List<String> warnings = new ArrayList<>();
         HudLayoutOffsets appearance = currentScreenOffsets();
         for (DeclaredWidget definition : definitions) {
-            LoreEntity.UiElement element = appearance.hasAppearanceOverrides(definition.id())
-                    ? new LoreEntity.UiElement(appearance.widgetSettings(definition.id(), definition.element().settings))
+            UiDocument.WidgetDefinition element = appearance.hasAppearanceOverrides(definition.id())
+                    ? new UiDocument.WidgetDefinition(appearance.widgetSettings(definition.id(), definition.element().settings))
                     : definition.element();
             try {
-                LoreStyle styleSource = element.settings.has("style") ? LoreLoader.INSTANCE.getStyle(element.settings.get("style").getAsString()) : theme;
-                LoreStyle.Element style = definition.legacyStyle() == null ? styleSource.get(element.type, element.settings) : styleSource.get(definition.legacyStyle(), null);
-                LoreEntity.UiElement original = definition.element();
-                LoreStyle originalTheme = original.settings.has("style") ? LoreLoader.INSTANCE.getStyle(original.settings.get("style").getAsString()) : theme;
-                LoreStyle.Element originalStyle = definition.legacyStyle() == null ? originalTheme.get(original.type, original.settings) : originalTheme.get(definition.legacyStyle(), null);
+                UiStyle styleSource = element.settings.has("style") ? UiResourceManager.INSTANCE.getStyle(element.settings.get("style").getAsString()) : theme;
+                UiStyle.Element style = styleSource.get(element.type, element.settings);
+                UiDocument.WidgetDefinition original = definition.element();
+                UiStyle originalTheme = original.settings.has("style") ? UiResourceManager.INSTANCE.getStyle(original.settings.get("style").getAsString()) : theme;
+                UiStyle.Element originalStyle = originalTheme.get(original.type, original.settings);
                 sourceSettingsById.put(definition.id(), originalStyle.resolvedSettings.deepCopy());
                 ItemContext rowContext = widgetItemContexts.get(definition.id());
                 RetainedWidget previous = retained.get(definition.id());
@@ -1264,7 +1255,7 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
                         selfDispatchingClicks.add(definition.id());
                     }
                     PositionElement p = style.position;
-                    PositionElement position = p.withReferences(relativeTo -> WidgetIds.reference(relativeTo, loreEntity.namespace));
+                    PositionElement position = p.withReferences(relativeTo -> WidgetIds.reference(relativeTo, document.namespace));
                     created.add(new PlacedWidget(definition.id(), retainedWidget.widget(), style, position, retainedWidget.context(), retainedWidget.visibleWhen(), retainedWidget.enabledWhen(), retainedWidget.baseVisible(), retainedWidget.baseActive(), resolvedWidgetParents.getOrDefault(definition.id(), retainedWidget.containerParent()), retainedWidget.clipChildren(), retainedWidget.group(), retainedWidget.autoSize(), retainedWidget.scroll(), retainedWidget.preferredWidth(), retainedWidget.preferredHeight()));
                 } else {
                     WidgetContext widgetContext = rowContext == null ? context : context.withItemContext(rowContext);
@@ -1295,12 +1286,12 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
         for (PlacedWidget placed : created) {
             animationIds.add(placed.id());
             String localAnimation = placed.style().resolvedSettings.has("animations") ? placed.style().resolvedSettings.get("animations").toString() : "";
-            String animationDefinition = loreEntity.animations + "|" + localAnimation;
+            String animationDefinition = document.animations + "|" + localAnimation;
             if (!animationDefinition.equals(animationDefinitions.get(placed.id()))) {
                 widgetAnimations.remove(placed.id());
                 animationDefinitions.put(placed.id(), animationDefinition);
                 try {
-                    WidgetAnimation animation = WidgetAnimation.parse(placed.style().resolvedSettings, loreEntity.animations, placed.context());
+                    WidgetAnimation animation = WidgetAnimation.parse(placed.style().resolvedSettings, document.animations, placed.context());
                     if (animation != null) {
                         widgetAnimations.put(placed.id(), animation);
                     }
@@ -1344,29 +1335,16 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
     }
 
     private String screenEventTarget() {
-        return documentId == null ? loreEntity.namespace + ":screen" : documentId.toString();
+        return documentId == null ? document.namespace + ":screen" : documentId.toString();
     }
 
-    private void declare(List<DeclaredWidget> definitions, LoreEntity.UiElement element, String legacyStyle) {
-        declare(definitions, element, element.id, legacyStyle);
-    }
-
-    private void declare(List<DeclaredWidget> definitions, LoreEntity.UiElement element, String id, String legacyStyle) {
-        String qualified = WidgetIds.id(id, loreEntity.namespace);
+    private void declare(List<DeclaredWidget> definitions, UiDocument.WidgetDefinition element, String id) {
+        String qualified = WidgetIds.id(id, document.namespace);
         widgetRegistry.declare(qualified, element);
-        definitions.add(new DeclaredWidget(qualified, element, legacyStyle));
+        definitions.add(new DeclaredWidget(qualified, element));
     }
 
-    private static LoreEntity.UiElement legacy(ResourceLocation type, String id, String text, float scale) {
-        JsonObject json = new JsonObject();
-        json.addProperty("type", type.toString());
-        json.addProperty("id", id);
-        json.addProperty("text", text);
-        json.addProperty("scale", scale);
-        return new LoreEntity.UiElement(json);
-    }
-
-    private void createWidget(WidgetContext context, String id, LoreEntity.UiElement element, LoreStyle.Element settings, List<PlacedWidget> created, List<String> warnings) {
+    private void createWidget(WidgetContext context, String id, UiDocument.WidgetDefinition element, UiStyle.Element settings, List<PlacedWidget> created, List<String> warnings) {
         var factory = AnchorWidgetRegistry.find(element.type).orElse(null);
         if (factory == null) {
             warnings.add("Unknown widget type '" + element.type + "' on element '" + id + "'; widget skipped");
@@ -1398,7 +1376,7 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
         }
         widget.visible = widget.visible && !settings.hidden;
         PositionElement p = settings.position;
-        PositionElement position = p.withReferences(relativeTo -> WidgetIds.reference(relativeTo, loreEntity.namespace));
+        PositionElement position = p.withReferences(relativeTo -> WidgetIds.reference(relativeTo, document.namespace));
         BoundCondition visibleWhen = BoundCondition.parse(element.settings, "visibleWhen", true);
         BoundCondition enabledWhen = BoundCondition.parse(element.settings, "enabledWhen", true, false);
         UiEventBindings events = UiEventBindings.compile(context, element.settings, "onClick", "onHoverEnter", "onHoverLeave", "onChange");
@@ -1539,30 +1517,30 @@ public class ItemLoreScreen extends Screen implements UiStateHost {
     }
 
     private void refreshResourceDocument() {
-        if (documentId == null || resourceRevision == LoreLoader.INSTANCE.getRevision()) {
+        if (documentId == null || resourceRevision == UiResourceManager.INSTANCE.getRevision()) {
             return;
         }
-        resourceRevision = LoreLoader.INSTANCE.getRevision();
-        LoreEntity updated = LoreLoader.INSTANCE.getData().get(documentId);
+        resourceRevision = UiResourceManager.INSTANCE.getRevision();
+        UiDocument updated = UiResourceManager.INSTANCE.getScreen(documentId);
         if (updated == null) {
             AnchorUI.LOGGER.warn("Screen '{}' is missing or invalid after resource reload; keeping previous UI", documentId);
             return;
         }
-        LoreEntity previousDocument = loreEntity;
+        UiDocument previousDocument = document;
         UiLocalState previousState = uiState;
         try {
             uiState = UiLocalState.rebased(updated.initialState, previousState);
-            loreEntity = updated;
+            document = updated;
             buildWidgets(false);
             if (layoutError != null) {
                 String problem = layoutError;
-                loreEntity = previousDocument;
+                document = previousDocument;
                 uiState = previousState;
                 buildWidgets(false);
                 AnchorUI.LOGGER.warn("Failed to apply reloaded screen '{}': {}; restored previous UI", documentId, problem);
             }
         } catch (RuntimeException exception) {
-            loreEntity = previousDocument;
+            document = previousDocument;
             uiState = previousState;
             buildWidgets(false);
             AnchorUI.LOGGER.warn("Failed to apply reloaded screen '{}'; restored previous UI", documentId, exception);

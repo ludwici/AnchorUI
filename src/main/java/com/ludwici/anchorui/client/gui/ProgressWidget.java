@@ -3,7 +3,7 @@ package com.ludwici.anchorui.client.gui;
 import com.google.gson.JsonObject;
 import com.ludwici.anchorui.api.binding.BoundNumber;
 import com.ludwici.anchorui.api.binding.ProgressMath;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.api.widget.WidgetContext;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,7 +22,7 @@ public final class ProgressWidget extends AnchoredWidget {
     private final boolean showText;
     private final WidgetSizeTransition fillTransition;
 
-    public ProgressWidget(WidgetContext context, JsonObject settings, LoreStyle.Element style) {
+    public ProgressWidget(WidgetContext context, JsonObject settings, UiStyle.Element style) {
         super(style.size.width > 0 ? style.size.width : 160, style.size.height > 0 ? style.size.height : 14, style);
         this.context = context;
         font = context.font();

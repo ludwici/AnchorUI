@@ -38,7 +38,7 @@ public class RevisionedDataBindingTest {
             return JsonParser.parseString("{\"stats\":{\"mana\":" + mana.get() + "}}");
         });
         BoundNumber binding = BoundNumber.parse(json("revision_test:mana", "value"), "value", 0);
-        WidgetContext context = new WidgetContext(null, null, null, null);
+        WidgetContext context = new WidgetContext(null, null, null);
         assertEquals(20, binding.get(context));
         assertEquals(20, binding.get(context));
         assertEquals(1, reads.get());
@@ -73,8 +73,8 @@ public class RevisionedDataBindingTest {
         DataValueRegistry.registerRevisioned(id("context"), context -> 0L, context -> new JsonPrimitive(reads.incrementAndGet()));
         JsonObject doc = JsonParser.parseString("{\"value\":{\"bind\":\"revision_test:context\",\"fallback\":0}}").getAsJsonObject();
         BoundNumber binding = BoundNumber.parse(doc, "value", 0);
-        WidgetContext first = new WidgetContext(null, null, null, null);
-        WidgetContext second = new WidgetContext(null, null, null, null);
+        WidgetContext first = new WidgetContext(null, null, null);
+        WidgetContext second = new WidgetContext(null, null, null);
         assertEquals(1, binding.get(first));
         assertEquals(1, binding.get(first));
         assertEquals(2, binding.get(second));

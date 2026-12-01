@@ -3,9 +3,9 @@ package com.ludwici.anchorui.client;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.ludwici.anchorui.AnchorUI;
-import com.ludwici.anchorui.api.LoreEntity;
+import com.ludwici.anchorui.api.UiDocument;
 import com.ludwici.anchorui.api.widget.WidgetDefinitionRegistry;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.client.gui.TextureRegion;
 import com.ludwici.anchorui.client.gui.TextureImageFormats;
 import net.minecraft.resources.ResourceLocation;
@@ -20,17 +20,17 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import static com.ludwici.anchorui.AnchorUI.GSON;
 
-public class LoreLoader extends SimpleJsonResourceReloadListener {
-    public static final LoreLoader INSTANCE = new LoreLoader();
-    private volatile LoreResourceCompiler.Snapshot snapshot = LoreResourceCompiler.empty();
+public class UiResourceManager extends SimpleJsonResourceReloadListener {
+    public static final UiResourceManager INSTANCE = new UiResourceManager();
+    private volatile UiResourceCompiler.Snapshot snapshot = UiResourceCompiler.empty();
     private volatile long revision;
     private Map<ResourceLocation, JsonElement> resourceObjects = Map.of();
     private final Set<ResourceLocation> warnedMissingStyles = ConcurrentHashMap.newKeySet();
 
-    public record HudDocument(LoreEntity entity, boolean testOnly, String testGroup) {
+    public record HudDocument(UiDocument entity, boolean testOnly, String testGroup) {
     }
 
-    private LoreLoader() {
+    private UiResourceManager() {
         super(GSON, "anchorui");
     }
 
@@ -52,9 +52,9 @@ public class LoreLoader extends SimpleJsonResourceReloadListener {
                 AnchorUI.LOGGER.warn("Local Anchor UI document '{}' conflicts with a resource pack; resource-pack definition takes precedence", entry.getKey());
             }
         }
-        LoreResourceCompiler.Snapshot updated = LoreResourceCompiler.compile(merged);
-        for (LoreResourceCompiler.Issue issue : updated.issues()) {
-            if (issue.severity() == LoreResourceCompiler.Severity.ERROR) {
+        UiResourceCompiler.Snapshot updated = UiResourceCompiler.compile(merged);
+        for (UiResourceCompiler.Issue issue : updated.issues()) {
+            if (issue.severity() == UiResourceCompiler.Severity.ERROR) {
                 if (issue.cause() == null) {
                     AnchorUI.LOGGER.error("Anchor UI resource '{}': {}", issue.resource(), issue.message());
                 } else {
@@ -71,19 +71,19 @@ public class LoreLoader extends SimpleJsonResourceReloadListener {
         revision++;
     }
 
-    public LoreStyle getStyle(String id) {
+    public UiStyle getStyle(String id) {
         ResourceLocation key = ResourceLocation.tryParse(id);
         if (key != null && !key.getPath().startsWith("style/")) {
             key = ResourceLocation.fromNamespaceAndPath(key.getNamespace(), "style/" + key.getPath());
         }
-        LoreStyle style = key == null ? null : snapshot.styles().get(key);
+        UiStyle style = key == null ? null : snapshot.styles().get(key);
         if (style == null) {
             if (id != null && !id.isBlank() && key != null && warnedMissingStyles.add(key)) {
                 AnchorUI.LOGGER.warn("Missing Anchor UI style '{}'; using anchorui:style/default. " + "Expected asset: assets/{}/anchorui/{}.json", key, key.getNamespace(), key.getPath());
             }
             style = snapshot.styles().get(ResourceLocation.fromNamespaceAndPath("anchorui", "style/default"));
         }
-        return style == null ? new LoreStyle(new com.google.gson.JsonObject()) : style;
+        return style == null ? new UiStyle(new com.google.gson.JsonObject()) : style;
     }
 
     public JsonObject getOptionStyle(String id, String defaultNamespace) {
@@ -95,7 +95,7 @@ public class LoreLoader extends SimpleJsonResourceReloadListener {
         if (!key.getPath().startsWith("style/")) {
             key = ResourceLocation.fromNamespaceAndPath(key.getNamespace(), "style/" + key.getPath());
         }
-        LoreStyle style = snapshot.styles().get(key);
+        UiStyle style = snapshot.styles().get(key);
         if (style == null) {
             throw new IllegalArgumentException("Missing select option style: " + key);
         }
@@ -109,7 +109,11 @@ public class LoreLoader extends SimpleJsonResourceReloadListener {
         return root;
     }
 
-    public Map<ResourceLocation, LoreEntity> getData() {
+    public UiDocument getScreen(ResourceLocation id) {
+        return snapshot.screen(id);
+    }
+
+    public Map<ResourceLocation, UiDocument> getData() {
         return snapshot.screens();
     }
 
@@ -125,11 +129,11 @@ public class LoreLoader extends SimpleJsonResourceReloadListener {
         return revision;
     }
 
-    public List<LoreResourceCompiler.Issue> getResourceIssues() {
+    public List<UiResourceCompiler.Issue> getResourceIssues() {
         return snapshot.issues();
     }
 
-    public Map<ResourceLocation, LoreStyle> getStyles() {
+    public Map<ResourceLocation, UiStyle> getStyles() {
         return snapshot.styles();
     }
 }

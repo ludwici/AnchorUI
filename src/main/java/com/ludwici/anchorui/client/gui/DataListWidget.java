@@ -8,7 +8,7 @@ import com.ludwici.anchorui.api.binding.BoundData;
 import com.ludwici.anchorui.api.binding.DataBindingSpec;
 import com.ludwici.anchorui.api.binding.DataFormatterRegistry;
 import com.ludwici.anchorui.api.binding.DataValuePaths;
-import com.ludwici.anchorui.api.style.LoreStyle;
+import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.api.widget.WidgetContext;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -32,7 +32,7 @@ public final class DataListWidget extends AnchoredWidget {
     private int lastWidth = -1;
     private List<FormattedCharSequence> lines = List.of();
 
-    public DataListWidget(WidgetContext context, JsonObject settings, LoreStyle.Element style) {
+    public DataListWidget(WidgetContext context, JsonObject settings, UiStyle.Element style) {
         super(style.size.width > 0 ? style.size.width : 180, style.size.height > 0 ? style.size.height : 72, style);
         this.context = context;
         this.font = context.font();

@@ -44,6 +44,10 @@ jobs:
         run: |
           python3 -m unittest discover -s tools -p 'test_format_java_calls.py'
           python3 tools/format_java_calls.py --check
+      - name: Check explicit Java imports
+        run: |
+          python3 -m unittest discover -s tools -p 'test_normalize_java_imports.py'
+          python3 tools/normalize_java_imports.py --check --report-edits
       - name: Build with Gradle
         run: gradle build --no-daemon --stacktrace
       - name: Validate Fabric JAR metadata

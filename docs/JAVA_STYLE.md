@@ -33,3 +33,9 @@ The build workflow runs the same check before Gradle. Commits containing
 only documentation (`docs/**`, `*.md`, `*.mdx`, `*.adoc`, `*.rst`)
 do not start automatic Build workflows. Mixed Java and documentation
 commits still start CI. You can always run CI manually from GitHub Actions.
+
+Use explicit imports for Java types rather than fully qualified class names in
+method bodies or declarations. Keep a qualified name only when simple names
+conflict or resolution cannot be established safely. Avoid duplicate imports.
+Run `python3 tools/normalize_java_imports.py` to normalize imports; CI checks
+with `--check`.

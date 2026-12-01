@@ -39,6 +39,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('jar', Jar).configure {
+    from('LICENSE')
     archiveClassifier = 'dev'
 }
 

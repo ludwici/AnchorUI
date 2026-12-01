@@ -59,7 +59,7 @@ jobs:
               assert metadata["id"] == "anchorui"
               assert metadata["version"] != "$" + "{mod_version}"
               assert metadata["entrypoints"]["client"]
-              assert "anchorui.mixins.json" in jar.namelist()
+              assert "anchorui.mixins.json" not in jar.namelist()
               assert "META-INF/neoforge.mods.toml" not in jar.namelist()
           PY
       - uses: actions/upload-artifact@v4

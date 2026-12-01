@@ -9,7 +9,6 @@ import com.ludwici.anchorui.api.animation.UiAnimationSpec;
 import com.ludwici.anchorui.api.condition.BoundCondition;
 import com.ludwici.anchorui.api.layout.AnchorLayout;
 import com.ludwici.anchorui.api.layout.ContainerLayout;
-import com.ludwici.anchorui.api.layout.StackLayout;
 import com.ludwici.anchorui.api.layout.ContainerAutoLayout;
 import com.ludwici.anchorui.client.gui.editor.LayoutInspectorControls;
 import com.ludwici.anchorui.client.gui.editor.AppearanceInspectorControls;
@@ -19,6 +18,8 @@ import com.ludwici.anchorui.client.gui.editor.WidgetListPanel;
 import com.ludwici.anchorui.api.layout.ContainerScroll;
 import com.ludwici.anchorui.api.layout.WidgetContainers;
 import com.ludwici.anchorui.api.layout.WidgetTransforms;
+import com.ludwici.anchorui.client.layout.WidgetLayoutRuntime;
+import com.ludwici.anchorui.client.layout.WidgetScrollController;
 import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.api.style.ElementAnchor;
 import com.ludwici.anchorui.api.style.PositionElement;
@@ -34,7 +35,6 @@ import com.ludwici.anchorui.client.gui.AnchoredWidget;
 import com.ludwici.anchorui.client.gui.WidgetAnimation;
 import com.ludwici.anchorui.client.gui.WidgetSizeTransition;
 import com.ludwici.anchorui.client.gui.ProgressWidget;
-import com.ludwici.anchorui.client.gui.NativeContainerScrollPanel;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -85,13 +85,14 @@ public final class AnchorHudManager {
     private record Description(String id, UiDocument entity, UiDocument.WidgetDefinition element) {
     }
 
-    private record PlacedWidget(String id, AbstractWidget widget, UiStyle.Element style, PositionElement position, boolean baseVisible, boolean baseActive, WidgetContext context, BoundCondition visibleWhen, BoundCondition enabledWhen, String containerParent, boolean clipChildren, WidgetTransforms.Group group, ContainerLayout.AutoSize autoSize, ContainerScroll.Config scroll, int preferredWidth, int preferredHeight) {
+    private record PlacedWidget(String id, AbstractWidget widget, UiStyle.Element style, PositionElement position, boolean baseVisible, boolean baseActive, WidgetContext context, BoundCondition visibleWhen, BoundCondition enabledWhen, String containerParent, boolean clipChildren, WidgetTransforms.Group group, ContainerLayout.AutoSize autoSize, ContainerScroll.Config scroll, int preferredWidth, int preferredHeight) implements WidgetLayoutRuntime.Entry {
         private PositionElement effectivePosition(HudLayoutOffsets offsets) {
             HudLayoutOffsets.Offset delta = offsets.get(id);
             return offsets.effectivePosition(id, position).translated(delta.x(), delta.y());
         }
 
-        private AnchorLayout.Frame frame(HudLayoutOffsets offsets) {
+        @Override
+        public AnchorLayout.Frame frame(HudLayoutOffsets offsets) {
             return new AnchorLayout.Frame(id, effectivePosition(offsets), preferredWidth, preferredHeight);
         }
     }
@@ -110,10 +111,7 @@ public final class AnchorHudManager {
     private final Map<String, Boolean> enabledScratch = new HashMap<>();
     private Map<String, AnchorLayout.Bounds> clipBounds = Map.of();
     private Map<String, WidgetTransforms.Transform> transforms = Map.of();
-    private Map<String, ContainerScroll.Limits> scrollLimits = Map.of();
-    private final Map<String, ContainerScroll.Offset> scrollOffsets = new HashMap<>();
-    private final Map<String, NativeContainerScrollPanel> nativeScrollPanels = new LinkedHashMap<>();
-    private NativeContainerScrollPanel draggedScrollPanel;
+    private final WidgetScrollController scrollController = new WidgetScrollController();
     private Map<String, String> containerParents = Map.of();
     private Map<String, PaddingElement> containerPaddings = Map.of();
     private Map<String, WidgetTransforms.Group> containerGroups = Map.of();
@@ -428,73 +426,15 @@ public final class AnchorHudManager {
         return vanillaHandles;
     }
 
-    private ContainerLayout.Result resolveLayout(HudLayoutOffsets offsets, List<String> warnings) {
-        List<AnchorLayout.Frame> frames = new ArrayList<>();
-        if (!vanillaReferences.isEmpty()) {
-            frames.addAll(VanillaHudGeometry.frames(vanillaReferences));
-        }
-        Map<String, PaddingElement> containers = new LinkedHashMap<>();
-        Map<String, ContainerLayout.AutoSize> autoSizes = new LinkedHashMap<>();
-        Map<String, ContainerAutoLayout> stackLayouts = new LinkedHashMap<>();
-        Map<String, StackLayout.Rules> itemRules = new LinkedHashMap<>();
-        Map<String, String> parents = new LinkedHashMap<>();
-        Set<String> hidden = new HashSet<>();
-        Set<String> manual = new HashSet<>();
-        for (PlacedWidget placed : widgets) {
-            frames.add(placed.frame(offsets));
-            JsonObject currentSettings = offsets.hasSettingOverrides(placed.id())
-                    ? offsets.effectiveSettings(placed.id(), placed.style().resolvedSettings)
-                    : placed.style().resolvedSettings;
-            if (placed.widget() instanceof PanelWidget) {
-                containers.put(placed.id(), placed.style().padding);
-                var layoutSettings = currentSettings;
-                ContainerAutoLayout stack = layoutSettings.has("type")
-                        && WidgetContainers.supportsChildren(layoutSettings.get("type").getAsString())
-                        ? ContainerAutoLayout.parse(layoutSettings) : null;
-                if (stack != null) {
-                    stackLayouts.put(placed.id(), stack);
-                }
-                if (placed.autoSize().enabled()) {
-                    autoSizes.put(placed.id(), placed.autoSize());
-                }
-            }
-            String structuralParent = offsets.containerParent(placed.id(), placed.containerParent());
-            if (structuralParent != null) {
-                parents.put(placed.id(), structuralParent);
-            }
-            StackLayout.Rules rules = StackLayout.Rules.parse(currentSettings);
-            itemRules.put(placed.id(), rules);
-            if (!rules.managed()) {
-                manual.add(placed.id());
-            }
-            if (!placed.widget().visible) {
-                hidden.add(placed.id());
-            }
-        }
-        Set<String> collapsing = new HashSet<>();
-        for (var entry : stackLayouts.entrySet()) {
-            if (entry.getValue().collapseHidden()) {
-                collapsing.add(entry.getKey());
-            }
-        }
-        collapsingLayoutParents = Set.copyOf(collapsing);
-        collapsedLayoutHidden = relevantLayoutHidden(hidden, parents, collapsingLayoutParents);
-        return ContainerLayout.resolve(builtWidth, builtHeight, frames, containers, autoSizes, parents,
-                stackLayouts, itemRules, hidden, manual, warning -> {
-                    if (warnings != null) {
-                        warnings.add(warning);
-                    }
-                });
+    private WidgetLayoutRuntime.Prepared prepareLayout(HudLayoutOffsets offsets) {
+        return WidgetLayoutRuntime.prepare(widgets, offsets, VanillaHudGeometry.frames(vanillaReferences));
     }
 
-    private static Set<String> relevantLayoutHidden(Set<String> hidden, Map<String, String> parents, Set<String> collapsingParents) {
-        Set<String> result = new HashSet<>();
-        for (var entry : parents.entrySet()) {
-            if (collapsingParents.contains(entry.getValue()) && hidden.contains(entry.getKey())) {
-                result.add(entry.getKey());
-            }
-        }
-        return Set.copyOf(result);
+    private ContainerLayout.Result resolveLayout(HudLayoutOffsets offsets, List<String> warnings) {
+        WidgetLayoutRuntime.Prepared prepared = prepareLayout(offsets);
+        collapsingLayoutParents = prepared.collapsingParents();
+        collapsedLayoutHidden = prepared.collapsedChildren();
+        return prepared.resolve(builtWidth, builtHeight, null, warnings);
     }
 
     private Set<String> currentLayoutHidden() {
@@ -510,7 +450,7 @@ public final class AnchorHudManager {
                 hidden.add(placed.id());
             }
         }
-        return relevantLayoutHidden(hidden, parents, collapsingLayoutParents);
+        return WidgetLayoutRuntime.collapsedChildren(hidden, parents, collapsingLayoutParents);
     }
 
     private Map<String, AnchorLayout.Bounds> resolveBounds(HudLayoutOffsets offsets) {
@@ -518,155 +458,42 @@ public final class AnchorHudManager {
     }
 
     private void updateScrolledTransforms() {
-        transforms = WidgetTransforms.resolve(layoutBounds, containerParents, containerGroups, scrollOffsets);
-        clipBounds = WidgetContainers.clips(layoutBounds, containerParents, clippingContainers, containerPaddings, transforms);
-        refreshNativeScrollPanels();
-    }
-
-    private void refreshNativeScrollPanels() {
-        Map<String, NativeContainerScrollPanel> panels = new LinkedHashMap<>();
-        for (PlacedWidget placed : widgets) {
-            if (!placed.scroll().vertical()) {
-                continue;
-            }
-            ContainerScroll.Limits limits = scrollLimits.get(placed.id());
-            AnchorLayout.Bounds content = WidgetContainers.contentBounds(layoutBounds.get(placed.id()), containerPaddings.get(placed.id()));
-            if (limits == null || limits.y() == 0 || content == null) {
-                continue;
-            }
-            WidgetTransforms.Transform transform = transforms.getOrDefault(placed.id(), WidgetTransforms.IDENTITY);
-            AnchorLayout.Bounds viewport = transform.physical(content);
-            if (viewport.width() <= 6 || viewport.height() < 34) {
-                continue;
-            }
-            NativeContainerScrollPanel panel = nativeScrollPanels.get(placed.id());
-            if (panel == null || !panel.matches(viewport, limits.y(), placed.scroll().step(), transform.scale())) {
-                ContainerScroll.Offset offset = scrollOffsets.getOrDefault(placed.id(), ContainerScroll.Offset.ZERO);
-                panel = new NativeContainerScrollPanel(Minecraft.getInstance(), viewport, limits.y(), placed.scroll().step(), transform.scale(), offset.y());
-            }
-            panels.put(placed.id(), panel);
-        }
-        nativeScrollPanels.clear();
-        nativeScrollPanels.putAll(panels);
-    }
-
-    private void storeNativeOffset(String id, NativeContainerScrollPanel panel) {
-        ContainerScroll.Offset previous = scrollOffsets.getOrDefault(id, ContainerScroll.Offset.ZERO);
-        int position = panel.logicalOffset();
-        if (position != previous.y()) {
-            scrollOffsets.put(id, new ContainerScroll.Offset(previous.x(), position));
-            updateScrolledTransforms();
-        }
+        WidgetScrollController.Geometry geometry = scrollController.refresh(Minecraft.getInstance(), widgets, layoutBounds, containerParents, containerGroups, clippingContainers, containerPaddings);
+        transforms = geometry.transforms();
+        clipBounds = geometry.clips();
     }
 
     public boolean mouseClickedScrollBar(double mouseX, double mouseY, int button) {
         if (editingOffsets == null) {
             return false;
         }
-        for (int index = widgets.size() - 1; index >= 0; index--) {
-            PlacedWidget placed = widgets.get(index);
-            NativeContainerScrollPanel panel = nativeScrollPanels.get(placed.id());
-            AnchorLayout.Bounds clip = clipBounds.get(placed.id());
-            if (panel != null && placed.widget().visible && placed.widget().active
-                    && (clip == null || WidgetContainers.contains(clip, mouseX, mouseY))
-                    && panel.mouseClicked(mouseX, mouseY, button)) {
-                draggedScrollPanel = panel;
-                return true;
-            }
-        }
-        return false;
+        return scrollController.mouseClicked(widgets, entry -> entry.widget().visible && entry.widget().active, mouseX, mouseY, button);
     }
 
     public boolean mouseDraggedScrollBar(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (draggedScrollPanel == null) {
-            return false;
-        }
-        NativeContainerScrollPanel panel = draggedScrollPanel;
-        if (!panel.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
-            return false;
-        }
-        for (var entry : nativeScrollPanels.entrySet()) {
-            if (entry.getValue() == panel) {
-                storeNativeOffset(entry.getKey(), panel);
-                break;
-            }
-        }
-        return true;
+        return scrollController.mouseDragged(mouseX, mouseY, button, dragX, dragY, this::scrollChanged);
     }
 
     public boolean mouseReleasedScrollBar(double mouseX, double mouseY, int button) {
-        if (draggedScrollPanel == null) {
-            return false;
-        }
-        NativeContainerScrollPanel panel = draggedScrollPanel;
-        draggedScrollPanel = null;
-        return panel.mouseReleased(mouseX, mouseY, button);
+        return scrollController.mouseReleased(mouseX, mouseY, button);
     }
 
     public void renderScrollBars(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         if (editingOffsets == null) {
             return;
         }
-        for (PlacedWidget placed : widgets) {
-            if (!placed.widget().visible) {
-                continue;
-            }
-            NativeContainerScrollPanel panel = nativeScrollPanels.get(placed.id());
-            if (panel != null) {
-                panel.render(graphics, mouseX, mouseY, partialTick);
-            }
-        }
+        scrollController.render(widgets, entry -> entry.widget().visible, graphics, mouseX, mouseY, partialTick);
     }
 
     public boolean scrollContentsAt(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (editingOffsets == null) {
             return false;
         }
-        for (int index = widgets.size() - 1; index >= 0; index--) {
-            PlacedWidget placed = widgets.get(index);
-            if (!placed.widget().visible || !placed.widget().active || !placed.scroll().enabled()) {
-                continue;
-            }
-            AnchorLayout.Bounds clip = clipBounds.get(placed.id());
-            if (clip != null && !WidgetContainers.contains(clip, mouseX, mouseY)) {
-                continue;
-            }
-            AnchorLayout.Bounds content = WidgetContainers.contentBounds(layoutBounds.get(placed.id()), containerPaddings.get(placed.id()));
-            if (content == null) {
-                continue;
-            }
-            WidgetTransforms.Transform transform = transforms.getOrDefault(placed.id(), WidgetTransforms.IDENTITY);
-            if (!WidgetContainers.contains(transform.physical(content), mouseX, mouseY)) {
-                continue;
-            }
-            ContainerScroll.Limits limits = scrollLimits.get(placed.id());
-            if (limits == null) {
-                continue;
-            }
+        return scrollController.scroll(widgets, entry -> entry.widget().visible && entry.widget().active, mouseX, mouseY, scrollX, scrollY, this::scrollChanged);
+    }
 
-            ContainerScroll.Offset old = scrollOffsets.getOrDefault(placed.id(), ContainerScroll.Offset.ZERO);
-            NativeContainerScrollPanel panel = nativeScrollPanels.get(placed.id());
-            int nextY = old.y();
-            if (panel != null && scrollY != 0) {
-                panel.mouseScrolled(mouseX, mouseY, 0, scrollY);
-                nextY = panel.logicalOffset();
-            }
-            int nextX = old.x();
-            if (limits.x() > 0 && placed.scroll().horizontal()) {
-                double horizontalWheel = scrollX != 0 ? scrollX : !placed.scroll().vertical() ? scrollY : 0;
-                nextX = Math.max(0, Math.min(limits.x(), old.x() - (int) Math.round(horizontalWheel * placed.scroll().step())));
-            }
-            if (panel == null && placed.scroll().vertical()) {
-                nextY = ContainerScroll.move(old, limits, placed.scroll(), 0, scrollY).y();
-            }
-            ContainerScroll.Offset next = new ContainerScroll.Offset(nextX, nextY);
-            if (!next.equals(old)) {
-                scrollOffsets.put(placed.id(), next);
-                updateScrolledTransforms();
-                return true;
-            }
-        }
-        return false;
+    private void scrollChanged(String id, ContainerScroll.Offset next) {
+        updateScrolledTransforms();
     }
 
     private void applyVisibility() {
@@ -1348,10 +1175,7 @@ public final class AnchorHudManager {
         collapsedLayoutHidden = Set.of();
         clipBounds = Map.of();
         transforms = Map.of();
-        scrollLimits = Map.of();
-        scrollOffsets.clear();
-        nativeScrollPanels.clear();
-        draggedScrollPanel = null;
+        scrollController.clear();
         renderFailures.clear();
         widgetAnimations.clear();
         widgetSizeTransitions.clear();
@@ -1497,50 +1321,18 @@ public final class AnchorHudManager {
             return;
         }
         try {
-            Map<String, AnchorLayout.Bounds> bounds = resolveLayout(currentOffsets(), warnings).bounds();
-            for (PlacedWidget placed : widgets) {
-                AnchorLayout.Bounds frame = bounds.get(placed.id());
-                placed.widget().setWidth(frame.width());
-                placed.widget().setHeight(frame.height());
-                placed.widget().setPosition(frame.x(), frame.y());
-            }
+            WidgetLayoutRuntime.Prepared prepared = prepareLayout(currentOffsets());
+            Map<String, AnchorLayout.Bounds> bounds = prepared.resolve(builtWidth, builtHeight, null, warnings).bounds();
+            collapsingLayoutParents = prepared.collapsingParents();
+            collapsedLayoutHidden = prepared.collapsedChildren();
+            WidgetLayoutRuntime.applyBounds(widgets, bounds);
             layoutBounds = bounds;
-            Map<String, String> parents = new LinkedHashMap<>();
-            Map<String, WidgetTransforms.Group> groups = new LinkedHashMap<>();
-            Set<String> clippingContainers = new HashSet<>();
-            for (PlacedWidget placed : widgets) {
-                String structuralParent = currentOffsets().containerParent(placed.id(), placed.containerParent());
-                if (structuralParent != null) {
-                    parents.put(placed.id(), structuralParent);
-                }
-                if (placed.clipChildren()) {
-                    clippingContainers.add(placed.id());
-                }
-                if (placed.group() != null) {
-                    groups.put(placed.id(), placed.group());
-                }
-            }
-            Map<String, ContainerScroll.Config> configurations = new LinkedHashMap<>();
-            Map<String, PaddingElement> paddings = new LinkedHashMap<>();
-            for (PlacedWidget placed : widgets) {
-                if (placed.widget() instanceof PanelWidget) {
-                    paddings.put(placed.id(), placed.style().padding);
-                }
-                if (placed.scroll().enabled()) {
-                    configurations.put(placed.id(), placed.scroll());
-                }
-            }
-            scrollLimits = ContainerScroll.measure(bounds, parents, configurations, paddings, collapsedLayoutHidden);
-            scrollOffsets.keySet().retainAll(scrollLimits.keySet());
-            for (var entry : scrollLimits.entrySet()) {
-                ContainerScroll.Offset previous = scrollOffsets.getOrDefault(entry.getKey(), ContainerScroll.Offset.ZERO);
-                scrollOffsets.put(entry.getKey(), entry.getValue().clamp(previous));
-            }
-            containerParents = Map.copyOf(parents);
-            containerPaddings = Map.copyOf(paddings);
-            visibilityOrder = WidgetContainers.parentFirst(widgets, PlacedWidget::id, parents);
-            containerGroups = Map.copyOf(groups);
-            this.clippingContainers = Set.copyOf(clippingContainers);
+            scrollController.setLimits(prepared.scrollLimits(bounds));
+            containerParents = prepared.parents();
+            containerPaddings = prepared.paddings();
+            visibilityOrder = WidgetContainers.parentFirst(widgets, PlacedWidget::id, prepared.parents());
+            containerGroups = prepared.groups();
+            clippingContainers = prepared.clipping();
             updateScrolledTransforms();
             applyVisibility();
             layoutError = null;
@@ -1552,10 +1344,7 @@ public final class AnchorHudManager {
             collapsedLayoutHidden = Set.of();
             clipBounds = Map.of();
             transforms = Map.of();
-            scrollLimits = Map.of();
-            scrollOffsets.clear();
-            nativeScrollPanels.clear();
-            draggedScrollPanel = null;
+            scrollController.clear();
             widgets = List.of();
             visibilityOrder = List.of();
             if (warnings != null) {
@@ -1573,10 +1362,7 @@ public final class AnchorHudManager {
         layoutBounds = Map.of();
         clipBounds = Map.of();
         transforms = Map.of();
-        scrollLimits = Map.of();
-        scrollOffsets.clear();
-        nativeScrollPanels.clear();
-        draggedScrollPanel = null;
+        scrollController.clear();
         containerParents = Map.of();
         containerGroups = Map.of();
         clippingContainers = Set.of();

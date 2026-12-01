@@ -29,6 +29,12 @@ Screen and HUD lifecycle, preview rendering, persisted positions, vanilla anchor
 - Separate screen widget construction/reuse, template list expansion/reconciliation, rendering/input, and editing transaction. Do not expose private mutable state wholesale just to reduce file size.
 - Separate HUD document composition/ownership, editor transaction/persistence and widget render lifecycle. Keep platform callbacks thin.
 
+### Implemented shared runtime components
+
+`client.layout.WidgetLayoutRuntime` prepares frame definitions, container layouts, item rules, visibility, padding, structural parents and clipping data for both hosts. Both apply the same resolved bounds and collapsed-child rules. Screen keeps its existing layout cache; HUD supplies vanilla reference frames and retains its existing validation and visibility lifecycle.
+
+`WidgetScrollController` owns offsets, limits, native scroll panels, drag routing, wheel calculations and transformed clipping. Screen retains its `onChange` callback; gameplay HUD remains non-interactive outside editing. Template-list rebuilds restore offsets against the new limits. Tests cover offset retention/clamping, hidden-child policy and wheel axis behavior. Visual runtime QA is still required.
+
 ## 3. Resource access and performance
 
 - Snapshot.screens() and Snapshot.huds() currently deep-copy all documents. Add targeted lookup, immutable ID views and cheap existence/revision accessors for callers that do not need documents. Keep defensive copies for mutable JSON and public snapshots; verify no aliasing with tests.

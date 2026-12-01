@@ -293,7 +293,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
         WidgetTransforms.Transform transform = layout.transform(id);
         for (ScreenWidget placed : widgets.placed()) {
             if (placed.id().equals(id)) {
-                String parent = containerParents.get(id);
+                String parent = layout.parent(id);
                 return parent == null ? 1.0 : layout.transform(parent).scale();
             }
         }
@@ -416,7 +416,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
 
     public List<LayoutInspectorControls.Control> editorLayoutControls(String id) {
         HudLayoutOffsets offsets = currentScreenOffsets();
-        String parentId = containerParents.get(id);
+        String parentId = layout.parent(id);
         boolean gridChild = false;
         for (ScreenWidget placed : widgets.placed()) {
             if (placed.id().equals(parentId)) {

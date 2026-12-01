@@ -68,6 +68,10 @@ final class ScreenLayout {
         return layoutBounds;
     }
 
+    String parent(String id) {
+        return containerParents.get(id);
+    }
+
     AnchorLayout.Bounds clip(String id) {
         return clipBounds.get(id);
     }

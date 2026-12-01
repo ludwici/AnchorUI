@@ -40,8 +40,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: ${{ github.ref_name == '1.21.1-fabric' && '8.14.3' || '8.8' }}
-      - name: Check Java method-call formatting
-        run: python3 tools/format_java_calls.py --check
+      - name: Check Java source formatting
+        run: |
+          python3 -m unittest discover -s tools -p 'test_format_java_calls.py'
+          python3 tools/format_java_calls.py --check --report-edits
       - name: Build with Gradle
         run: gradle build --no-daemon --stacktrace
       - name: Validate Fabric JAR metadata

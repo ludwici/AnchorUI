@@ -16,6 +16,12 @@ Audit of both Minecraft 1.21.1 branches. This is a staged plan; no runtime archi
 - Prefer composition and small focused controllers over a giant common superclass. Reuse existing EditorDropdown, EditorInspectorButton, WidgetListPanel and the existing InspectorControls helpers rather than replacing them.
 - Add tests for row positions/hitboxes, modified states, scroll preservation and action dispatch. Retest both editors at different GUI scales, state-dependent visibility, Save/Cancel and popup routing.
 
+### Implemented shared editor components
+
+Both editors now delegate inspector row rendering, hitboxes, scroll state and geometry to `EditorInspector` and row construction to `EditorInspectorRows`. `EditorTarget` adapts the existing HUD/Screen mutation methods; `EditorAnchorController`, `EditorAnimationController`, and `EditorPropertyController` share operations. `EditorValueDialog` handles text, color, texture and numeric anchor input, including Screen-local state editing through a callback. `EditorPanel` shares drag geometry and clamping; `EditorSelection` shares reverse-order hit testing with container filtering.
+
+Screen and HUD lifecycle, preview rendering, persisted positions, vanilla anchor support and Screen state previews remain separate. The editor screens still assemble their own inspector sections, toolbars and save/cancel workflow. New unit tests cover panel edges, hit order, row geometry, anchor options and animation actions. In-game visual/interaction QA remains required.
+
 ## 2. Shared layout and widget runtime
 
 - Extract common scroll state, native scrollbar creation, offsets, hit testing and transform update from AnchorScreen/AnchorHudManager into a reusable controller. Preserve interactive screen event callbacks; HUD is display-only in gameplay.

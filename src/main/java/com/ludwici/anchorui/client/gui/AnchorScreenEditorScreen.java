@@ -16,11 +16,23 @@ import com.ludwici.anchorui.client.gui.editor.EditorStateValues;
 import com.google.gson.JsonArray;
 import com.ludwici.anchorui.client.gui.editor.AnimationInspectorControls;
 import com.ludwici.anchorui.client.hud.HudSnap;
-import com.ludwici.anchorui.client.gui.NativeContainerScrollPanel;
 import com.ludwici.anchorui.client.gui.editor.WidgetListPanel;
 import com.ludwici.anchorui.client.gui.editor.LayoutInspectorControls;
 import com.ludwici.anchorui.client.gui.editor.EditorDropdown;
-import com.ludwici.anchorui.api.widget.WidgetEditorRegistry;
+import com.ludwici.anchorui.client.gui.editor.EditorInspector;
+import com.ludwici.anchorui.client.gui.editor.EditorSelection;
+import com.ludwici.anchorui.client.gui.editor.EditorInspectorRows;
+import com.ludwici.anchorui.client.gui.editor.EditorTarget;
+import com.ludwici.anchorui.client.gui.editor.EditorPanel;
+import com.ludwici.anchorui.client.gui.editor.EditorAnchorController;
+import com.ludwici.anchorui.client.gui.editor.EditorAnimationController;
+import com.ludwici.anchorui.client.gui.editor.EditorPropertyController;
+import com.ludwici.anchorui.client.gui.editor.EditorInspector.Row;
+import com.ludwici.anchorui.client.gui.editor.EditorInspector.AppearanceHitbox;
+import com.ludwici.anchorui.client.gui.editor.EditorInspector.LayoutHitbox;
+import com.ludwici.anchorui.client.gui.editor.EditorInspector.ResetHitbox;
+import com.ludwici.anchorui.client.gui.editor.EditorInspector.AnchorAction;
+import com.ludwici.anchorui.client.gui.editor.EditorInspector.AnimationAction;
 import com.ludwici.anchorui.client.gui.editor.AppearanceInspectorControls;
 import com.ludwici.anchorui.client.gui.editor.InspectorSections;
 import com.ludwici.anchorui.client.gui.editor.EditorInspectorTabs;
@@ -28,26 +40,21 @@ import com.ludwici.anchorui.client.gui.editor.EditorDiagnostics;
 import com.ludwici.anchorui.client.gui.editor.AnchorInspectorRows;
 import com.ludwici.anchorui.client.gui.editor.AnchorInspectorControls;
 import com.ludwici.anchorui.client.gui.editor.EditorAnchorGuide;
-import com.ludwici.anchorui.client.gui.editor.EditorInspectorCheckbox;
 import com.ludwici.anchorui.client.gui.editor.EditorInspectorButton;
 import com.ludwici.anchorui.client.gui.editor.EditorExitConfirmation;
-import com.ludwici.anchorui.client.gui.editor.EditorColorPicker;
-import com.ludwici.anchorui.client.gui.editor.EditorTextureBrowser;
+import com.ludwici.anchorui.client.gui.editor.EditorValueDialog;
 import com.ludwici.anchorui.client.gui.editor.EditorWidgetCreation;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.FormattedCharSequence;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Arrays;
 import java.util.Locale;
 import java.util.Objects;
 
@@ -57,47 +64,10 @@ public final class AnchorScreenEditorScreen extends Screen {
     private static final int OUTLINE = 0xFF67D4D8;
     private static final int SELECTED = 0xFFFFD16B;
     private static final int GUIDES = 0xFF8DF0D3;
-    private static final int INSPECTOR_LINE_HEIGHT = 13;
+    private static final int INSPECTOR_LINE_HEIGHT = EditorInspector.LINE_HEIGHT;
     private static final int RESET_SIZE = 11;
-    private record PanelPlacement(int x, int y, boolean collapsed) {
-    }
-    private static PanelPlacement savedPlacement;
-    private static final float INSPECTOR_SCALE = 0.83F;
-    private static final List<String> ANCHOR_CHOICES = Arrays.stream(ElementAnchor.values()).map(ElementAnchor::name).toList();
-
-    private record InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty property, boolean modified, LayoutInspectorControls.Control layoutControl, AppearanceInspectorControls.Control appearanceControl) {
-        private InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty property, boolean modified) {
-            this(text, color, property, modified, null, null);
-        }
-
-        private InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty property, boolean modified, LayoutInspectorControls.Control layoutControl) {
-            this(text, color, property, modified, layoutControl, null);
-        }
-    }
-
-    private record AppearanceHitbox(AppearanceInspectorControls.Control control, int direction, int x, int y) {
-        private boolean contains(double mouseX, double mouseY) {
-            return EditorInspectorButton.contains(mouseX, mouseY, x, y);
-        }
-    }
-
-    private record LayoutHitbox(LayoutInspectorControls.Control control, int direction, int x, int y) {
-        private boolean contains(double mouseX, double mouseY) {
-            return EditorInspectorButton.contains(mouseX, mouseY, x, y);
-        }
-    }
-
-    private record ResetHitbox(AnchorHudManager.EditableProperty property, int x, int y) {
-        private boolean contains(double mouseX, double mouseY) {
-            return mouseX >= x && mouseX < x + RESET_SIZE && mouseY >= y && mouseY < y + RESET_SIZE;
-        }
-    }
-
-    private record AnimationAction(String operation, int trackIndex) {
-    }
-
-    private record AnchorAction(int index, String field) {
-    }
+    private static EditorPanel.Placement savedPlacement;
+    private static final float INSPECTOR_SCALE = EditorInspector.SCALE;
 
     private final Map<Integer, AnimationAction> animationActions = new HashMap<>();
     private final Map<Integer, AnchorAction> anchorActions = new HashMap<>();
@@ -108,25 +78,85 @@ public final class AnchorScreenEditorScreen extends Screen {
     private List<WidgetListPanel.Entry> frameEntries = List.of();
     private final List<Button> controls = new ArrayList<>();
     private final EditorDropdown editorDropdown = new EditorDropdown();
-    private final List<ResetHitbox> resetHitboxes = new ArrayList<>();
-    private final List<LayoutHitbox> layoutHitboxes = new ArrayList<>();
-    private final List<AppearanceHitbox> appearanceHitboxes = new ArrayList<>();
+    private final EditorInspector inspector = new EditorInspector();
+    private final EditorTarget editorTarget = new EditorTarget() {
+        @Override
+        public List<PositionElement.Constraint> anchors(String id) {
+            return target.editorAnchorConstraints(id);
+        }
+
+        @Override
+        public boolean setAnchors(String id, List<PositionElement.Constraint> values) {
+            return target.editorSetAnchorConstraints(id, values);
+        }
+
+        @Override
+        public boolean resetAnchors(String id) {
+            return target.editorResetAnchorConstraints(id);
+        }
+
+        @Override
+        public JsonArray animations(String id) {
+            return target.editorAnimations(id);
+        }
+
+        @Override
+        public boolean setAnimations(String id, JsonArray tracks) {
+            return target.editorSetAnimations(id, tracks);
+        }
+
+        @Override
+        public boolean setAppearance(String id, AppearanceInspectorControls.Control control, String value) {
+            return target.editorSetAppearance(id, control, value);
+        }
+
+        @Override
+        public boolean resetAppearance(String id, AppearanceInspectorControls.Control control) {
+            return target.editorResetAppearance(id, control);
+        }
+
+        @Override
+        public boolean setLayout(String id, LayoutInspectorControls.Control control, String value) {
+            return target.editorSetLayout(id, control, value);
+        }
+
+        @Override
+        public boolean resetLayout(String id, LayoutInspectorControls.Control control) {
+            return target.editorResetLayout(id, control);
+        }
+
+        @Override
+        public boolean adjustLayout(String id, LayoutInspectorControls.Control control, int direction) {
+            return target.editorAdjustLayout(id, control, direction);
+        }
+
+        @Override
+        public String layoutError() {
+            return target.editorLayoutFailure();
+        }
+
+        @Override
+        public String saveError() {
+            return target.screenSaveError();
+        }
+
+        @Override
+        public void refresh() {
+            refreshSelection();
+        }
+    };
+    private final EditorAnchorController anchorController = new EditorAnchorController(editorTarget, value -> this.status = value);
+    private final EditorPropertyController propertyController = new EditorPropertyController(editorTarget, value -> this.status = value);
+    private final EditorPanel panelDrag = new EditorPanel();
+    private final EditorValueDialog valueDialog = new EditorValueDialog(() -> {
+        if (this.hide != null) {
+            updateControls();
+        }
+    }, () -> this.status, value -> this.status = value);
     private final InspectorSections inspectorSections = new InspectorSections();
     private final EditorInspectorTabs inspectorTabs = new EditorInspectorTabs();
-    private EditBox appearanceInput;
-    private Button appearanceApply;
-    private Button appearanceCancel;
-    private AppearanceInspectorControls.Control editingAppearance;
-    private EditorColorPicker colorPickerDialog;
-    private EditorTextureBrowser textureBrowser;
-    private String editingAppearanceId;
-    private AnchorAction editingAnchor;
-    private String editingAnchorId;
     private List<String> sourceProperties = List.of();
     private String inspectedId;
-    private int inspectorScroll;
-    private int maxInspectorScroll;
-    private NativeContainerScrollPanel inspectorScrollBar;
     private int inspectorMouseX;
     private int inspectorMouseY;
     private AnchorScreen.EditorHandle selected;
@@ -136,7 +166,6 @@ public final class AnchorScreenEditorScreen extends Screen {
     private Button reset;
     private Button deleteWidget;
     private Button stateButton;
-    private String editingStateKey;
     private static final String EDIT_STATE_VALUE = "Edit value...";
     private boolean pickingParent;
     private boolean compact;
@@ -146,10 +175,6 @@ public final class AnchorScreenEditorScreen extends Screen {
     private boolean draggingPanel;
     private int panelLeft = -1;
     private int panelTop = 12;
-    private double panelStartX;
-    private double panelStartY;
-    private int panelDragLeft;
-    private int panelDragTop;
     private boolean dragging;
     private HudSnap.Widget dragOrigin;
     private HudSnap.Result snapped;
@@ -219,14 +244,13 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private void clampPanel() {
-        int minX = inspectorCollapsed ? Math.min(0, 104 - inspectorWidth) : 0;
-        panelLeft = Math.max(minX, Math.min(Math.max(minX, width - inspectorWidth), panelLeft));
-        int bottomSpace = inspectorCollapsed ? 27 : 168;
-        panelTop = Math.max(0, Math.min(Math.max(0, height - bottomSpace), panelTop));
+        EditorPanel.Position position = EditorPanel.clamp(panelLeft, panelTop, width, height, inspectorWidth, inspectorCollapsed ? 27 : 168, inspectorCollapsed);
+        panelLeft = position.x();
+        panelTop = position.y();
     }
 
     private void rememberPanel() {
-        savedPlacement = new PanelPlacement(panelLeft, panelTop, inspectorCollapsed);
+        savedPlacement = new EditorPanel.Placement(panelLeft, panelTop, inspectorCollapsed);
     }
 
     private int expandedPanelHeight() {
@@ -364,14 +388,11 @@ public final class AnchorScreenEditorScreen extends Screen {
         values.add(EDIT_STATE_VALUE);
         editorDropdown.open(stateButton.getX(), stateButton.getY(), 130, stateButton.getHeight(), width, height, values, current.toString(), value -> {
             if (EDIT_STATE_VALUE.equals(value)) {
-                editingStateKey = key;
                 status = "";
-                appearanceInput.setValue(EditorStateValues.inputValue(current));
-                appearanceInput.visible = true;
-                appearanceApply.visible = true;
-                appearanceCancel.visible = true;
-                appearanceInput.setFocused(true);
-                setFocused(appearanceInput);
+                valueDialog.openText("State: " + key, EditorStateValues.inputValue(current), input -> {
+                    applyStateValue(key, EditorStateValues.parseInput(target.uiState().get(key), input));
+                    return true;
+                });
             } else {
                 applyStateValue(key, JsonParser.parseString(value));
             }
@@ -404,32 +425,11 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private AnchorScreen.EditorHandle hit(double x, double y) {
-        List<AnchorScreen.EditorHandle> handles = frameHandles;
-        for (int i = handles.size() - 1; i >= 0; i--) {
-            AnchorScreen.EditorHandle handle = handles.get(i);
-            AnchorLayout.Bounds b = handle.bounds();
-            if (b.width() > 0 && b.height() > 0 && x >= b.x() && x < b.x() + b.width()
-                    && y >= b.y() && y < b.y() + b.height()) {
-                return handle;
-            }
-        }
-        return null;
+        return EditorSelection.hit(frameHandles, AnchorScreen.EditorHandle::bounds, handle -> true, x, y);
     }
 
     private AnchorScreen.EditorHandle hitParentPanel(double x, double y) {
-        for (int index = frameHandles.size() - 1; index >= 0; index--) {
-            AnchorScreen.EditorHandle handle = frameHandles.get(index);
-            if (!target.editorIsContainer(handle.id()) || selected != null && selected.id().equals(handle.id())) {
-                continue;
-            }
-            AnchorLayout.Bounds bounds = handle.bounds();
-            if (bounds.width() > 0 && bounds.height() > 0
-                    && x >= bounds.x() && x < bounds.x() + bounds.width()
-                    && y >= bounds.y() && y < bounds.y() + bounds.height()) {
-                return handle;
-            }
-        }
-        return null;
+        return EditorSelection.hit(frameHandles, AnchorScreen.EditorHandle::bounds, handle -> target.editorIsContainer(handle.id()) && (selected == null || !selected.id().equals(handle.id())), x, y);
     }
 
     private void refreshSelection() {
@@ -508,110 +508,26 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private boolean updateAnchor(String id, List<PositionElement.Constraint> values) {
-        boolean changed = target.editorSetAnchorConstraints(id, values);
-        status = changed ? "" : target.editorLayoutFailure();
-        refreshSelection();
-        return changed;
+        return anchorController.update(id, values);
     }
 
     private boolean clickAnchorAction(double mouseX, double mouseY) {
-        int row = (int) Math.floor((mouseY - inspectorTop() + inspectorScroll) / INSPECTOR_LINE_HEIGHT);
-        AnchorAction action = anchorActions.get(row);
-        if (action == null || selected == null) {
-            return false;
-        }
-        String id = selected.id();
-        List<PositionElement.Constraint> values = target.editorAnchorConstraints(id);
-        if (action.index() >= 0) {
-            focusedAnchorIndex = action.index();
-        }
-        try {
-            switch (action.field()) {
-                case "add" -> {
-                    if (updateAnchor(id, AnchorInspectorControls.add(values))) {
-                        focusedAnchorIndex = values.size();
-                        if (!inspectorSections.expanded("constraint:" + id + ":" + values.size())) {
-                            inspectorSections.toggle("constraint:" + id + ":" + values.size());
-                        }
-                    }
-                }
-                case "reset" -> {
-                    status = target.editorResetAnchorConstraints(id) ? "" : target.editorLayoutFailure();
-                    if (status.isEmpty()) {
-                        focusedAnchorIndex = -1;
-                    }
-                    refreshSelection();
-                }
-                case "delete" -> {
-                    if (updateAnchor(id, AnchorInspectorControls.remove(values, action.index()))) {
-                        focusedAnchorIndex = Math.min(action.index(), values.size() - 2);
-                    }
-                }
-                case "point", "anchor", "relativeTo" -> openAnchorChoice(action, row, id, values);
-                case "x", "y" -> {
-                    int plus = EditorInspectorButton.anchorPlusX(panelX() + inspectorWidth);
-                    int minus = EditorInspectorButton.anchorMinusX(panelX() + inspectorWidth);
-                    if (mouseX >= minus && mouseX < minus + EditorInspectorButton.HITBOX_WIDTH) {
-                        updateAnchor(id, AnchorInspectorControls.step(values, action.index(), action.field(), hasShiftDown() ? -10 : -1));
-                    } else if (mouseX >= plus && mouseX < plus + EditorInspectorButton.HITBOX_WIDTH) {
-                        updateAnchor(id, AnchorInspectorControls.step(values, action.index(), action.field(), hasShiftDown() ? 10 : 1));
-                    } else {
-                        openAnchorInput(id, action, values);
-                    }
-                }
-                default -> {
-                    return false;
-                }
-            }
-        } catch (RuntimeException exception) {
-            status = exception.getMessage();
-        }
-        return true;
+        int row = EditorInspector.rowAt(mouseY, inspectorTop(), inspector.offset());
+        return anchorController.click(anchorActions.get(row), row, selected == null ? null : selected.id(), mouseX, panelX() + inspectorWidth, hasShiftDown(), inspectorSections, index -> focusedAnchorIndex = index, this::openAnchorChoice, this::openAnchorInput);
     }
 
     private void openAnchorChoice(AnchorAction action, int row, String id, List<PositionElement.Constraint> values) {
-        PositionElement.Constraint entry = values.get(action.index());
-        List<String> options = new ArrayList<>();
-        String current;
-        if ("point".equals(action.field()) || "anchor".equals(action.field())) {
-            options.addAll(ANCHOR_CHOICES);
-            current = ("point".equals(action.field()) ? entry.point() : entry.anchor()).name();
-        } else {
-            options.add("screen");
-            for (AnchorScreen.EditorHandle handle : target.editorHandles()) {
-                if (!handle.id().equals(id) && !options.contains(handle.id())) {
-                    options.add(handle.id());
-                }
-            }
-            current = entry.relativeTo();
-            if (!options.contains(current)) {
-                options.add(current);
-            }
-        }
-        int y = inspectorTop() - inspectorScroll + row * INSPECTOR_LINE_HEIGHT;
-        editorDropdown.open(panelX() + 7, y, inspectorWidth - 24, INSPECTOR_LINE_HEIGHT, width, height, options, current, value -> {
-            if (selected != null && id.equals(selected.id())) {
-                try {
-                    updateAnchor(id, AnchorInspectorControls.change(target.editorAnchorConstraints(id), action.index(), action.field(), value));
-                } catch (RuntimeException exception) {
-                    status = exception.getMessage();
-                }
-            }
-        });
+        List<String> parents = target.editorHandles().stream().map(AnchorScreen.EditorHandle::id).toList();
+        EditorAnchorController.Choice choice = EditorAnchorController.choices(action, id, values, parents);
+        int y = inspectorTop() - inspector.offset() + row * INSPECTOR_LINE_HEIGHT;
+        editorDropdown.open(panelX() + 7, y, inspectorWidth - 24, INSPECTOR_LINE_HEIGHT, width, height, choice.options(), choice.current(), value -> anchorController.select(action, id, value, () -> selected == null ? null : selected.id()));
     }
 
     private void openAnchorInput(String id, AnchorAction action, List<PositionElement.Constraint> entries) {
         editorDropdown.close();
-        editingAnchor = action;
-        editingAnchorId = id;
         PositionElement.Constraint entry = entries.get(action.index());
-        appearanceInput.setValue(Integer.toString("x".equals(action.field()) ? entry.x() : entry.y()));
-        appearanceInput.visible = true;
-        appearanceApply.visible = true;
-        appearanceCancel.visible = true;
-        appearanceInput.setFocused(true);
-        setFocused(appearanceInput);
-        updateControls();
+        String label = "Anchor #" + (action.index() + 1) + " " + action.field().toUpperCase(Locale.ROOT);
+        valueDialog.openText(label, Integer.toString("x".equals(action.field()) ? entry.x() : entry.y()), value -> updateAnchor(id, AnchorInspectorControls.change(editorTarget.anchors(id), action.index(), action.field(), value)));
     }
 
     private void openLayoutDropdown(LayoutHitbox hitbox) {
@@ -620,12 +536,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         }
         String id = selected.id();
         LayoutInspectorControls.Control control = hitbox.control();
-        String current = control.value().replace("anchorui:", "");
-        editorDropdown.open(hitbox.x() - 106, hitbox.y(), EditorInspectorButton.SIZE, RESET_SIZE, width, height,
-                LayoutInspectorControls.choices(control), current, value -> {
-                    status = target.editorSetLayout(id, control, value) ? "" : target.editorLayoutFailure();
-                    refreshSelection();
-                });
+        editorDropdown.open(hitbox.x() - 106, hitbox.y(), EditorInspectorButton.SIZE, RESET_SIZE, width, height, LayoutInspectorControls.choices(control), control.value().replace("anchorui:", ""), value -> propertyController.setLayout(id, control, value));
     }
 
     private void openAppearanceDropdown(AppearanceHitbox hitbox) {
@@ -634,11 +545,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         }
         String id = selected.id();
         AppearanceInspectorControls.Control control = hitbox.control();
-        editorDropdown.open(hitbox.x() - 106, hitbox.y(), EditorInspectorButton.SIZE, RESET_SIZE, width, height,
-                control.field().choices(), control.value(), value -> {
-                    status = target.editorSetAppearance(id, control, value) ? "" : target.screenSaveError();
-                    refreshSelection();
-                });
+        editorDropdown.open(hitbox.x() - 106, hitbox.y(), EditorInspectorButton.SIZE, RESET_SIZE, width, height, control.field().choices(), control.value(), value -> propertyController.setAppearance(id, control, value));
     }
 
     private void pickParent() {
@@ -686,8 +593,7 @@ public final class AnchorScreenEditorScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        boolean inspectorInteractive = editingAppearance == null && editingAnchor == null && editingStateKey == null
-                && colorPickerDialog == null && textureBrowser == null && !exitConfirmation.isOpen()
+        boolean inspectorInteractive = !valueDialog.active() && !exitConfirmation.isOpen()
                 && !editorDropdown.isOpen();
         inspectorMouseX = inspectorInteractive ? mouseX : Integer.MIN_VALUE;
         inspectorMouseY = inspectorInteractive ? mouseY : Integer.MIN_VALUE;
@@ -733,20 +639,12 @@ public final class AnchorScreenEditorScreen extends Screen {
                     graphics.drawString(font, message, x + 8, y + expandedPanelHeight() - 35, 0xFFFFD16B, false);
                 }
             }
-            int backgroundMouseX = editingAppearance == null && editingAnchor == null && editingStateKey == null && textureBrowser == null && !exitConfirmation.isOpen() ? mouseX : Integer.MIN_VALUE;
-            int backgroundMouseY = editingAppearance == null && editingAnchor == null && editingStateKey == null && textureBrowser == null && !exitConfirmation.isOpen() ? mouseY : Integer.MIN_VALUE;
+            int backgroundMouseX = !valueDialog.active() && !exitConfirmation.isOpen() ? mouseX : Integer.MIN_VALUE;
+            int backgroundMouseY = !valueDialog.active() && !exitConfirmation.isOpen() ? mouseY : Integer.MIN_VALUE;
             super.render(graphics, backgroundMouseX, backgroundMouseY, partialTick);
             widgetList.render(graphics, font, backgroundMouseX, backgroundMouseY, frameEntries, selected == null ? null : selected.id(), pickingParent);
             editorDropdown.render(graphics, font, mouseX, mouseY);
-            if ((editingAppearance != null || editingAnchor != null || editingStateKey != null) && colorPickerDialog == null && textureBrowser == null) {
-                renderAppearanceModal(graphics, mouseX, mouseY, partialTick);
-            }
-            if (colorPickerDialog != null) {
-                colorPickerDialog.render(graphics, font, mouseX, mouseY, partialTick, width, height, status);
-            }
-            if (textureBrowser != null) {
-                textureBrowser.render(graphics, font, mouseX, mouseY, partialTick);
-            }
+            valueDialog.render(graphics, font, mouseX, mouseY, partialTick, width, height, SELECTED);
             exitConfirmation.render(graphics, font, mouseX, mouseY, partialTick);
         } finally {
             graphics.pose().popPose();
@@ -778,272 +676,21 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private void renderInspector(GuiGraphics graphics) {
-        int top = inspectorTop();
-        int bottom = inspectorBottom();
-        resetHitboxes.clear();
-        layoutHitboxes.clear();
-        appearanceHitboxes.clear();
-        if (bottom <= top) {
-            return;
-        }
-        List<InspectorLine> lines = inspectorLines();
-        maxInspectorScroll = Math.max(0, lines.size() * INSPECTOR_LINE_HEIGHT - (bottom - top));
-        inspectorScroll = Math.max(0, Math.min(inspectorScroll, maxInspectorScroll));
-        updateInspectorScrollBar(top, bottom);
-        graphics.enableScissor(panelX() + 4, top, panelX() + inspectorWidth - 4, bottom);
-        try {
-            int lineY = top - inspectorScroll;
-            int row = 0;
-            for (InspectorLine line : lines) {
-                if (lineY + INSPECTOR_LINE_HEIGHT > top && lineY < bottom) {
-                    boolean header = inspectorSections.isHeaderRow(row);
-                    graphics.fill(panelX() + 5, lineY, panelX() + inspectorWidth - 7, lineY + INSPECTOR_LINE_HEIGHT - 1, header ? 0xFF284457 : row % 2 == 0 ? 0xFF1A2A37 : 0xFF1D2E3B);
-                    graphics.pose().pushPose();
-                    graphics.pose().translate(panelX() + 7, EditorInspectorButton.centeredTextInRow(lineY, INSPECTOR_LINE_HEIGHT, font.lineHeight, INSPECTOR_SCALE), 0);
-                    graphics.pose().scale(INSPECTOR_SCALE, INSPECTOR_SCALE, 1.0F);
-                    graphics.drawString(font, line.text(), 0, 0, line.color(), false);
-                    graphics.pose().popPose();
-                    int controlY = EditorInspectorButton.centeredInRow(lineY, INSPECTOR_LINE_HEIGHT);
-                    AnchorAction anchorAction = anchorActions.get(row);
-                    if (anchorAction != null && ("x".equals(anchorAction.field()) || "y".equals(anchorAction.field()))
-                            && controlY >= top && controlY + RESET_SIZE <= bottom) {
-                        EditorInspectorButton.draw(graphics, font, "-", EditorInspectorButton.anchorMinusX(panelX() + inspectorWidth), controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
-                        EditorInspectorButton.draw(graphics, font, "+", EditorInspectorButton.anchorPlusX(panelX() + inspectorWidth), controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
-                    }
-                    if (line.layoutControl() != null) {
-                        drawLayoutControl(graphics, line.layoutControl(), lineY, top, bottom);
-                    }
-                    if (line.appearanceControl() != null) {
-                        drawAppearanceControl(graphics, line.appearanceControl(), lineY, top, bottom);
-                    }
-                    if (line.property() != null) {
-                        int buttonX = panelX() + inspectorWidth - 21;
-                        int background = line.modified() ? 0xFF3D6273 : 0xFF40505D;
-                        int foreground = line.modified() ? 0xFFECF8FF : 0xFF80919E;
-                        EditorInspectorButton.drawSquare(graphics, font, "R", buttonX, controlY, background, foreground, inspectorMouseX, inspectorMouseY, line.modified());
-                        if (line.modified() && controlY >= top && controlY + RESET_SIZE <= bottom) {
-                            resetHitboxes.add(new ResetHitbox(line.property(), buttonX, controlY));
-                        }
-                    }
-                }
-                lineY += INSPECTOR_LINE_HEIGHT;
-                row++;
-            }
-        } finally {
-            graphics.disableScissor();
-        }
-        if (inspectorScrollBar != null) {
-            inspectorScrollBar.render(graphics, 0, 0, 0);
-        }
-    }
-
-    private void drawLayoutControl(GuiGraphics graphics, LayoutInspectorControls.Control control, int lineY, int top, int bottom) {
-        int controlY = EditorInspectorButton.centeredInRow(lineY, INSPECTOR_LINE_HEIGHT);
-        int first = panelX() + inspectorWidth - 79;
-        int next = panelX() + inspectorWidth - 61;
-        int reset = panelX() + inspectorWidth - 24;
-        boolean choice = !LayoutInspectorControls.choices(control).isEmpty();
-        boolean checkbox = control.booleanField();
-        if (checkbox) {
-            EditorInspectorCheckbox.render(graphics, next, controlY, Boolean.parseBoolean(control.value()), inspectorMouseX, inspectorMouseY);
-        } else if (choice) {
-            EditorInspectorButton.draw(graphics, font, "▼", next, controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
-        } else {
-            EditorInspectorButton.draw(graphics, font, "-", first, controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
-            EditorInspectorButton.draw(graphics, font, "+", next, controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
-        }
-        EditorInspectorButton.draw(graphics, font, "R", reset, controlY, control.modified() ? 0xFF3D6273 : 0xFF40505D, control.modified() ? 0xFFECF8FF : 0xFF80919E, inspectorMouseX, inspectorMouseY, control.modified());
-        if (controlY >= top && controlY + RESET_SIZE <= bottom) {
-            if (!choice && !checkbox) {
-                layoutHitboxes.add(new LayoutHitbox(control, -1, first, controlY));
-            }
-            layoutHitboxes.add(new LayoutHitbox(control, choice ? 2 : 1, next, controlY));
-            if (control.modified()) {
-                layoutHitboxes.add(new LayoutHitbox(control, 0, reset, controlY));
-            }
-        }
-    }
-
-    private void renderAppearanceModal(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        int modalX = appearanceInput.getX() - 8;
-        int modalY = appearanceInput.getY() - 23;
-        graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 100);
-        try {
-            graphics.fill(modalX - 1, modalY - 1, modalX + appearanceInput.getWidth() + 17, modalY + 86, 0xFF718699);
-            graphics.fill(modalX, modalY, modalX + appearanceInput.getWidth() + 16, modalY + 85, 0xFF162332);
-            graphics.drawString(font, font.plainSubstrByWidth(editingStateKey != null ? "State: " + editingStateKey : editingAnchor == null ? editingAppearance.field().label() : "Anchor #" + (editingAnchor.index() + 1) + " " + editingAnchor.field().toUpperCase(), appearanceInput.getWidth()), modalX + 8, modalY + 8, SELECTED, false);
-            if (!status.isEmpty()) {
-                graphics.drawString(font, font.plainSubstrByWidth(status, appearanceInput.getWidth()), modalX + 8, modalY + 74, 0xFFFFA68A, false);
-            }
-            appearanceInput.render(graphics, mouseX, mouseY, partialTick);
-            appearanceApply.render(graphics, mouseX, mouseY, partialTick);
-            appearanceCancel.render(graphics, mouseX, mouseY, partialTick);
-        } finally {
-            graphics.pose().popPose();
-        }
-    }
-
-    private boolean clickAppearanceModal(double mouseX, double mouseY, int button) {
-        if (appearanceApply.mouseClicked(mouseX, mouseY, button)) {
-            return true;
-        }
-        if (appearanceCancel.mouseClicked(mouseX, mouseY, button)) {
-            return true;
-        }
-        appearanceInput.mouseClicked(mouseX, mouseY, button);
-        return true;
+        inspector.render(graphics, font, minecraft, panelX(), inspectorWidth, inspectorTop(), inspectorBottom(), inspectorMouseX, inspectorMouseY, inspectorLines(), inspectorSections, anchorActions, false);
     }
 
     private void createAppearanceInput() {
-        int w = Math.min(300, Math.max(100, width - 20));
-        int x = (width - w) / 2;
-        int y = Math.max(24, height / 2 - 38);
-        appearanceInput = new EditBox(font, x + 8, y + 23, w - 16, 19, Component.literal("Appearance value"));
-        appearanceInput.setMaxLength(4096);
-        appearanceApply = Button.builder(Component.literal("Apply"), button -> commitAppearance())
-                .bounds(x + 8, y + 48, (w - 24) / 2, 20).build();
-        appearanceCancel = Button.builder(Component.literal("Cancel"), button -> closeAppearanceInput())
-                .bounds(x + 16 + (w - 24) / 2, y + 48, (w - 24) / 2, 20).build();
-        addRenderableWidget(appearanceInput);
-        addRenderableWidget(appearanceApply);
-        addRenderableWidget(appearanceCancel);
-        closeAppearanceInput();
+        valueDialog.init(font, width, height, this::addRenderableWidget, this::setFocused);
     }
 
     private void openAppearanceInput(String id, AppearanceInspectorControls.Control control) {
         status = "";
         editorDropdown.close();
-        editingAppearance = control;
-        editingAppearanceId = id;
-        appearanceInput.setValue(control.value());
-        if (control.field().kind() == WidgetEditorRegistry.Kind.COLOR) {
-            colorPickerDialog = new EditorColorPicker(this, control.field().label(), control.value(), width, height,
-                    value -> {
-                        appearanceInput.setValue(value);
-                        commitAppearance();
-                    }, this::closeAppearanceInput);
-            appearanceInput.visible = false;
-            appearanceApply.visible = false;
-            appearanceCancel.visible = false;
-            updateControls();
-            return;
-        }
-        if (control.field().kind() == WidgetEditorRegistry.Kind.TEXTURE) {
-            textureBrowser = new EditorTextureBrowser(minecraft.getResourceManager(), control.value(), width, height,
-                    value -> {
-                        if (target.editorSetAppearance(id, control, value)) {
-                            status = "";
-                            closeAppearanceInput();
-                            refreshSelection();
-                        } else {
-                            status = target.screenSaveError();
-                            textureBrowser.showError(status);
-                        }
-                    }, this::closeAppearanceInput);
-            appearanceInput.visible = false;
-            appearanceApply.visible = false;
-            appearanceCancel.visible = false;
-            updateControls();
-            return;
-        }
-        appearanceInput.visible = true;
-        appearanceApply.visible = true;
-        appearanceCancel.visible = true;
-        appearanceInput.setFocused(true);
-        setFocused(appearanceInput);
-        updateControls();
+        valueDialog.openAppearance(this, minecraft, control, width, height, value -> propertyController.setAppearance(id, control, value));
     }
 
-    private void closeAppearanceInput() {
-        colorPickerDialog = null;
-        textureBrowser = null;
-        editingAppearance = null;
-        editingAppearanceId = null;
-        editingStateKey = null;
-        editingAnchor = null;
-        editingAnchorId = null;
-        if (appearanceInput != null) {
-            appearanceInput.visible = false;
-            appearanceInput.setFocused(false);
-        }
-        if (appearanceApply != null) {
-            appearanceApply.visible = false;
-            appearanceCancel.visible = false;
-        }
-        if (hide != null) {
-            updateControls();
-        }
-    }
-
-    private void commitAppearance() {
-        if (editingStateKey != null) {
-            try {
-                applyStateValue(editingStateKey, EditorStateValues.parseInput(target.uiState().get(editingStateKey), appearanceInput.getValue()));
-                closeAppearanceInput();
-            } catch (RuntimeException exception) {
-                status = exception.getMessage();
-            }
-            return;
-        }
-        if (editingAnchor != null) {
-            try {
-                if (updateAnchor(editingAnchorId, AnchorInspectorControls.change(target.editorAnchorConstraints(editingAnchorId), editingAnchor.index(), editingAnchor.field(), appearanceInput.getValue()))) {
-                    closeAppearanceInput();
-                }
-            } catch (RuntimeException exception) {
-                status = exception.getMessage();
-            }
-            return;
-        }
-        if (editingAppearance == null) {
-            return;
-        }
-        if (target.editorSetAppearance(editingAppearanceId, editingAppearance, appearanceInput.getValue())) {
-            status = "";
-            closeAppearanceInput();
-            refreshSelection();
-        } else {
-            status = target.screenSaveError();
-        }
-    }
-
-    private void drawAppearanceControl(GuiGraphics graphics, AppearanceInspectorControls.Control control, int lineY, int top, int bottom) {
-        int controlY = EditorInspectorButton.centeredInRow(lineY, INSPECTOR_LINE_HEIGHT);
-        int left = panelX() + inspectorWidth - 79;
-        int next = panelX() + inspectorWidth - 61;
-        int reset = panelX() + inspectorWidth - 24;
-        boolean choice = control.field().kind() == WidgetEditorRegistry.Kind.CHOICE;
-        boolean checkbox = control.booleanField();
-        boolean colorField = control.field().kind() == WidgetEditorRegistry.Kind.COLOR;
-        if (checkbox) {
-            EditorInspectorCheckbox.render(graphics, next, controlY, Boolean.parseBoolean(control.value()), inspectorMouseX, inspectorMouseY);
-        } else if (colorField) {
-            try {
-                EditorInspectorButton.drawColor(graphics, next, controlY, ColorPickerColor.parse(control.value()));
-            } catch (IllegalArgumentException exception) {
-                EditorInspectorButton.drawColor(graphics, next, controlY, 0xFF3D4550);
-            }
-        } else if (control.textual() || choice) {
-            EditorInspectorButton.draw(graphics, font, choice ? "▼" : "E", next, controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
-        } else {
-            EditorInspectorButton.draw(graphics, font, "-", left, controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
-            EditorInspectorButton.draw(graphics, font, "+", next, controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
-        }
-        EditorInspectorButton.draw(graphics, font, "R", reset, controlY, control.modified() ? 0xFF3D6273 : 0xFF40505D, control.modified() ? 0xFFECF8FF : 0xFF80919E, inspectorMouseX, inspectorMouseY, control.modified());
-        if (controlY >= top && controlY + RESET_SIZE <= bottom) {
-            if (!control.textual() && !choice && !checkbox) {
-                appearanceHitboxes.add(new AppearanceHitbox(control, -1, left, controlY));
-            }
-            appearanceHitboxes.add(new AppearanceHitbox(control, choice ? 3 : control.textual() ? 2 : 1, next, controlY));
-            if (control.modified()) {
-                appearanceHitboxes.add(new AppearanceHitbox(control, 0, reset, controlY));
-            }
-        }
-    }
-
-    private List<InspectorLine> inspectorLines() {
-        List<InspectorLine> lines = new ArrayList<>();
+    private List<Row> inspectorLines() {
+        List<Row> lines = new ArrayList<>();
         inspectorSections.clearHeaders();
         animationActions.clear();
         anchorActions.clear();
@@ -1108,7 +755,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                         String label = control.booleanField() ? control.label() : control.label() + ": " + control.value();
                         int width = Math.max(38, (int) ((inspectorWidth - 98) / INSPECTOR_SCALE));
                         String clipped = font.plainSubstrByWidth(label, width);
-                        lines.add(new InspectorLine(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), control));
+                        lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, control));
                     }
                 }
             }
@@ -1121,7 +768,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                     for (AppearanceInspectorControls.Control control : appearanceControls) {
                         String label = control.booleanField() ? control.field().label() : control.field().label() + ": " + control.value();
                         String clipped = font.plainSubstrByWidth(label, Math.max(38, (int) ((inspectorWidth - 98) / INSPECTOR_SCALE)));
-                        lines.add(new InspectorLine(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, control));
+                        lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, null, control));
                     }
                 }
             }
@@ -1146,7 +793,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                         if (control.field().path().startsWith(prefix)) {
                             String label = control.booleanField() ? control.field().label() : control.field().label() + ": " + control.value();
                             String clipped = font.plainSubstrByWidth(label, Math.max(38, (int) ((inspectorWidth - 98) / INSPECTOR_SCALE)));
-                            lines.add(new InspectorLine(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, control));
+                            lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, null, control));
                         }
                     }
                     appendAnimationAction(lines, "    Duplicate " + trackId, "duplicate", index);
@@ -1173,80 +820,34 @@ public final class AnchorScreenEditorScreen extends Screen {
         return lines;
     }
 
-    private void appendAnchorAction(List<InspectorLine> lines, String text, int index, String field) {
-        anchorActions.put(lines.size(), new AnchorAction(index, field));
-        String label = font.plainSubstrByWidth(text, Math.max(24, (int) ((inspectorWidth - 28) / INSPECTOR_SCALE)));
-        lines.add(new InspectorLine(Component.literal(label).getVisualOrderText(), "delete".equals(field) ? 0xFFFF9887 : 0xFF92DFCE, null, false));
+    private void appendAnchorAction(List<Row> lines, String text, int index, String field) {
+        EditorInspectorRows.anchor(lines, font, inspectorWidth, anchorActions, text, index, field);
     }
 
-    private void appendAnimationAction(List<InspectorLine> lines, String title, String action, int index) {
+    private void appendAnimationAction(List<Row> lines, String title, String action, int index) {
         animationActions.put(lines.size(), new AnimationAction(action, index));
         appendInspectorLine(lines, title, action.equals("delete") ? 0xFFFF9887 : 0xFF92DFCE, null, false);
     }
 
     private boolean clickAnimationAction(double mouseY) {
-        int row = (int) Math.floor((mouseY - inspectorTop() + inspectorScroll) / INSPECTOR_LINE_HEIGHT);
-        AnimationAction action = animationActions.get(row);
-        if (action == null || selected == null) {
-            return false;
-        }
-        try {
-            JsonArray before = target.editorAnimations(selected.id());
-            JsonArray after = switch (action.operation()) {
-                case "add" -> AnimationInspectorControls.create(before);
-                case "duplicate" -> AnimationInspectorControls.duplicate(before, action.trackIndex());
-                case "delete" -> AnimationInspectorControls.delete(before, action.trackIndex());
-                case "up" -> AnimationInspectorControls.move(before, action.trackIndex(), -1);
-                case "down" -> AnimationInspectorControls.move(before, action.trackIndex(), 1);
-                default -> before;
-            };
-            status = target.editorSetAnimations(selected.id(), after) ? "" : target.screenSaveError();
-            refreshSelection();
-        } catch (RuntimeException exception) {
-            status = exception.getMessage();
-        }
-        return true;
+        int row = EditorInspector.rowAt(mouseY, inspectorTop(), inspector.offset());
+        return EditorAnimationController.click(editorTarget, animationActions.get(row), selected == null ? null : selected.id(), value -> this.status = value);
     }
 
-    private void appendSection(List<InspectorLine> lines, String id, String title) {
-        inspectorSections.register(id, lines.size());
-        String label = inspectorSections.label(id, title);
-        String clipped = font.plainSubstrByWidth(label, Math.max(24, (int) ((inspectorWidth - 22) / INSPECTOR_SCALE)));
-        lines.add(new InspectorLine(Component.literal(clipped).getVisualOrderText(), SELECTED, null, false));
+    private void appendSection(List<Row> lines, String id, String title) {
+        EditorInspectorRows.section(lines, font, inspectorWidth, inspectorSections, id, title, SELECTED);
     }
 
-    private void appendProperty(List<InspectorLine> lines, String label, AnchorHudManager.EditableProperty property) {
+    private void appendProperty(List<Row> lines, String label, AnchorHudManager.EditableProperty property) {
         appendInspectorLine(lines, label, selected.isModified(property) ? 0xFF92DFCE : 0xFFE5EEF5, property, selected.isModified(property));
     }
 
-    private void appendInspectorLine(List<InspectorLine> lines, String label, int color, AnchorHudManager.EditableProperty property, boolean modified) {
-        int reserved = property == null ? 20 : 39;
-        int available = Math.max(20, (int) ((inspectorWidth - reserved) / INSPECTOR_SCALE));
-        boolean first = true;
-        for (FormattedCharSequence part : font.split(Component.literal(label), available)) {
-            lines.add(new InspectorLine(part, color, first ? property : null, modified));
-            first = false;
-        }
-    }
-
-    private void updateInspectorScrollBar(int top, int bottom) {
-        if (maxInspectorScroll <= 0 || bottom - top < 34 || inspectorWidth < 20) {
-            inspectorScrollBar = null;
-            inspectorScroll = 0;
-            return;
-        }
-        AnchorLayout.Bounds viewport = new AnchorLayout.Bounds(panelX() + 4, top, inspectorWidth - 7, bottom - top);
-        if (inspectorScrollBar == null || !inspectorScrollBar.matches(viewport, maxInspectorScroll, 23, 1.0, NativeContainerScrollPanel.SCREEN_INSPECTOR)) {
-            inspectorScrollBar = new NativeContainerScrollPanel(minecraft, viewport, maxInspectorScroll, 23, 1.0, inspectorScroll, NativeContainerScrollPanel.SCREEN_INSPECTOR);
-        }
-        inspectorScroll = inspectorScrollBar.logicalOffset();
+    private void appendInspectorLine(List<Row> lines, String label, int color, AnchorHudManager.EditableProperty property, boolean modified) {
+        EditorInspectorRows.append(lines, font, inspectorWidth, label, color, property, modified);
     }
 
     private void resetInspectorScroll() {
-        inspectorScroll = 0;
-        if (inspectorScrollBar != null) {
-            inspectorScrollBar.setLogicalOffset(0);
-        }
+        inspector.resetScroll();
     }
 
     private static void outline(GuiGraphics graphics, int x, int y, int width, int height, int color) {
@@ -1261,24 +862,22 @@ public final class AnchorScreenEditorScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (textureBrowser != null) {
-            return textureBrowser.mouseClicked(mouseX, mouseY, button);
+        if (valueDialog.textureOpen()) {
+            return valueDialog.mouseClicked(mouseX, mouseY, button);
         }
         if (exitConfirmation.isOpen()) {
             return exitConfirmation.mouseClicked(mouseX, mouseY, button);
         }
-        if (colorPickerDialog != null) {
-            return colorPickerDialog.mouseClicked(mouseX, mouseY, button);
+        if (valueDialog.colorOpen()) {
+            return valueDialog.mouseClicked(mouseX, mouseY, button);
         }
         if (editorDropdown.isOpen()) {
             return editorDropdown.mouseClicked(mouseX, mouseY, button);
         }
-        if (editingAppearance != null || editingAnchor != null || editingStateKey != null) {
-            return clickAppearanceModal(mouseX, mouseY, button);
+        if (valueDialog.active()) {
+            return valueDialog.mouseClicked(mouseX, mouseY, button);
         }
-        if (!compact && !inspectorCollapsed && inspectorScrollBar != null
-                && inspectorScrollBar.mouseClicked(mouseX, mouseY, button)) {
-            inspectorScroll = inspectorScrollBar.logicalOffset();
+        if (!compact && !inspectorCollapsed && inspector.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
         if (!compact && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
@@ -1318,7 +917,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                 && mouseX < visiblePanelX() + visiblePanelWidth()
                 && mouseY >= panelTop && mouseY < panelTop + (inspectorCollapsed ? 27 : expandedPanelHeight())) {
             if (insideInspector(mouseX, mouseY)) {
-                String section = inspectorSections.headerAt(mouseY, inspectorTop(), inspectorBottom(), inspectorScroll, INSPECTOR_LINE_HEIGHT);
+                String section = inspectorSections.headerAt(mouseY, inspectorTop(), inspectorBottom(), inspector.offset(), INSPECTOR_LINE_HEIGHT);
                 if (section != null) {
                     String prefix = selected == null ? "" : "constraint:" + selected.id() + ":";
                     if (!prefix.isEmpty() && section.startsWith(prefix)) {
@@ -1330,44 +929,19 @@ public final class AnchorScreenEditorScreen extends Screen {
                 if (clickAnchorAction(mouseX, mouseY) || clickAnimationAction(mouseY)) {
                     return true;
                 }
-                for (AppearanceHitbox hitbox : appearanceHitboxes) {
+                for (AppearanceHitbox hitbox : inspector.appearanceHitboxes()) {
                     if (hitbox.contains(mouseX, mouseY)) {
-                        if (hitbox.direction() == 0) {
-                            status = target.editorResetAppearance(selected.id(), hitbox.control())
-                                    ? "" : target.screenSaveError();
-                            refreshSelection();
-                        } else if (hitbox.direction() == 2) {
-                            openAppearanceInput(selected.id(), hitbox.control());
-                        } else if (hitbox.direction() == 3) {
-                            openAppearanceDropdown(hitbox);
-                        } else {
-                            try {
-                                String value = AppearanceInspectorControls.stepped(hitbox.control(), hitbox.direction()).getAsString();
-                                status = target.editorSetAppearance(selected.id(), hitbox.control(), value)
-                                        ? "" : target.screenSaveError();
-                                refreshSelection();
-                            } catch (RuntimeException exception) {
-                                status = exception.getMessage();
-                            }
-                        }
+                        propertyController.appearance(selected == null ? null : selected.id(), hitbox, action -> openAppearanceInput(selected == null ? null : selected.id(), action.control()), this::openAppearanceDropdown);
                         return true;
                     }
                 }
-                for (LayoutHitbox hitbox : layoutHitboxes) {
+                for (LayoutHitbox hitbox : inspector.layoutHitboxes()) {
                     if (hitbox.contains(mouseX, mouseY)) {
-                        if (hitbox.direction() == 2) {
-                            openLayoutDropdown(hitbox);
-                            return true;
-                        }
-                        boolean changed = selected != null && (hitbox.direction() == 0
-                                ? target.editorResetLayout(selected.id(), hitbox.control())
-                                : target.editorAdjustLayout(selected.id(), hitbox.control(), hitbox.direction()));
-                        status = changed ? "" : target.editorLayoutFailure();
-                        refreshSelection();
+                        propertyController.layout(selected == null ? null : selected.id(), hitbox, this::openLayoutDropdown);
                         return true;
                     }
                 }
-                for (ResetHitbox hitbox : resetHitboxes) {
+                for (ResetHitbox hitbox : inspector.resetHitboxes()) {
                     if (hitbox.contains(mouseX, mouseY)) {
                         if (selected != null && target.resetEditorProperty(selected.id(), hitbox.property())) {
                             status = "Restored " + hitbox.property().name().toLowerCase(Locale.ROOT);
@@ -1378,10 +952,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                 }
             } else if (mouseY < panelTop + 27) {
                 draggingPanel = true;
-                panelStartX = mouseX;
-                panelStartY = mouseY;
-                panelDragLeft = panelLeft;
-                panelDragTop = panelTop;
+                panelDrag.start(mouseX, mouseY, panelLeft, panelTop);
             }
             return true;
         }
@@ -1414,18 +985,16 @@ public final class AnchorScreenEditorScreen extends Screen {
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (textureBrowser != null) {
-            return textureBrowser.mouseDragged(mouseX, mouseY, button);
+        if (valueDialog.textureOpen()) {
+            return valueDialog.mouseDragged(mouseX, mouseY, button, dragX, dragY);
         }
         if (exitConfirmation.isOpen()) {
             return true;
         }
-        if (colorPickerDialog != null) {
-            return colorPickerDialog.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        if (valueDialog.colorOpen()) {
+            return valueDialog.mouseDragged(mouseX, mouseY, button, dragX, dragY);
         }
-        if (inspectorScrollBar != null && inspectorScrollBar.isDraggingBar()) {
-            inspectorScrollBar.mouseDragged(mouseX, mouseY, button, dragX, dragY);
-            inspectorScroll = inspectorScrollBar.logicalOffset();
+        if (inspector.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
             return true;
         }
         if (target.mouseDraggedScrollBar(mouseX, mouseY, button, dragX, dragY)) {
@@ -1435,8 +1004,9 @@ public final class AnchorScreenEditorScreen extends Screen {
             return true;
         }
         if (draggingPanel && button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            panelLeft = panelDragLeft + (int) Math.round(mouseX - panelStartX);
-            panelTop = panelDragTop + (int) Math.round(mouseY - panelStartY);
+            EditorPanel.Position position = panelDrag.drag(mouseX, mouseY);
+            panelLeft = position.x();
+            panelTop = position.y();
             clampPanel();
             positionControls();
             rememberPanel();
@@ -1466,18 +1036,16 @@ public final class AnchorScreenEditorScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (textureBrowser != null) {
-            return textureBrowser.mouseReleased(mouseX, mouseY, button);
+        if (valueDialog.textureOpen()) {
+            return valueDialog.mouseReleased(mouseX, mouseY, button);
         }
         if (exitConfirmation.isOpen()) {
             return true;
         }
-        if (colorPickerDialog != null) {
-            return colorPickerDialog.mouseReleased(mouseX, mouseY, button);
+        if (valueDialog.colorOpen()) {
+            return valueDialog.mouseReleased(mouseX, mouseY, button);
         }
-        if (inspectorScrollBar != null && inspectorScrollBar.isDraggingBar()) {
-            inspectorScrollBar.mouseReleased(mouseX, mouseY, button);
-            inspectorScroll = inspectorScrollBar.logicalOffset();
+        if (inspector.mouseReleased(mouseX, mouseY, button)) {
             return true;
         }
         if (target.mouseReleasedScrollBar(mouseX, mouseY, button)) {
@@ -1502,13 +1070,13 @@ public final class AnchorScreenEditorScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (textureBrowser != null) {
-            return textureBrowser.mouseScrolled(mouseX, mouseY, scrollY);
+        if (valueDialog.textureOpen()) {
+            return valueDialog.mouseScrolled(mouseX, mouseY, scrollY);
         }
         if (exitConfirmation.isOpen()) {
             return true;
         }
-        if (colorPickerDialog != null) {
+        if (valueDialog.colorOpen()) {
             return true;
         }
         if (editorDropdown.mouseScrolled(mouseX, mouseY, scrollY)) {
@@ -1518,10 +1086,7 @@ public final class AnchorScreenEditorScreen extends Screen {
             return true;
         }
         if (insideInspector(mouseX, mouseY)) {
-            if (inspectorScrollBar != null) {
-                inspectorScrollBar.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
-                inspectorScroll = inspectorScrollBar.logicalOffset();
-            }
+            inspector.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
             return true;
         }
         if (target.scrollContentsAt(mouseX, mouseY, scrollX, scrollY)) {
@@ -1532,28 +1097,20 @@ public final class AnchorScreenEditorScreen extends Screen {
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (textureBrowser != null) {
-            return textureBrowser.keyPressed(keyCode);
+        if (valueDialog.textureOpen()) {
+            return valueDialog.keyPressed(keyCode, scanCode, modifiers);
         }
         if (exitConfirmation.isOpen()) {
             return exitConfirmation.keyPressed(keyCode);
         }
-        if (colorPickerDialog != null) {
-            return colorPickerDialog.keyPressed(keyCode, scanCode, modifiers);
+        if (valueDialog.colorOpen()) {
+            return valueDialog.keyPressed(keyCode, scanCode, modifiers);
         }
         if (editorDropdown.keyPressed(keyCode)) {
             return true;
         }
-        if (editingAppearance != null || editingAnchor != null || editingStateKey != null) {
-            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-                closeAppearanceInput();
-                return true;
-            }
-            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
-                commitAppearance();
-                return true;
-            }
-            return appearanceInput.keyPressed(keyCode, scanCode, modifiers);
+        if (valueDialog.active()) {
+            return valueDialog.keyPressed(keyCode, scanCode, modifiers);
         }
         if (KeyRegistry.EDIT_HUD.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode))) {
             requestClose();
@@ -1606,14 +1163,14 @@ public final class AnchorScreenEditorScreen extends Screen {
 
     @Override
     public boolean charTyped(char codePoint, int modifiers) {
-        if (textureBrowser != null) {
+        if (valueDialog.textureOpen()) {
             return true;
         }
         if (exitConfirmation.isOpen()) {
             return true;
         }
-        if (colorPickerDialog != null) {
-            return colorPickerDialog.charTyped(codePoint, modifiers);
+        if (valueDialog.colorOpen()) {
+            return valueDialog.charTyped(codePoint, modifiers);
         }
         return super.charTyped(codePoint, modifiers);
     }

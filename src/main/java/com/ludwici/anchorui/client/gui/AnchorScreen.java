@@ -416,7 +416,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
 
     public List<LayoutInspectorControls.Control> editorLayoutControls(String id) {
         HudLayoutOffsets offsets = currentScreenOffsets();
-        String parentId = containerParents.get(id);
+        String parentId = layout.parent(id);
         boolean gridChild = false;
         for (ScreenWidget placed : widgets.placed()) {
             if (placed.id().equals(parentId)) {

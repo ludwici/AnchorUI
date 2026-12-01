@@ -9,6 +9,7 @@ import com.ludwici.anchorui.client.hud.HudLayoutOffsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.math.BigDecimal;
 
 public final class LayoutInspectorControls {
     public record Control(String section, String field, String label, String value, boolean modified, String sourceValue) {
@@ -103,7 +104,7 @@ public final class LayoutInspectorControls {
             return Boolean.parseBoolean(current) == Boolean.parseBoolean(original);
         }
         try {
-            return new java.math.BigDecimal(current).compareTo(new java.math.BigDecimal(original)) == 0;
+            return new BigDecimal(current).compareTo(new BigDecimal(original)) == 0;
         } catch (NumberFormatException exception) {
             return false;
         }

@@ -10,6 +10,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.Base64;
+import net.minecraft.resources.ResourceLocation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -20,8 +21,8 @@ public class EditorTextureDecodingTest {
 
     @Test
     public void pngIsStillHandledByTheNativeMinecraftLoader() throws IOException {
-        assertTrue(TextureImageFormats.isSupported(net.minecraft.resources.ResourceLocation.parse("demo:ui/skin.png")));
-        assertTrue(!TextureImageFormats.needsConversion(net.minecraft.resources.ResourceLocation.parse("demo:ui/skin.png")));
+        assertTrue(TextureImageFormats.isSupported(ResourceLocation.parse("demo:ui/skin.png")));
+        assertTrue(!TextureImageFormats.needsConversion(ResourceLocation.parse("demo:ui/skin.png")));
         try (NativeImage image = NativeImage.read(new ByteArrayInputStream(Base64.getDecoder().decode(PNG_FIXTURE)))) {
             assertEquals(2, image.getWidth());
             assertEquals(3, image.getHeight());

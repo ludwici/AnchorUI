@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.LinkedHashMap;
 
 import static com.ludwici.anchorui.AnchorUI.GSON;
 
@@ -36,7 +37,7 @@ public class UiResourceManager extends SimpleJsonResourceReloadListener {
 
     @Override
     protected synchronized void apply(Map<ResourceLocation, JsonElement> objects, ResourceManager resourceManager, ProfilerFiller profiler) {
-        resourceObjects = new java.util.LinkedHashMap<>(objects);
+        resourceObjects = new LinkedHashMap<>(objects);
         publishDocuments();
     }
 
@@ -46,7 +47,7 @@ public class UiResourceManager extends SimpleJsonResourceReloadListener {
     }
 
     private void publishDocuments() {
-        Map<ResourceLocation, JsonElement> merged = new java.util.LinkedHashMap<>(resourceObjects);
+        Map<ResourceLocation, JsonElement> merged = new LinkedHashMap<>(resourceObjects);
         for (var entry : UserUiStorage.load().entrySet()) {
             if (merged.putIfAbsent(entry.getKey(), entry.getValue()) != null) {
                 AnchorUI.LOGGER.warn("Local Anchor UI document '{}' conflicts with a resource pack; resource-pack definition takes precedence", entry.getKey());
@@ -83,7 +84,7 @@ public class UiResourceManager extends SimpleJsonResourceReloadListener {
             }
             style = snapshot.styles().get(ResourceLocation.fromNamespaceAndPath("anchorui", "style/default"));
         }
-        return style == null ? new UiStyle(new com.google.gson.JsonObject()) : style;
+        return style == null ? new UiStyle(new JsonObject()) : style;
     }
 
     public JsonObject getOptionStyle(String id, String defaultNamespace) {

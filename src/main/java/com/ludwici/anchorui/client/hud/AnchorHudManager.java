@@ -2,7 +2,6 @@ package com.ludwici.anchorui.client.hud;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
-import com.ludwici.anchorui.api.animation.UiAnimationSpec;
 import com.ludwici.anchorui.client.gui.editor.AnimationInspectorControls;
 import com.ludwici.anchorui.AnchorUI;
 import com.ludwici.anchorui.api.UiDocument;
@@ -55,6 +54,14 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.google.gson.JsonPrimitive;
+import com.ludwici.anchorui.api.layout.GridLayout;
+import com.ludwici.anchorui.api.widget.WidgetEditorRegistry;
+import com.ludwici.anchorui.client.gui.PanelWidget;
+import com.ludwici.anchorui.client.gui.TextureImageFormats;
+import com.ludwici.anchorui.client.gui.editor.EditorTextureCatalog;
+import java.nio.file.Files;
+import java.util.Objects;
 
 public final class AnchorHudManager {
     public static final AnchorHudManager INSTANCE = new AnchorHudManager();
@@ -188,7 +195,7 @@ public final class AnchorHudManager {
     }
 
     private boolean inActiveHud(String widgetId) {
-        return java.util.Objects.equals(widgetOwners.get(widgetId), activeUserHud);
+        return Objects.equals(widgetOwners.get(widgetId), activeUserHud);
     }
 
     private static ResourceLocation hudOwner(JsonObject settings) {
@@ -231,7 +238,7 @@ public final class AnchorHudManager {
             }
         }
         HudLayoutStorage.save(configPath(), legacy);
-        java.nio.file.Files.deleteIfExists(HudScopeStorage.path(hudId));
+        Files.deleteIfExists(HudScopeStorage.path(hudId));
         savedOffsets = cleaned;
         if (hudId.equals(activeUserHud)) {
             activeUserHud = null;
@@ -321,7 +328,7 @@ public final class AnchorHudManager {
     public boolean isPreviewContainer(String id) {
         for (PlacedWidget placed : widgets) {
             if (placed.id().equals(id)) {
-                return placed.widget() instanceof com.ludwici.anchorui.client.gui.PanelWidget;
+                return placed.widget() instanceof PanelWidget;
             }
         }
         return false;
@@ -340,7 +347,7 @@ public final class AnchorHudManager {
                 for (PlacedWidget container : widgets) {
                     if (container.id().equals(containerId)) {
                         JsonObject settings = candidate.effectiveSettings(containerId, container.style().resolvedSettings);
-                        grid = ContainerAutoLayout.parse(settings) instanceof com.ludwici.anchorui.api.layout.GridLayout.Config;
+                        grid = ContainerAutoLayout.parse(settings) instanceof GridLayout.Config;
                         break;
                     }
                 }
@@ -350,7 +357,7 @@ public final class AnchorHudManager {
                 } else {
                     candidate.setAnchor(id, new HudLayoutOffsets.AnchorOverride(containerId, ElementAnchor.TOPLEFT, ElementAnchor.TOPLEFT));
                     candidate.set(id, -placed.position().x, -placed.position().y);
-                    candidate.setSettingOverride(id, "layoutItem", "enabled", new com.google.gson.JsonPrimitive(true));
+                    candidate.setSettingOverride(id, "layoutItem", "enabled", new JsonPrimitive(true));
                 }
                 return usePreviewLayout(candidate);
             }
@@ -438,7 +445,7 @@ public final class AnchorHudManager {
             JsonObject currentSettings = offsets.hasSettingOverrides(placed.id())
                     ? offsets.effectiveSettings(placed.id(), placed.style().resolvedSettings)
                     : placed.style().resolvedSettings;
-            if (placed.widget() instanceof com.ludwici.anchorui.client.gui.PanelWidget) {
+            if (placed.widget() instanceof PanelWidget) {
                 containers.put(placed.id(), placed.style().padding);
                 var layoutSettings = currentSettings;
                 ContainerAutoLayout stack = layoutSettings.has("type")
@@ -770,7 +777,7 @@ public final class AnchorHudManager {
                 .substring(UserUiStorage.Kind.HUD.prefix().length()).replace('/', '_') + "_";
         for (int index = 1; index <= 10000; index++) {
             String id = namespace + ":editor_" + documentPart
-                    + net.minecraft.resources.ResourceLocation.parse(type).getPath().replace('/', '_') + "_" + index;
+                    + ResourceLocation.parse(type).getPath().replace('/', '_') + "_" + index;
             if (registry.definition(id).isPresent() || editingOffsets.isCreatedWidget(id)) {
                 continue;
             }
@@ -889,7 +896,7 @@ public final class AnchorHudManager {
                 JsonObject settings = offsets.hasSettingOverrides(parentId)
                         ? offsets.effectiveSettings(parentId, placed.style().resolvedSettings)
                         : placed.style().resolvedSettings;
-                gridChild = ContainerAutoLayout.parse(settings) instanceof com.ludwici.anchorui.api.layout.GridLayout.Config;
+                gridChild = ContainerAutoLayout.parse(settings) instanceof GridLayout.Config;
                 break;
             }
         }
@@ -988,14 +995,14 @@ public final class AnchorHudManager {
         JsonElement parsed;
         try {
             parsed = AppearanceInspectorControls.parse(control.field(), value);
-            if (control.field().kind() == com.ludwici.anchorui.api.widget.WidgetEditorRegistry.Kind.TEXTURE
-                    && !com.ludwici.anchorui.client.gui.editor.EditorTextureCatalog.available(net.minecraft.client.Minecraft.getInstance().getResourceManager(), parsed.getAsString())) {
+            if (control.field().kind() == WidgetEditorRegistry.Kind.TEXTURE
+                    && !EditorTextureCatalog.available(Minecraft.getInstance().getResourceManager(), parsed.getAsString())) {
                 throw new IllegalArgumentException("Texture is not available in loaded resource packs: " + parsed.getAsString());
             }
-            if (control.field().kind() == com.ludwici.anchorui.api.widget.WidgetEditorRegistry.Kind.TEXTURE) {
-                com.ludwici.anchorui.client.gui.TextureImageFormats.ensureRegistered(net.minecraft.client.Minecraft.getInstance(), net.minecraft.resources.ResourceLocation.parse(parsed.getAsString()));
+            if (control.field().kind() == WidgetEditorRegistry.Kind.TEXTURE) {
+                TextureImageFormats.ensureRegistered(Minecraft.getInstance(), ResourceLocation.parse(parsed.getAsString()));
             }
-        } catch (RuntimeException | java.io.IOException exception) {
+        } catch (RuntimeException | IOException exception) {
             lastSaveError = exception.getMessage();
             return false;
         }
@@ -1052,7 +1059,7 @@ public final class AnchorHudManager {
             return false;
         }
         HudLayoutOffsets candidate = editingOffsets.copy();
-        com.google.gson.JsonElement next = LayoutInspectorControls.stepped(control, direction);
+        JsonElement next = LayoutInspectorControls.stepped(control, direction);
         if (LayoutInspectorControls.sameValue(next.getAsString(), control.sourceValue())) {
             candidate.clearSettingOverride(id, control.section(), control.field());
         } else {
@@ -1069,7 +1076,7 @@ public final class AnchorHudManager {
         if (LayoutInspectorControls.sameValue(value, control.sourceValue())) {
             candidate.clearSettingOverride(id, control.section(), control.field());
         } else {
-            candidate.setSettingOverride(id, control.section(), control.field(), new com.google.gson.JsonPrimitive(value));
+            candidate.setSettingOverride(id, control.section(), control.field(), new JsonPrimitive(value));
         }
         return usePreviewLayout(candidate);
     }
@@ -1448,7 +1455,7 @@ public final class AnchorHudManager {
                 BoundCondition enabledWhen = BoundCondition.parse(element.settings, "enabledWhen", true, false);
                 registry.attach(definition.id(), widget);
                 sourceSettingsById.put(definition.id(), sourceStyle.resolvedSettings.deepCopy());
-                boolean panel = widget instanceof com.ludwici.anchorui.client.gui.PanelWidget;
+                boolean panel = widget instanceof PanelWidget;
                 created.add(new PlacedWidget(definition.id(), widget, style, anchored, widget.visible, widget.active, context, visibleWhen, enabledWhen, entity.widgetParents.get(definition.id()), panel && (WidgetContainers.clipChildren(element.settings) || style.scroll.enabled()), panel ? WidgetContainers.group(element.settings) : null, panel ? style.autoSize : ContainerLayout.AutoSize.NONE, panel ? style.scroll : ContainerScroll.Config.NONE, widget.getWidth(), widget.getHeight()));
                 if (!(widget instanceof ProgressWidget)) {
                     try {
@@ -1515,7 +1522,7 @@ public final class AnchorHudManager {
             Map<String, ContainerScroll.Config> configurations = new LinkedHashMap<>();
             Map<String, PaddingElement> paddings = new LinkedHashMap<>();
             for (PlacedWidget placed : widgets) {
-                if (placed.widget() instanceof com.ludwici.anchorui.client.gui.PanelWidget) {
+                if (placed.widget() instanceof PanelWidget) {
                     paddings.put(placed.id(), placed.style().padding);
                 }
                 if (placed.scroll().enabled()) {

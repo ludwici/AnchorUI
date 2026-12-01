@@ -2,6 +2,7 @@ package com.ludwici.anchorui.client.gui;
 
 import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Assertions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -40,9 +41,9 @@ public class SelectOptionAppearanceTest {
                 }
                 """));
         assertEquals(Integer.valueOf(0xFF704996), appearance.backgroundColor("selected"));
-        org.junit.jupiter.api.Assertions.assertTrue(appearance.hasBackgroundVariant("selected"));
-        org.junit.jupiter.api.Assertions.assertFalse(appearance.hasTextureVariant("selected"));
-        org.junit.jupiter.api.Assertions.assertTrue(appearance.hasTextureVariant("hover"));
+        Assertions.assertTrue(appearance.hasBackgroundVariant("selected"));
+        Assertions.assertFalse(appearance.hasTextureVariant("selected"));
+        Assertions.assertTrue(appearance.hasTextureVariant("hover"));
     }
 
     @Test

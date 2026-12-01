@@ -4,6 +4,7 @@ import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import com.google.gson.JsonObject;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -58,7 +59,7 @@ public class UiStateHandoffTest {
         UiLocalState target = new UiLocalState(JsonParser.parseString("""
                 {"tab": "default"}
                 """).getAsJsonObject());
-        UiStateHandoff.copy(source, target, UiStateHandoff.parse(new com.google.gson.JsonObject(), source));
+        UiStateHandoff.copy(source, target, UiStateHandoff.parse(new JsonObject(), source));
         assertEquals("default", target.get("tab").getAsString());
     }
 

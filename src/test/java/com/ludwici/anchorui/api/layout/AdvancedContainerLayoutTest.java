@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.LinkedHashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -248,7 +249,7 @@ public class AdvancedContainerLayoutTest {
         String outer = "x:outer";
         String inner = "x:inner";
         var frames = List.of(frame(outer, "screen", 0, 0, 200, 60), frame(inner, outer, 0, 0, 50, 60), frame("x:side", outer, 0, 0, 40, 20), frame("x:cell1", inner, 0, 0, 30, 20), frame("x:cell2", inner, 0, 0, 30, 20));
-        var layouts = new java.util.LinkedHashMap<String, ContainerAutoLayout>();
+        var layouts = new LinkedHashMap<String, ContainerAutoLayout>();
         layouts.put(inner, ContainerAutoLayout.parse(json("""
                 {"layout":{"type":"grid","columns":2,"columnGap":10}}
                 """)));

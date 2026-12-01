@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
 import com.ludwici.anchorui.api.animation.UiAnimationSpec;
 import org.junit.jupiter.api.Test;
+import com.google.gson.JsonObject;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -104,8 +105,8 @@ public class AnimationInspectorControlsTest {
         assertFalse(AnimationInspectorControls.describe(edited, source).stream().anyMatch(AppearanceInspectorControls.Control::modified));
     }
 
-    private static com.google.gson.JsonObject document(JsonArray tracks) {
-        var json = new com.google.gson.JsonObject();
+    private static JsonObject document(JsonArray tracks) {
+        var json = new JsonObject();
         json.add("animations", tracks);
         return json;
     }

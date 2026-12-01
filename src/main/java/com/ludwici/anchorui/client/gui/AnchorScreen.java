@@ -1,11 +1,8 @@
 package com.ludwici.anchorui.client.gui;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
-import com.ludwici.anchorui.api.animation.UiAnimationSpec;
 import com.ludwici.anchorui.client.gui.editor.AnimationInspectorControls;
 import com.ludwici.anchorui.api.action.UiEventBindings;
 import com.ludwici.anchorui.api.animation.UiAnimationSpec;
@@ -67,6 +64,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.HashSet;
 import java.util.Set;
+import com.google.gson.JsonPrimitive;
+import com.ludwici.anchorui.api.layout.GridLayout;
+import com.ludwici.anchorui.api.widget.WidgetEditorRegistry;
+import com.ludwici.anchorui.client.gui.editor.EditorStateValues;
+import com.ludwici.anchorui.client.gui.editor.EditorTextureCatalog;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import net.minecraft.client.Minecraft;
 
 public class AnchorScreen extends Screen implements UiStateHost {
     private record DeclaredWidget(String id, UiDocument.WidgetDefinition element) {
@@ -218,7 +223,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
     }
 
     List<String> editorStateChoices(String key) {
-        return com.ludwici.anchorui.client.gui.editor.EditorStateValues.choices(key, uiState.get(key), document.initialState.get(key), sourceSettingsById.values());
+        return EditorStateValues.choices(key, uiState.get(key), document.initialState.get(key), sourceSettingsById.values());
     }
 
     void editorRefreshPreview() {
@@ -244,7 +249,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
             return null;
         }
         for (int index = 1; index <= 10000; index++) {
-            String id = "anchorui:editor_" + net.minecraft.resources.ResourceLocation.parse(type).getPath().replace('/', '_') + "_" + index;
+            String id = "anchorui:editor_" + ResourceLocation.parse(type).getPath().replace('/', '_') + "_" + index;
             if (widgetRegistry.definition(id).isPresent() || editingScreenOffsets.isCreatedWidget(id)) {
                 continue;
             }
@@ -499,7 +504,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
         for (PlacedWidget placed : placedWidgets) {
             if (placed.id().equals(containerId)) {
                 JsonObject settings = candidate.effectiveSettings(containerId, placed.style().resolvedSettings);
-                grid = ContainerAutoLayout.parse(settings) instanceof com.ludwici.anchorui.api.layout.GridLayout.Config;
+                grid = ContainerAutoLayout.parse(settings) instanceof GridLayout.Config;
                 break;
             }
         }
@@ -509,7 +514,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
         } else {
             candidate.setAnchor(id, new HudLayoutOffsets.AnchorOverride(containerId, ElementAnchor.TOPLEFT, ElementAnchor.TOPLEFT));
             candidate.set(id, -widget.position().x, -widget.position().y);
-            candidate.setSettingOverride(id, "layoutItem", "enabled", new com.google.gson.JsonPrimitive(true));
+            candidate.setSettingOverride(id, "layoutItem", "enabled", new JsonPrimitive(true));
         }
         return useCandidate(candidate);
     }
@@ -539,7 +544,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
                 JsonObject settings = offsets.hasSettingOverrides(parentId)
                         ? offsets.effectiveSettings(parentId, placed.style().resolvedSettings)
                         : placed.style().resolvedSettings;
-                gridChild = ContainerAutoLayout.parse(settings) instanceof com.ludwici.anchorui.api.layout.GridLayout.Config;
+                gridChild = ContainerAutoLayout.parse(settings) instanceof GridLayout.Config;
                 break;
             }
         }
@@ -574,7 +579,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
         if (LayoutInspectorControls.sameValue(value, control.sourceValue())) {
             candidate.clearSettingOverride(id, control.section(), control.field());
         } else {
-            candidate.setSettingOverride(id, control.section(), control.field(), new com.google.gson.JsonPrimitive(value));
+            candidate.setSettingOverride(id, control.section(), control.field(), new JsonPrimitive(value));
         }
         return useCandidate(candidate);
     }
@@ -667,14 +672,14 @@ public class AnchorScreen extends Screen implements UiStateHost {
         JsonElement parsed;
         try {
             parsed = AppearanceInspectorControls.parse(control.field(), value);
-            if (control.field().kind() == com.ludwici.anchorui.api.widget.WidgetEditorRegistry.Kind.TEXTURE
-                    && !com.ludwici.anchorui.client.gui.editor.EditorTextureCatalog.available(net.minecraft.client.Minecraft.getInstance().getResourceManager(), parsed.getAsString())) {
+            if (control.field().kind() == WidgetEditorRegistry.Kind.TEXTURE
+                    && !EditorTextureCatalog.available(Minecraft.getInstance().getResourceManager(), parsed.getAsString())) {
                 throw new IllegalArgumentException("Texture is not available in loaded resource packs: " + parsed.getAsString());
             }
-            if (control.field().kind() == com.ludwici.anchorui.api.widget.WidgetEditorRegistry.Kind.TEXTURE) {
-                com.ludwici.anchorui.client.gui.TextureImageFormats.ensureRegistered(net.minecraft.client.Minecraft.getInstance(), net.minecraft.resources.ResourceLocation.parse(parsed.getAsString()));
+            if (control.field().kind() == WidgetEditorRegistry.Kind.TEXTURE) {
+                TextureImageFormats.ensureRegistered(Minecraft.getInstance(), ResourceLocation.parse(parsed.getAsString()));
             }
-        } catch (RuntimeException | java.io.IOException exception) {
+        } catch (RuntimeException | IOException exception) {
             screenSaveError = exception.getMessage();
             return false;
         }
@@ -1207,7 +1212,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
             AnchorUI.LOGGER.error("Anchor UI screen events rejected: {}", layoutError);
             return;
         }
-        Set<ItemContext> movedItems = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        Set<ItemContext> movedItems = Collections.newSetFromMap(new IdentityHashMap<>());
         for (DeclaredWidget definition : definitions) {
             RetainedWidget previous = retained.get(definition.id());
             ItemContext current = widgetItemContexts.get(definition.id());

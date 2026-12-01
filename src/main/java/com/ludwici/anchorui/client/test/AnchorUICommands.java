@@ -23,6 +23,13 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import java.util.concurrent.atomic.AtomicLong;
 import java.io.IOException;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import com.mojang.brigadier.suggestion.Suggestions;
+import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import java.util.Comparator;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.commands.CommandSourceStack;
 
 @EventBusSubscriber(modid = AnchorUI.MODID, value = Dist.CLIENT)
 public final class AnchorUICommands {
@@ -86,7 +93,7 @@ public final class AnchorUICommands {
         event.getDispatcher().register(Commands.literal("anchorui").then(test).then(hud).then(screens));
     }
 
-    private static void registerHudTest(com.mojang.brigadier.builder.LiteralArgumentBuilder<net.minecraft.commands.CommandSourceStack> test, String group) {
+    private static void registerHudTest(LiteralArgumentBuilder<CommandSourceStack> test, String group) {
         test.then(Commands.literal(group).executes(context -> setHud(group, !AnchorHudManager.INSTANCE.isTestEnabled(group))).then(Commands.literal("on").executes(context -> setHud(group, true))).then(Commands.literal("off").executes(context -> setHud(group, false))));
     }
 
@@ -149,14 +156,14 @@ public final class AnchorUICommands {
         return Command.SINGLE_SUCCESS;
     }
 
-    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestHuds(com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> suggestHuds(SuggestionsBuilder builder) {
         for (ResourceLocation id : AnchorHudManager.INSTANCE.getAvailableHuds()) {
             builder.suggest(UserUiStorage.display(UserUiStorage.Kind.HUD, id));
         }
         return builder.buildFuture();
     }
 
-    private static java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestLocal(UserUiStorage.Kind kind, com.mojang.brigadier.suggestion.SuggestionsBuilder builder) {
+    private static CompletableFuture<Suggestions> suggestLocal(UserUiStorage.Kind kind, SuggestionsBuilder builder) {
         for (ResourceLocation id : UserUiStorage.list(kind)) {
             builder.suggest(UserUiStorage.display(kind, id));
         }
@@ -173,7 +180,7 @@ public final class AnchorUICommands {
                 ? UiResourceManager.INSTANCE.getHudDocuments().containsKey(id)
                 : UiResourceManager.INSTANCE.getData().containsKey(id);
         if (registered || UserUiStorage.exists(kind, id)) {
-            notifyPlayer("Anchor UI: " + kind.name().toLowerCase(java.util.Locale.ROOT) + " '" + UserUiStorage.display(kind, id) + "' already exists");
+            notifyPlayer("Anchor UI: " + kind.name().toLowerCase(Locale.ROOT) + " '" + UserUiStorage.display(kind, id) + "' already exists");
             return 0;
         }
         try {
@@ -185,7 +192,7 @@ public final class AnchorUICommands {
             if (!registered) {
                 UserUiStorage.delete(kind, id);
                 UiResourceManager.INSTANCE.refreshUserDocuments();
-                notifyPlayer("Anchor UI: new " + kind.name().toLowerCase(java.util.Locale.ROOT) + " could not be loaded");
+                notifyPlayer("Anchor UI: new " + kind.name().toLowerCase(Locale.ROOT) + " could not be loaded");
                 return 0;
             }
             if (kind == UserUiStorage.Kind.HUD) {
@@ -194,7 +201,7 @@ public final class AnchorUICommands {
             } else {
                 pendingScreen = id;
             }
-            notifyPlayer("Anchor UI: created " + kind.name().toLowerCase(java.util.Locale.ROOT) + " '" + UserUiStorage.display(kind, id) + "'");
+            notifyPlayer("Anchor UI: created " + kind.name().toLowerCase(Locale.ROOT) + " '" + UserUiStorage.display(kind, id) + "'");
             return Command.SINGLE_SUCCESS;
         } catch (IOException | RuntimeException exception) {
             AnchorUI.LOGGER.error("Failed to create Anchor UI {}", kind, exception);
@@ -221,7 +228,7 @@ public final class AnchorUICommands {
                 pendingScreen = null;
             }
             UiResourceManager.INSTANCE.refreshUserDocuments();
-            notifyPlayer("Anchor UI: deleted " + kind.name().toLowerCase(java.util.Locale.ROOT) + " '" + UserUiStorage.display(kind, id) + "'");
+            notifyPlayer("Anchor UI: deleted " + kind.name().toLowerCase(Locale.ROOT) + " '" + UserUiStorage.display(kind, id) + "'");
             return Command.SINGLE_SUCCESS;
         } catch (IOException | RuntimeException exception) {
             AnchorUI.LOGGER.error("Failed to delete Anchor UI {}", kind, exception);
@@ -234,7 +241,7 @@ public final class AnchorUICommands {
     private static int listUi(UserUiStorage.Kind kind) {
         var ids = kind == UserUiStorage.Kind.HUD
                 ? AnchorHudManager.INSTANCE.getAvailableHuds()
-                : UiResourceManager.INSTANCE.getData().keySet().stream().filter(id -> id.getPath().startsWith("screens/")).sorted(java.util.Comparator.comparing(ResourceLocation::toString)).toList();
+                : UiResourceManager.INSTANCE.getData().keySet().stream().filter(id -> id.getPath().startsWith("screens/")).sorted(Comparator.comparing(ResourceLocation::toString)).toList();
         notifyPlayer("Anchor UI: " + ids.size() + " " + (kind == UserUiStorage.Kind.HUD ? "HUD(s)" : "Screen(s)"));
         for (ResourceLocation id : ids) {
             notifyPlayer(" - " + UserUiStorage.display(kind, id) + (UserUiStorage.exists(kind, id) ? " (local)" : " (resource pack)"));

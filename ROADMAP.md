@@ -252,3 +252,8 @@ AnchorUI provides reusable, JSON-driven tools for assembling Minecraft HUDs and 
 - [ ] After release: expand the generic widget set.
 - [ ] Configure Maven distribution and loader-specific artifacts with source JARs.
 - [ ] Review branch parity and perform real-client and dedicated-server QA before publishing.
+
+### Client refactoring follow-up
+
+- [ ] Unify duplicated HUD/Screen editor components and shared runtime services; see [client refactoring plan](docs/CLIENT_REFACTORING.md).
+- [ ] Optimize resource snapshot lookups without weakening defensive-copy guarantees.

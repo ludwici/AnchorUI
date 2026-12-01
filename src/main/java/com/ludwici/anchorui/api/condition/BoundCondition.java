@@ -14,6 +14,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.google.gson.JsonNull;
 
 public final class BoundCondition {
     private final ConditionExpression expression;
@@ -74,7 +75,7 @@ public final class BoundCondition {
                 }
             }
             if (root == null) {
-                root = com.google.gson.JsonNull.INSTANCE;
+                root = JsonNull.INSTANCE;
             }
             valuesScratch.put(source, root);
         }

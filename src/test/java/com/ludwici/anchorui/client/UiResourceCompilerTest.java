@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.Assertions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -137,6 +138,6 @@ public class UiResourceCompilerTest {
         assertEquals("home", compiled.screen(id("screens/example")).initialState.get("tab").getAsString());
         assertEquals("Original", compiled.screen(id("screens/example")).entities.getFirst().settings.get("text").getAsString());
         assertEquals("HUD", compiled.huds().get(id("hud/example")).entity().entities.getFirst().settings.get("text").getAsString());
-        org.junit.jupiter.api.Assertions.assertThrows(UnsupportedOperationException.class, () -> screen.entities.clear());
+        Assertions.assertThrows(UnsupportedOperationException.class, () -> screen.entities.clear());
     }
 }

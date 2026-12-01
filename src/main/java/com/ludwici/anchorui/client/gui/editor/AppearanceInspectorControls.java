@@ -9,6 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class AppearanceInspectorControls {
     public record Control(WidgetEditorRegistry.Field field, String value, boolean modified, String sourceValue) {
@@ -83,7 +84,7 @@ public final class AppearanceInspectorControls {
                 if (!trimmed.matches("#(?:[a-fA-F0-9]{6}|[a-fA-F0-9]{8})")) {
                     throw new IllegalArgumentException("Color must be #RRGGBB or #AARRGGBB");
                 }
-                yield new JsonPrimitive(trimmed.toUpperCase(java.util.Locale.ROOT));
+                yield new JsonPrimitive(trimmed.toUpperCase(Locale.ROOT));
             }
             case TEXTURE -> {
                 if (trimmed.isBlank() || ResourceLocation.tryParse(trimmed) == null) {

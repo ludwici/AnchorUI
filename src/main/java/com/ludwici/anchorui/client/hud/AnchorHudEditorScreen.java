@@ -43,6 +43,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Arrays;
+import java.util.Locale;
 
 public final class AnchorHudEditorScreen extends Screen {
     private static final int SELECTED_COLOR = 0xFFFFCF64;
@@ -63,7 +65,7 @@ public final class AnchorHudEditorScreen extends Screen {
     private record PanelPlacement(int x, int y, boolean collapsed) {
     }
     private static PanelPlacement savedPlacement;
-    private static final List<String> ANCHOR_CHOICES = java.util.Arrays.stream(ElementAnchor.values()).map(ElementAnchor::name).toList();
+    private static final List<String> ANCHOR_CHOICES = Arrays.stream(ElementAnchor.values()).map(ElementAnchor::name).toList();
 
     private record InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty reset, boolean modified, String vanillaParent, LayoutInspectorControls.Control layoutControl, AppearanceInspectorControls.Control appearanceControl) {
         private InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty reset, boolean modified, String vanillaParent) {
@@ -1481,7 +1483,7 @@ public final class AnchorHudEditorScreen extends Screen {
                 }
                 for (ResetHitbox hitbox : resetHitboxes) {
                     if (hitbox.contains(mouseX, mouseY) && manager.resetPreviewProperty(selected, hitbox.property())) {
-                        status = "Restored " + hitbox.property().name().toLowerCase(java.util.Locale.ROOT) + " to default";
+                        status = "Restored " + hitbox.property().name().toLowerCase(Locale.ROOT) + " to default";
                         return true;
                     }
                 }

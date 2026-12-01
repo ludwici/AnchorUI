@@ -3,6 +3,7 @@ package com.ludwici.anchorui.api.style;
 import com.google.gson.JsonParser;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
+import com.google.gson.JsonObject;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -38,7 +39,7 @@ public class ColorValuesTest {
                 }
                 """).getAsJsonObject();
         assertEquals(0x00112233, style.get(ResourceLocation.parse("anchorui:text"), overrides).textColor);
-        assertEquals(0xFFFFE278, new UiStyle(new com.google.gson.JsonObject()).get(ResourceLocation.parse("anchorui:text"), null).textColor);
+        assertEquals(0xFFFFE278, new UiStyle(new JsonObject()).get(ResourceLocation.parse("anchorui:text"), null).textColor);
     }
 
     @Test

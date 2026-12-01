@@ -14,6 +14,8 @@ import java.util.HashSet;
 import java.util.HashMap;
 import java.util.Set;
 import java.util.function.Consumer;
+import com.ludwici.anchorui.api.style.PositionElement;
+import java.util.Comparator;
 
 public final class ContainerLayout {
     public record AutoSize(boolean width, boolean height) {
@@ -139,7 +141,7 @@ public final class ContainerLayout {
             }
         }
         List<String> layoutOrder = new ArrayList<>(layouts.keySet());
-        layoutOrder.sort(java.util.Comparator.comparingInt(id -> structuralDepth(id, parents)));
+        layoutOrder.sort(Comparator.comparingInt(id -> structuralDepth(id, parents)));
         Map<String, AutoSize> effectiveAutoSizes = new LinkedHashMap<>();
         Map<String, Size> sizes = new LinkedHashMap<>();
         boolean hasDynamicAnchors = false;
@@ -212,7 +214,7 @@ public final class ContainerLayout {
                 for (var positioned : arrangement.placements().entrySet()) {
                     StackLayout.Placement p = positioned.getValue();
                     String childId = positioned.getKey();
-                    var position = new com.ludwici.anchorui.api.style.PositionElement(ElementAnchor.TOPLEFT, ElementAnchor.TOPLEFT, container, padding.left + p.x(), padding.top + p.y());
+                    var position = new PositionElement(ElementAnchor.TOPLEFT, ElementAnchor.TOPLEFT, container, padding.left + p.x(), padding.top + p.y());
                     effective.put(childId, new AnchorLayout.Frame(childId, position, p.width(), p.height()));
                     managed.add(childId);
                 }

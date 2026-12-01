@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import net.minecraft.resources.ResourceLocation;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -129,7 +130,7 @@ public class UiAnimationTimelineTest {
 
     @Test
     public void customNamespacedTriggerFiresOnRisingConditionOrIncreasingRevision() {
-        var custom = net.minecraft.resources.ResourceLocation.parse("test:quest_completed");
+        var custom = ResourceLocation.parse("test:quest_completed");
         UiAnimationTimeline timeline = new UiAnimationTimeline(spec("""
                 {
                   "animations": [

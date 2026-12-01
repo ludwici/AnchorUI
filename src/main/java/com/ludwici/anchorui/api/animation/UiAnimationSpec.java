@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.HashSet;
 
 public final class UiAnimationSpec {
     public enum Trigger {
@@ -124,7 +125,7 @@ public final class UiAnimationSpec {
         if (entries == null) {
             return;
         }
-        Set<String> encountered = new java.util.HashSet<>();
+        Set<String> encountered = new HashSet<>();
         for (JsonElement element : entries) {
             if (!element.isJsonObject()) {
                 throw new IllegalArgumentException("Animation in " + source + " must be an object");

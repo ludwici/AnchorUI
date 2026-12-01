@@ -2,11 +2,13 @@ package com.ludwici.anchorui.client.gui.editor;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.HashSet;
+import java.util.Set;
 
 public final class InspectorSections {
     private final Map<String, Boolean> expanded = new LinkedHashMap<>();
     private final Map<String, Integer> headers = new LinkedHashMap<>();
-    private final java.util.Set<Integer> headerRows = new java.util.HashSet<>();
+    private final Set<Integer> headerRows = new HashSet<>();
 
     public void clearHeaders() {
         headers.clear();

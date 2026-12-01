@@ -4,6 +4,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -26,7 +27,7 @@ public class UiAnimationTriggerRegistryTest {
     @Test
     public void conditionConvertsFalseAndTrueIntoRevisionValues() {
         ResourceLocation id = ResourceLocation.parse("anchorui_test:condition_source");
-        java.util.concurrent.atomic.AtomicBoolean active = new java.util.concurrent.atomic.AtomicBoolean(false);
+        AtomicBoolean active = new AtomicBoolean(false);
         UiAnimationTriggerRegistry.registerCondition(id, context -> active.get());
         assertEquals(0L, UiAnimationTriggerRegistry.sample(id, null).orElseThrow());
         active.set(true);

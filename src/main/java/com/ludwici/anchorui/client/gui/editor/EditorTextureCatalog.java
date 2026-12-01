@@ -16,6 +16,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
+import java.io.IOException;
 
 /** A snapshot of effective image resources in the current client resource packs. */
 public final class EditorTextureCatalog {
@@ -94,7 +95,7 @@ public final class EditorTextureCatalog {
                 return null;
             }
             return new ImageInfo(image.getWidth(), image.getHeight());
-        } catch (java.io.IOException | RuntimeException exception) {
+        } catch (IOException | RuntimeException exception) {
             return null;
         }
     }

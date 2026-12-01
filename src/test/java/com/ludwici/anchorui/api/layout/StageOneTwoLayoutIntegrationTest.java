@@ -33,9 +33,7 @@ public class StageOneTwoLayoutIntegrationTest {
         return new AnchorLayout.Frame(id, new PositionElement(ElementAnchor.TOPLEFT, ElementAnchor.TOPLEFT, parent, x, y), width, height);
     }
 
-    private static ContainerLayout.Result resolve(int screenWidth, List<AnchorLayout.Frame> frames,
-                                                  String parent, JsonObject layout, Set<String> hidden,
-                                                  Map<String, StackLayout.Rules> rules) {
+    private static ContainerLayout.Result resolve(int screenWidth, List<AnchorLayout.Frame> frames, String parent, JsonObject layout, Set<String> hidden, Map<String, StackLayout.Rules> rules) {
         return ContainerLayout.resolve(screenWidth, 300, frames,
                 Map.of(parent, new PaddingElement()),
                 Map.of(),

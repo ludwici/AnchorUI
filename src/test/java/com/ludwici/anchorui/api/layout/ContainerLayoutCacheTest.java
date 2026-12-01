@@ -32,8 +32,7 @@ public class ContainerLayoutCacheTest {
         return new AnchorLayout.Frame(id, new PositionElement(ElementAnchor.TOPLEFT, ElementAnchor.TOPLEFT, relativeTo, x, y), width, height);
     }
 
-    private static ContainerLayout.Result resolve(ContainerLayout.Cache cache, List<AnchorLayout.Frame> frames,
-                                                  Map<String, ContainerAutoLayout> layouts, Set<String> hidden) {
+    private static ContainerLayout.Result resolve(ContainerLayout.Cache cache, List<AnchorLayout.Frame> frames, Map<String, ContainerAutoLayout> layouts, Set<String> hidden) {
         return ContainerLayout.resolve(500, 320, frames, Map.of("demo:row", new PaddingElement(4, 4, 4, 4), "demo:grid", new PaddingElement()), Map.of(), Map.of("demo:a", "demo:row", "demo:b", "demo:row", "demo:c", "demo:grid", "demo:d", "demo:grid"), layouts, Map.of(), hidden, Set.of(), cache, message -> {
             throw new AssertionError(message);
         });

@@ -58,8 +58,7 @@ public final class UiAnimationSpec {
         }
     }
 
-    public record Track(String id, Trigger trigger, ResourceLocation customTrigger, long durationMillis, long delayMillis, Easing easing,
-                        Frame from, Frame to, JsonElement watch, boolean enabled) {
+    public record Track(String id, Trigger trigger, ResourceLocation customTrigger, long durationMillis, long delayMillis, Easing easing, Frame from, Frame to, JsonElement watch, boolean enabled) {
         public Track {
             if (id == null || !id.matches("[A-Za-z][A-Za-z0-9_-]*")) {
                 throw new IllegalArgumentException("Animation id must start with a letter and contain letters, digits, _ or -");

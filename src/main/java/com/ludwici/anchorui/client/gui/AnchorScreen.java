@@ -75,14 +75,10 @@ public class AnchorScreen extends Screen implements UiStateHost {
     private record TemplateListState(BoundData items, WidgetContext context, JsonArray snapshot) {
     }
 
-    private record RetainedWidget(UiDocument.WidgetDefinition definition, PlacedWidget placed, ItemContext itemContext,
-                                  UiEventBindings events, boolean selfDispatching) {
+    private record RetainedWidget(UiDocument.WidgetDefinition definition, PlacedWidget placed, ItemContext itemContext, UiEventBindings events, boolean selfDispatching) {
     }
 
-    private record PlacedWidget(String id, AbstractWidget widget, UiStyle.Element style, PositionElement position, WidgetContext context,
-                                BoundCondition visibleWhen, BoundCondition enabledWhen, boolean baseVisible, boolean baseActive,
-                                String containerParent, boolean clipChildren, WidgetTransforms.Group group,
-                                ContainerLayout.AutoSize autoSize, ContainerScroll.Config scroll, int preferredWidth, int preferredHeight) {
+    private record PlacedWidget(String id, AbstractWidget widget, UiStyle.Element style, PositionElement position, WidgetContext context, BoundCondition visibleWhen, BoundCondition enabledWhen, boolean baseVisible, boolean baseActive, String containerParent, boolean clipChildren, WidgetTransforms.Group group, ContainerLayout.AutoSize autoSize, ContainerScroll.Config scroll, int preferredWidth, int preferredHeight) {
         private AnchorLayout.Frame frame(HudLayoutOffsets offsets) {
             HudLayoutOffsets.Offset delta = offsets.get(id);
             PositionElement effective = offsets.effectivePosition(id, position).translated(delta.x(), delta.y());
@@ -160,9 +156,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
         return uiState;
     }
 
-    public record EditorHandle(String id, AnchorLayout.Bounds bounds, String relativeTo, ElementAnchor point,
-                               ElementAnchor anchor, HudLayoutOffsets.Offset offset, boolean visible, boolean hiddenByUser,
-                               String defaultParent, ElementAnchor defaultPoint, ElementAnchor defaultAnchor) {
+    public record EditorHandle(String id, AnchorLayout.Bounds bounds, String relativeTo, ElementAnchor point, ElementAnchor anchor, HudLayoutOffsets.Offset offset, boolean visible, boolean hiddenByUser, String defaultParent, ElementAnchor defaultPoint, ElementAnchor defaultAnchor) {
         public boolean isModified(AnchorHudManager.EditableProperty property) {
             return switch (property) {
                 case OFFSET -> !offset.equals(HudLayoutOffsets.Offset.ZERO);
@@ -1419,8 +1413,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
         relayoutCollapsedChildrenIfNeeded();
     }
 
-    private static Set<String> relevantLayoutHidden(Set<String> hidden, Map<String, String> parents,
-                                                     Set<String> collapsingParents) {
+    private static Set<String> relevantLayoutHidden(Set<String> hidden, Map<String, String> parents, Set<String> collapsingParents) {
         Set<String> result = new HashSet<>();
         for (var entry : parents.entrySet()) {
             if (collapsingParents.contains(entry.getValue()) && hidden.contains(entry.getKey())) {

@@ -24,8 +24,7 @@ public final class GridLayout {
         }
     }
 
-    public record Config(int columns, int columnGap, int rowGap, int cellWidth, int cellHeight,
-                         Align justifyItems, Align alignItems, boolean collapseHidden) implements ContainerAutoLayout {
+    public record Config(int columns, int columnGap, int rowGap, int cellWidth, int cellHeight, Align justifyItems, Align alignItems, boolean collapseHidden) implements ContainerAutoLayout {
         public static Config parse(JsonObject settings) {
             JsonElement raw = settings.get("layout");
             if (raw == null) {
@@ -65,8 +64,7 @@ public final class GridLayout {
         }
 
         @Override
-        public ContainerAutoLayout.Arrangement arrange(int availableWidth, int availableHeight,
-                                                       List<StackLayout.Item> items, boolean autoWidth, boolean autoHeight) {
+        public ContainerAutoLayout.Arrangement arrange(int availableWidth, int availableHeight, List<StackLayout.Item> items, boolean autoWidth, boolean autoHeight) {
             return GridLayout.layout(this, availableWidth, items, autoWidth);
         }
     }
@@ -74,8 +72,7 @@ public final class GridLayout {
     private GridLayout() {
     }
 
-    private static ContainerAutoLayout.Arrangement layout(Config config, int availableWidth,
-                                                           List<StackLayout.Item> items, boolean autoWidth) {
+    private static ContainerAutoLayout.Arrangement layout(Config config, int availableWidth, List<StackLayout.Item> items, boolean autoWidth) {
         if (items.isEmpty()) {
             return new ContainerAutoLayout.Arrangement(Map.of(), new ContainerLayout.Size(1, 1));
         }

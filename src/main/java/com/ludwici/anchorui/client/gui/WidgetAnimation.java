@@ -117,8 +117,7 @@ public final class WidgetAnimation {
         }
     }
 
-    public static AnchorLayout.Bounds physicalBounds(AnchorLayout.Bounds logical,
-                                                      WidgetTransforms.Transform parent, UiAnimationSpec.Frame frame) {
+    public static AnchorLayout.Bounds physicalBounds(AnchorLayout.Bounds logical, WidgetTransforms.Transform parent, UiAnimationSpec.Frame frame) {
         double cx = logical.x() + logical.width() / 2.0;
         double cy = logical.y() + logical.height() / 2.0;
         double left = parent.x(frame.x() + cx + (logical.x() - cx) * frame.scale());

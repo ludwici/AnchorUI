@@ -93,15 +93,11 @@ public final class WidgetDocumentResolver {
         return resolved;
     }
 
-    private static void addNested(Map<String, JsonObject> elements, Map<String, String> widgetParents,
-                                  JsonObject original, String namespace, Map<String, JsonObject> templates,
-                                  Consumer<String> warningSink) {
+    private static void addNested(Map<String, JsonObject> elements, Map<String, String> widgetParents, JsonObject original, String namespace, Map<String, JsonObject> templates, Consumer<String> warningSink) {
         addNested(elements, widgetParents, original, namespace, templates, warningSink, 0, null);
     }
 
-    private static void addNested(Map<String, JsonObject> elements, Map<String, String> widgetParents,
-                                  JsonObject original, String namespace, Map<String, JsonObject> templates,
-                                  Consumer<String> warningSink, int caseDepth, String parentId) {
+    private static void addNested(Map<String, JsonObject> elements, Map<String, String> widgetParents, JsonObject original, String namespace, Map<String, JsonObject> templates, Consumer<String> warningSink, int caseDepth, String parentId) {
         String id = original.has("id") ? original.get("id").getAsString() : "<unknown>";
         String type = requireType(original, id);
         if ("anchorui:cases".equals(type)) {
@@ -167,9 +163,7 @@ public final class WidgetDocumentResolver {
         }
     }
 
-    private static void expandCases(Map<String, JsonObject> elements, Map<String, String> widgetParents,
-                                    JsonObject original, Map<String, JsonObject> templates,
-                                    Consumer<String> warningSink, int caseDepth, String parentId) {
+    private static void expandCases(Map<String, JsonObject> elements, Map<String, String> widgetParents, JsonObject original, Map<String, JsonObject> templates, Consumer<String> warningSink, int caseDepth, String parentId) {
         String id = original.get("id").getAsString();
         if (caseDepth >= 8) {
             throw new IllegalArgumentException("Conditional widget nesting exceeds 8 at " + id);
@@ -213,10 +207,7 @@ public final class WidgetDocumentResolver {
         }
     }
 
-    private static void addCaseBranch(Map<String, JsonObject> elements, Map<String, String> widgetParents,
-                                      JsonObject base, JsonObject rawWidget, JsonElement selector,
-                                      String id, Map<String, JsonObject> templates,
-                                      Consumer<String> warningSink, int caseDepth, String parentId) {
+    private static void addCaseBranch(Map<String, JsonObject> elements, Map<String, String> widgetParents, JsonObject base, JsonObject rawWidget, JsonElement selector, String id, Map<String, JsonObject> templates, Consumer<String> warningSink, int caseDepth, String parentId) {
         String namespace = WidgetIds.namespace(id);
         JsonObject templateWidget = new JsonObject();
         JsonObject widget = rawWidget.deepCopy();

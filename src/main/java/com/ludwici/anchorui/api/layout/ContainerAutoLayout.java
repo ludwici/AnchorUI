@@ -13,8 +13,7 @@ public interface ContainerAutoLayout {
 
     boolean collapseHidden();
 
-    Arrangement arrange(int availableWidth, int availableHeight, List<StackLayout.Item> items,
-                        boolean autoWidth, boolean autoHeight);
+    Arrangement arrange(int availableWidth, int availableHeight, List<StackLayout.Item> items, boolean autoWidth, boolean autoHeight);
 
     static ContainerAutoLayout parse(JsonObject settings) {
         if (!settings.has("layout")) {

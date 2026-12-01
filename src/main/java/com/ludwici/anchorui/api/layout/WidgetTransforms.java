@@ -54,8 +54,7 @@ public final class WidgetTransforms {
         return resolve(layout, parents, groups, Map.of());
     }
 
-    public static Map<String, Transform> resolve(Map<String, AnchorLayout.Bounds> layout, Map<String, String> parents,
-                                                  Map<String, Group> groups, Map<String, ContainerScroll.Offset> scrollOffsets) {
+    public static Map<String, Transform> resolve(Map<String, AnchorLayout.Bounds> layout, Map<String, String> parents, Map<String, Group> groups, Map<String, ContainerScroll.Offset> scrollOffsets) {
         Map<String, Transform> resolved = new LinkedHashMap<>();
         Set<String> visiting = new HashSet<>();
         for (String id : layout.keySet()) {
@@ -66,9 +65,7 @@ public final class WidgetTransforms {
         return Map.copyOf(resolved);
     }
 
-    private static Transform resolveOne(String id, Map<String, AnchorLayout.Bounds> layout, Map<String, String> parents,
-                                        Map<String, Group> groups, Map<String, ContainerScroll.Offset> scrollOffsets,
-                                        Map<String, Transform> resolved, Set<String> visiting) {
+    private static Transform resolveOne(String id, Map<String, AnchorLayout.Bounds> layout, Map<String, String> parents, Map<String, Group> groups, Map<String, ContainerScroll.Offset> scrollOffsets, Map<String, Transform> resolved, Set<String> visiting) {
         Transform existing = resolved.get(id);
         if (existing != null) {
             return existing;

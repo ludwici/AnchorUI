@@ -22,8 +22,7 @@ public final class SkinnedActionButton extends AbstractButton {
     private final int focusColor;
     private final int textColor;
 
-    public SkinnedActionButton(WidgetContext context, String label, UiStyle.Element style,
-                               JsonObject settings, Consumer<SkinnedActionButton> onPress) {
+    public SkinnedActionButton(WidgetContext context, String label, UiStyle.Element style, JsonObject settings, Consumer<SkinnedActionButton> onPress) {
         super(0, 0, style.size.width > 0 ? style.size.width : 120, style.size.height > 0 ? style.size.height : 20, Component.literal(label));
         this.context = context;
         this.onPress = onPress;

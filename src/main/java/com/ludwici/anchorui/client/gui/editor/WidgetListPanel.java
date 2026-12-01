@@ -260,8 +260,7 @@ public final class WidgetListPanel {
         return pointerY >= 0 && index < visibleRows.size() ? visibleRows.get(index) : null;
     }
 
-    public void render(GuiGraphics graphics, Font font, int mouseX, int mouseY,
-                       List<Entry> entries, String selected, boolean choosingParent) {
+    public void render(GuiGraphics graphics, Font font, int mouseX, int mouseY, List<Entry> entries, String selected, boolean choosingParent) {
         List<Row> rows = rows(entries);
         ensureScrollBar(rows);
         graphics.fill(x, y, x + visibleWidth(), y + visibleHeight(), PANEL_BACKGROUND);

@@ -5,8 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.Screen;
 
-public record WidgetContext(Minecraft minecraft, Screen screen, UiDocument entity,
-                            WidgetInstanceRegistry widgets, ItemContext itemContext) {
+public record WidgetContext(Minecraft minecraft, Screen screen, UiDocument entity, WidgetInstanceRegistry widgets, ItemContext itemContext) {
     public WidgetContext(Minecraft minecraft, Screen screen, UiDocument entity) {
         this(minecraft, screen, entity, new WidgetInstanceRegistry(), null);
     }

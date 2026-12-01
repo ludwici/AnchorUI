@@ -21,25 +21,21 @@ public final class EditorInspectorButton {
     private EditorInspectorButton() {
     }
 
-    public static void draw(GuiGraphics graphics, Font font, String symbol, int x, int y,
-                            int background, int foreground, int mouseX, int mouseY) {
+    public static void draw(GuiGraphics graphics, Font font, String symbol, int x, int y, int background, int foreground, int mouseX, int mouseY) {
         draw(graphics, font, symbol, x, y, background, foreground, mouseX, mouseY, true);
     }
 
-    public static void draw(GuiGraphics graphics, Font font, String symbol, int x, int y,
-                            int background, int foreground, int mouseX, int mouseY, boolean enabled) {
+    public static void draw(GuiGraphics graphics, Font font, String symbol, int x, int y, int background, int foreground, int mouseX, int mouseY, boolean enabled) {
         boolean hovered = enabled && contains(mouseX, mouseY, x, y);
         renderSquare(graphics, font, symbol, x + HITBOX_OFFSET, y, background, foreground, hovered);
     }
 
-    public static void drawSquare(GuiGraphics graphics, Font font, String symbol, int x, int y,
-                                  int background, int foreground, int mouseX, int mouseY, boolean enabled) {
+    public static void drawSquare(GuiGraphics graphics, Font font, String symbol, int x, int y, int background, int foreground, int mouseX, int mouseY, boolean enabled) {
         boolean hovered = enabled && mouseX >= x && mouseX < x + SIZE && mouseY >= y && mouseY < y + SIZE;
         renderSquare(graphics, font, symbol, x, y, background, foreground, hovered);
     }
 
-    private static void renderSquare(GuiGraphics graphics, Font font, String symbol, int x, int y,
-                                     int background, int foreground, boolean hovered) {
+    private static void renderSquare(GuiGraphics graphics, Font font, String symbol, int x, int y, int background, int foreground, boolean hovered) {
         graphics.fill(x, y, x + SIZE, y + SIZE, hovered ? HOVER_BACKGROUND : background);
         if (hovered) {
             graphics.fill(x, y, x + SIZE, y + 1, HOVER_BORDER);

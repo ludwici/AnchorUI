@@ -24,10 +24,7 @@ public class StackLayoutTest {
         return new AnchorLayout.Frame(id, new PositionElement(ElementAnchor.TOPLEFT, ElementAnchor.TOPLEFT, relativeTo, x, y), w, h);
     }
 
-    private static ContainerLayout.Result resolve(List<AnchorLayout.Frame> frames, Map<String, PaddingElement> padding,
-                                                   Map<String, ContainerLayout.AutoSize> autoSizes,
-                                                   Map<String, String> parents, Map<String, StackLayout.Config> stacks,
-                                                   Set<String> hidden, Set<String> manual) {
+    private static ContainerLayout.Result resolve(List<AnchorLayout.Frame> frames, Map<String, PaddingElement> padding, Map<String, ContainerLayout.AutoSize> autoSizes, Map<String, String> parents, Map<String, StackLayout.Config> stacks, Set<String> hidden, Set<String> manual) {
         return ContainerLayout.resolve(500, 300, frames, padding, autoSizes, parents, stacks, hidden, manual,
                 warning -> {
                     throw new AssertionError(warning);

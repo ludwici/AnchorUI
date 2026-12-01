@@ -14,8 +14,7 @@ public final class TemplateListReuse {
      * coordinates are ignored only when the same key and item are retained.
      * Other changes to a widget definition still require a fresh instance.
      */
-    public static boolean canReuse(JsonObject previous, JsonObject current,
-                                   ItemContext previousItem, ItemContext currentItem) {
+    public static boolean canReuse(JsonObject previous, JsonObject current, ItemContext previousItem, ItemContext currentItem) {
         if (previous == null || current == null) {
             return false;
         }

@@ -62,16 +62,12 @@ public final class AnchorScreenEditorScreen extends Screen {
     private static final float INSPECTOR_SCALE = 0.83F;
     private static final List<String> ANCHOR_CHOICES = java.util.Arrays.stream(ElementAnchor.values()).map(ElementAnchor::name).toList();
 
-    private record InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty property,
-                                 boolean modified, LayoutInspectorControls.Control layoutControl,
-                                 AppearanceInspectorControls.Control appearanceControl) {
-        private InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty property,
-                              boolean modified) {
+    private record InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty property, boolean modified, LayoutInspectorControls.Control layoutControl, AppearanceInspectorControls.Control appearanceControl) {
+        private InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty property, boolean modified) {
             this(text, color, property, modified, null, null);
         }
 
-        private InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty property,
-                              boolean modified, LayoutInspectorControls.Control layoutControl) {
+        private InspectorLine(FormattedCharSequence text, int color, AnchorHudManager.EditableProperty property, boolean modified, LayoutInspectorControls.Control layoutControl) {
             this(text, color, property, modified, layoutControl, null);
         }
     }
@@ -838,8 +834,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         }
     }
 
-    private void drawLayoutControl(GuiGraphics graphics, LayoutInspectorControls.Control control,
-                                   int lineY, int top, int bottom) {
+    private void drawLayoutControl(GuiGraphics graphics, LayoutInspectorControls.Control control, int lineY, int top, int bottom) {
         int controlY = EditorInspectorButton.centeredInRow(lineY, INSPECTOR_LINE_HEIGHT);
         int first = panelX() + inspectorWidth - 79;
         int next = panelX() + inspectorWidth - 61;
@@ -1010,8 +1005,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         }
     }
 
-    private void drawAppearanceControl(GuiGraphics graphics, AppearanceInspectorControls.Control control,
-                                       int lineY, int top, int bottom) {
+    private void drawAppearanceControl(GuiGraphics graphics, AppearanceInspectorControls.Control control, int lineY, int top, int bottom) {
         int controlY = EditorInspectorButton.centeredInRow(lineY, INSPECTOR_LINE_HEIGHT);
         int left = panelX() + inspectorWidth - 79;
         int next = panelX() + inspectorWidth - 61;
@@ -1222,8 +1216,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         appendInspectorLine(lines, label, selected.isModified(property) ? 0xFF92DFCE : 0xFFE5EEF5, property, selected.isModified(property));
     }
 
-    private void appendInspectorLine(List<InspectorLine> lines, String label, int color,
-                                     AnchorHudManager.EditableProperty property, boolean modified) {
+    private void appendInspectorLine(List<InspectorLine> lines, String label, int color, AnchorHudManager.EditableProperty property, boolean modified) {
         int reserved = property == null ? 20 : 39;
         int available = Math.max(20, (int) ((inspectorWidth - reserved) / INSPECTOR_SCALE));
         boolean first = true;

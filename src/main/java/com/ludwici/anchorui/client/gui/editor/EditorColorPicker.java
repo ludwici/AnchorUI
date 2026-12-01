@@ -21,9 +21,7 @@ public final class EditorColorPicker {
     private final int width;
     private final int height;
 
-    public EditorColorPicker(Screen screen, String label, String currentColor,
-                             int screenWidth, int screenHeight,
-                             Consumer<String> onApply, Runnable onCancel) {
+    public EditorColorPicker(Screen screen, String label, String currentColor, int screenWidth, int screenHeight, Consumer<String> onApply, Runnable onCancel) {
         Objects.requireNonNull(onApply);
         this.onCancel = Objects.requireNonNull(onCancel);
         int pickerWidth = Math.max(240, Math.min(288, screenWidth - 24));
@@ -46,8 +44,7 @@ public final class EditorColorPicker {
                 .bounds(x + 18 + half, y + 31 + pickerHeight, half, 20).build();
     }
 
-    public void render(GuiGraphics graphics, Font font, int mouseX, int mouseY,
-                       float partialTick, int screenWidth, int screenHeight, String error) {
+    public void render(GuiGraphics graphics, Font font, int mouseX, int mouseY, float partialTick, int screenWidth, int screenHeight, String error) {
         graphics.pose().pushPose();
         graphics.pose().translate(0.0F, 0.0F, 500.0F);
         try {

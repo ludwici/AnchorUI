@@ -32,8 +32,7 @@ public final class BoundCondition {
         return parse(json, property, defaultValue, defaultValue);
     }
 
-    public static BoundCondition parse(JsonObject json, String property, boolean defaultValue,
-                                       boolean missingBindingFallback) {
+    public static BoundCondition parse(JsonObject json, String property, boolean defaultValue, boolean missingBindingFallback) {
         try {
             ConditionExpression expression = ConditionExpression.parse(json.get(property), defaultValue, missingBindingFallback);
             Map<String, DataSourceSnapshot> providers = new HashMap<>();

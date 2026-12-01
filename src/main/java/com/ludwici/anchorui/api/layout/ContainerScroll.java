@@ -64,15 +64,11 @@ public final class ContainerScroll {
     private ContainerScroll() {
     }
 
-    public static Map<String, Limits> measure(Map<String, AnchorLayout.Bounds> bounds,
-                                              Map<String, String> parents, Map<String, Config> configurations,
-                                              Map<String, PaddingElement> paddings) {
+    public static Map<String, Limits> measure(Map<String, AnchorLayout.Bounds> bounds, Map<String, String> parents, Map<String, Config> configurations, Map<String, PaddingElement> paddings) {
         return measure(bounds, parents, configurations, paddings, Set.of());
     }
 
-    public static Map<String, Limits> measure(Map<String, AnchorLayout.Bounds> bounds,
-                                              Map<String, String> parents, Map<String, Config> configurations,
-                                              Map<String, PaddingElement> paddings, Set<String> collapsedChildren) {
+    public static Map<String, Limits> measure(Map<String, AnchorLayout.Bounds> bounds, Map<String, String> parents, Map<String, Config> configurations, Map<String, PaddingElement> paddings, Set<String> collapsedChildren) {
         Map<String, Limits> result = new LinkedHashMap<>();
         for (var entry : configurations.entrySet()) {
             String id = entry.getKey();

@@ -33,8 +33,7 @@ public final class ColorPickerWidget extends AbstractWidget implements UiChangeS
         NONE, PALETTE, HUE, ALPHA
     }
 
-    private record Geometry(int paletteX, int paletteY, int paletteWidth, int paletteHeight,
-                            int hueX, int fieldsX, int fieldsWidth, int alphaX, int alphaY, int alphaWidth) {
+    private record Geometry(int paletteX, int paletteY, int paletteWidth, int paletteHeight, int hueX, int fieldsX, int fieldsWidth, int alphaX, int alphaY, int alphaWidth) {
     }
 
     private final UiLocalState state;
@@ -55,8 +54,7 @@ public final class ColorPickerWidget extends AbstractWidget implements UiChangeS
     private float brightness;
     private String invalidInput = "";
 
-    private ColorPickerWidget(WidgetContext context, String label, UiLocalState state,
-                              String stateKey, UiStyle.Element style) {
+    private ColorPickerWidget(WidgetContext context, String label, UiLocalState state, String stateKey, UiStyle.Element style) {
         super(0, 0, style.size.width > 0 ? style.size.width : DEFAULT_WIDTH, style.size.height > 0 ? style.size.height : DEFAULT_HEIGHT, Component.literal(label));
         if (getWidth() < MIN_WIDTH || getHeight() < MIN_HEIGHT) {
             throw new IllegalArgumentException("color_picker requires at least " + MIN_WIDTH + "x" + MIN_HEIGHT + " pixels");

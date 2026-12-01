@@ -22,8 +22,7 @@ public final class StackLayout {
         START, CENTER, END, SPACE_BETWEEN
     }
 
-    public record Config(Axis axis, int gap, Align align, Justify justify,
-                         boolean collapseHidden, boolean wrap, int lineGap) implements ContainerAutoLayout {
+    public record Config(Axis axis, int gap, Align align, Justify justify, boolean collapseHidden, boolean wrap, int lineGap) implements ContainerAutoLayout {
         public Config(Axis axis, int gap, Align align, Justify justify, boolean collapseHidden) {
             this(axis, gap, align, justify, collapseHidden, false, gap);
         }
@@ -81,14 +80,12 @@ public final class StackLayout {
         }
 
         @Override
-        public ContainerAutoLayout.Arrangement arrange(int availableWidth, int availableHeight, List<Item> items,
-                                                       boolean autoWidth, boolean autoHeight) {
+        public ContainerAutoLayout.Arrangement arrange(int availableWidth, int availableHeight, List<Item> items, boolean autoWidth, boolean autoHeight) {
             return StackLayout.layout(this, availableWidth, availableHeight, items, autoWidth, autoHeight);
         }
     }
 
-    public record Rules(boolean managed, double grow, double shrink, int minWidth, int maxWidth,
-                        int minHeight, int maxHeight) {
+    public record Rules(boolean managed, double grow, double shrink, int minWidth, int maxWidth, int minHeight, int maxHeight) {
         public static final Rules DEFAULT = new Rules(true, 0, 0, 0, 16384, 0, 16384);
 
         public static Rules parse(JsonObject settings) {
@@ -155,8 +152,7 @@ public final class StackLayout {
     private StackLayout() {
     }
 
-    public static Map<String, Placement> arrange(Config config, int width, int height,
-                                                  List<Item> items, boolean stretchCross) {
+    public static Map<String, Placement> arrange(Config config, int width, int height, List<Item> items, boolean stretchCross) {
         boolean row = config.axis() == Axis.ROW;
         return layout(config, width, height, items, row ? false : !stretchCross, row ? !stretchCross : false).placements();
     }
@@ -165,8 +161,7 @@ public final class StackLayout {
         return layout(config, 0, 0, items, true, true).intrinsic();
     }
 
-    private static ContainerAutoLayout.Arrangement layout(Config config, int width, int height, List<Item> items,
-                                                           boolean autoWidth, boolean autoHeight) {
+    private static ContainerAutoLayout.Arrangement layout(Config config, int width, int height, List<Item> items, boolean autoWidth, boolean autoHeight) {
         if (items.isEmpty()) {
             return new ContainerAutoLayout.Arrangement(Map.of(), new ContainerLayout.Size(1, 1));
         }
@@ -264,8 +259,7 @@ public final class StackLayout {
         return new ContainerAutoLayout.Arrangement(Map.copyOf(placements), intrinsic);
     }
 
-    private static void distribute(List<Item> items, List<Integer> indices, int[] sizes, int initialDelta,
-                                   boolean row, int gap) {
+    private static void distribute(List<Item> items, List<Integer> indices, int[] sizes, int initialDelta, boolean row, int gap) {
         int delta = initialDelta;
         if (delta == 0) {
             return;

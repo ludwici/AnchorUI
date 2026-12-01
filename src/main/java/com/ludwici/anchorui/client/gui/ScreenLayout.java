@@ -10,7 +10,6 @@ import com.ludwici.anchorui.api.style.PaddingElement;
 import com.ludwici.anchorui.client.hud.HudLayoutOffsets;
 import java.util.List;
 import java.util.Map;
-import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 
@@ -85,15 +84,6 @@ final class ScreenLayout {
     }
 
     boolean needsVisibilityRelayout(List<ScreenWidget> placedWidgets) {
-        if (collapsingLayoutParents.isEmpty()) {
-            return false;
-        }
-        Set<String> hidden = new HashSet<>();
-        for (ScreenWidget placed : placedWidgets) {
-            if (!placed.widget().visible) {
-                hidden.add(placed.id());
-            }
-        }
-        return !WidgetLayoutRuntime.collapsedChildren(hidden, containerParents, collapsingLayoutParents).equals(collapsedLayoutHidden);
+        return WidgetLayoutRuntime.collapsedVisibilityChanged(placedWidgets, ScreenWidget::id, placed -> containerParents.get(placed.id()), placed -> !placed.widget().visible, collapsingLayoutParents, collapsedLayoutHidden);
     }
 }

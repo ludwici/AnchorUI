@@ -9,6 +9,7 @@ import com.ludwici.anchorui.api.animation.UiAnimationSpec;
 import com.ludwici.anchorui.api.state.UiLocalState;
 import com.ludwici.anchorui.api.state.UiStateHost;
 import com.ludwici.anchorui.AnchorUI;
+import com.ludwici.anchorui.client.layout.WidgetVisibility;
 import com.ludwici.anchorui.KeyRegistry;
 import com.ludwici.anchorui.api.UiDocument;
 import com.ludwici.anchorui.api.layout.AnchorLayout;
@@ -37,7 +38,6 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import com.google.gson.JsonPrimitive;
@@ -66,8 +66,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
     private boolean lifecycleActive;
     private boolean transitioningToEditor;
     private String focusedWidgetId;
-    private final Map<String, Boolean> visibilityScratch = new HashMap<>();
-    private final Map<String, Boolean> enabledScratch = new HashMap<>();
+    private final WidgetVisibility visibility = new WidgetVisibility();
     private String lastLayoutFailure;
     private String layoutError;
     private List<String> layoutWarnings = List.of();
@@ -694,7 +693,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
     }
 
     public boolean mouseClickedScrollBar(double mouseX, double mouseY, int button) {
-        return layout.scroll().mouseClicked(widgets.placed(), entry -> entry.widget().visible && enabledScratch.getOrDefault(entry.id(), false), mouseX, mouseY, button);
+        return layout.scroll().mouseClicked(widgets.placed(), entry -> entry.widget().visible && visibility.enabled(entry.id()), mouseX, mouseY, button);
     }
 
     public boolean mouseDraggedScrollBar(double mouseX, double mouseY, int button, double dragX, double dragY) {
@@ -706,7 +705,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
     }
 
     public boolean scrollContentsAt(double mouseX, double mouseY, double scrollX, double scrollY) {
-        return layout.scroll().scroll(widgets.placed(), entry -> entry.widget().visible && enabledScratch.getOrDefault(entry.id(), false), mouseX, mouseY, scrollX, scrollY, this::scrollChanged);
+        return layout.scroll().scroll(widgets.placed(), entry -> entry.widget().visible && visibility.enabled(entry.id()), mouseX, mouseY, scrollX, scrollY, this::scrollChanged);
     }
 
     private void scrollChanged(String id, ContainerScroll.Offset next) {
@@ -772,6 +771,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
     private void resetForBuild() {
         editorSession.load();
         layout.clear();
+        visibility.clear();
         input.reset();
         layoutError = null;
         layoutWarnings = List.of();
@@ -790,21 +790,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
     }
 
     void updateConditionStates() {
-        visibilityScratch.clear();
-        enabledScratch.clear();
-        HudLayoutOffsets overrides = currentScreenOffsets();
-        for (ScreenWidget placed : layout.visibilityOrder()) {
-            String parent = overrides.containerParent(placed.id(), placed.containerParent());
-            boolean parentVisible = parent == null || visibilityScratch.getOrDefault(parent, false);
-            boolean parentEnabled = parent == null || enabledScratch.getOrDefault(parent, false);
-            boolean shown = parentVisible && placed.baseVisible() && !overrides.isHidden(placed.id())
-                    && placed.visibleWhen().get(placed.context());
-            boolean allowed = shown && parentEnabled && placed.enabledWhen().get(placed.context());
-            placed.widget().visible = shown;
-            placed.widget().active = allowed && placed.baseActive();
-            visibilityScratch.put(placed.id(), shown);
-            enabledScratch.put(placed.id(), allowed);
-        }
+        visibility.apply(layout.visibilityOrder(), currentScreenOffsets());
         relayoutCollapsedChildrenIfNeeded();
     }
 

@@ -56,3 +56,13 @@ AnchorScreen retains Minecraft lifecycle, resource reload, public editor operati
 ## Stage 5 — HUD runtime composition
 
 AnchorHudManager coordinates gameplay visibility, world/size/revision rebuilds, and public editor operations. Package-private HudDocumentManager owns document selection, test groups, ownership and declarations; HudWidgetManager creates and registers widgets; HudLayout owns vanilla references, visibility, layout and scroll; HudAnimations and HudRenderer handle animation state, drawing and render failures; HudEditorSession owns global/scoped persistence and transactions. Existing API and JSON format remain unchanged. Final manual QA is deferred until all stages finish: [final regression checklist](QA_FINAL_REFACTORING.md).
+
+## Stage 6 — static runtime audit and targeted optimizations
+
+- HUD and Screen share `WidgetVisibility`: parent-first condition evaluation, preserving the distinction between allowed input and the widget's base active flag. One scratch map replaces two.
+- Collapsed-child detection compares current membership with the last resolved set without allocating temporary hidden/parent/result collections each frame. A relayout remains conditional on a change.
+- Literal Template List items are expanded on rebuild but no longer polled each frame; ordinary live bound providers keep the existing polling semantics.
+- Screen widget construction reuses the already resolved source style when there is no appearance override. Shared animation JSON is serialized once per rebuild; animation reuse also requires the same WidgetContext, preventing stale binding references after widget recreation. Retained template widgets keep their animation state.
+- Animation updates avoid empty temporary maps; equal watched JSON values keep the existing isolated snapshot rather than copying it again.
+
+Remaining candidates to measure before further changes: shared render pose/scissor/opacity helper (different exception and popup semantics), incremental inspector row caching (live values and hitboxes), revision-aware list comparison without redundant JSON copies (provider API isolation), layout preparation parsing and optional HUD built-in layout cache. Do not throttle live providers, alter custom layout behavior or introduce shared mutable JSON merely to reduce allocations. These are static findings, not measured FPS or frame-time improvements. Final runtime and performance verification: [QA_FINAL_REFACTORING.md](QA_FINAL_REFACTORING.md).

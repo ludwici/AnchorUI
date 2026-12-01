@@ -3,10 +3,12 @@ package com.ludwici.anchorui.client.layout;
 import com.ludwici.anchorui.api.layout.ContainerScroll;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class SharedWidgetLayoutRuntimeTest {
@@ -53,5 +55,16 @@ public class SharedWidgetLayoutRuntimeTest {
         var vertical = new ContainerScroll.Config(false, true, 18);
         assertEquals(new ContainerScroll.Offset(40, 0), WidgetScrollController.wheelOffset(old, limit, vertical, 0, 10, null));
         assertEquals(new ContainerScroll.Offset(40, 60), WidgetScrollController.wheelOffset(old, limit, vertical, 1, 0, null));
+    }
+
+    @Test
+    public void collapseDetectionDistinguishesUnchangedVisibilityFromNewOrRemovedChildren() {
+        var ids = List.of("root", "child", "other");
+        Map<String, String> parents = Map.of("child", "root", "other", "reserve");
+        Set<String> collapsing = Set.of("root");
+        assertFalse(WidgetLayoutRuntime.collapsedVisibilityChanged(ids, id -> id, parents::get, Set.of("child", "other")::contains, collapsing, Set.of("child")));
+        assertTrue(WidgetLayoutRuntime.collapsedVisibilityChanged(ids, id -> id, parents::get, Set.of("other")::contains, collapsing, Set.of("child")));
+        assertTrue(WidgetLayoutRuntime.collapsedVisibilityChanged(ids, id -> id, parents::get, Set.of("child")::contains, collapsing, Set.of()));
+        assertFalse(WidgetLayoutRuntime.collapsedVisibilityChanged(ids, id -> id, parents::get, id -> true, Set.of(), Set.of()));
     }
 }

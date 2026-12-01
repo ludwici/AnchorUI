@@ -38,7 +38,9 @@ final class TemplateListController {
                 String listId = WidgetIds.id(id, document.namespace);
                 BoundData items = BoundData.parse(element.settings, "items", new JsonArray(), DataBindingSpec.Kind.LIST);
                 JsonArray rows = items.get(context).getAsJsonArray();
-                listStates.add(new State(items, context, rows.deepCopy()));
+                if (items.isBound()) {
+                    listStates.add(new State(items, context, rows.deepCopy()));
+                }
                 if (resourceTemplates == null) {
                     resourceTemplates = UiResourceManager.INSTANCE.getDefinitions().exportForResolution();
                 }

@@ -106,7 +106,7 @@ public final class UiAnimationTimeline {
         for (var entry : values.entrySet()) {
             if (entry.getValue() == null) {
                 watched.remove(entry.getKey());
-            } else {
+            } else if (!entry.getValue().equals(watched.get(entry.getKey()))) {
                 watched.put(entry.getKey(), entry.getValue().deepCopy());
             }
         }

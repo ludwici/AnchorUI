@@ -5,13 +5,11 @@ import com.ludwici.anchorui.api.layout.ContainerLayout;
 import com.ludwici.anchorui.api.layout.WidgetContainers;
 import com.ludwici.anchorui.api.layout.WidgetTransforms;
 import com.ludwici.anchorui.client.layout.WidgetLayoutRuntime;
+import com.ludwici.anchorui.client.layout.WidgetVisibility;
 import com.ludwici.anchorui.client.layout.WidgetScrollController;
 import com.ludwici.anchorui.api.style.PaddingElement;
 import net.minecraft.client.Minecraft;
 import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,8 +22,7 @@ final class HudLayout {
     private Map<String, VanillaHudGeometry.Reference> vanillaReferences = Map.of();
     private List<VanillaHudGeometry.Reference> vanillaHandles = List.of();
     private VanillaHudAnchors.Snapshot vanillaSnapshot;
-    private final Map<String, Boolean> visibilityScratch = new HashMap<>();
-    private final Map<String, Boolean> enabledScratch = new HashMap<>();
+    private final WidgetVisibility visibility = new WidgetVisibility();
     private Map<String, AnchorLayout.Bounds> clipBounds = Map.of();
     private Map<String, WidgetTransforms.Transform> transforms = Map.of();
     private final WidgetScrollController scrollController = new WidgetScrollController();
@@ -81,39 +78,11 @@ final class HudLayout {
     }
 
     void applyVisibility(List<HudWidget> widgets, HudLayoutOffsets offsets) {
-        visibilityScratch.clear();
-        enabledScratch.clear();
-        for (HudWidget placed : visibilityOrder.isEmpty() ? widgets : visibilityOrder) {
-            String parent = offsets.containerParent(placed.id(), placed.containerParent());
-            boolean parentVisible = parent == null || visibilityScratch.getOrDefault(parent, false);
-            boolean parentEnabled = parent == null || enabledScratch.getOrDefault(parent, false);
-            boolean visible = parentVisible && placed.baseVisible() && !offsets.isHidden(placed.id())
-                    && placed.visibleWhen().get(placed.context());
-            boolean allowed = visible && parentEnabled && placed.enabledWhen().get(placed.context());
-            placed.widget().visible = visible;
-            placed.widget().active = allowed && placed.baseActive();
-            visibilityScratch.put(placed.id(), visible);
-            enabledScratch.put(placed.id(), allowed);
-        }
-    }
-
-    private Set<String> currentLayoutHidden(List<HudWidget> widgets, HudLayoutOffsets offsets) {
-        Set<String> hidden = new HashSet<>();
-        Map<String, String> parents = new LinkedHashMap<>();
-        for (HudWidget placed : widgets) {
-            String structuralParent = offsets.containerParent(placed.id(), placed.containerParent());
-            if (structuralParent != null) {
-                parents.put(placed.id(), structuralParent);
-            }
-            if (!placed.widget().visible) {
-                hidden.add(placed.id());
-            }
-        }
-        return WidgetLayoutRuntime.collapsedChildren(hidden, parents, collapsingLayoutParents);
+        visibility.apply(visibilityOrder.isEmpty() ? widgets : visibilityOrder, offsets);
     }
 
     boolean needsVisibilityRelayout(List<HudWidget> widgets, HudLayoutOffsets offsets) {
-        return !collapsingLayoutParents.isEmpty() && !currentLayoutHidden(widgets, offsets).equals(collapsedLayoutHidden);
+        return WidgetLayoutRuntime.collapsedVisibilityChanged(widgets, HudWidget::id, placed -> offsets.containerParent(placed.id(), placed.containerParent()), placed -> !placed.widget().visible, collapsingLayoutParents, collapsedLayoutHidden);
     }
 
     void refresh(List<HudWidget> widgets) {
@@ -141,8 +110,7 @@ final class HudLayout {
         vanillaReferences = Map.of();
         vanillaHandles = List.of();
         vanillaSnapshot = null;
-        visibilityScratch.clear();
-        enabledScratch.clear();
+        visibility.clear();
     }
 
     List<VanillaHudGeometry.Reference> vanillaHandles() {

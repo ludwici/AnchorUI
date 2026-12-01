@@ -799,7 +799,7 @@ public final class AnchorHudManager {
                 continue;
             }
             AnchorLayout.Bounds bounds = layout.bounds().get(placed.id());
-            if (bounds != null && !renderFailures.contains(placed.id())) {
+            if (bounds != null && !renderer.failed(placed.id())) {
                 PositionElement effective = placed.effectivePosition(offsets);
                 WidgetTransforms.Transform transform = layout.transform(placed.id());
                 result.add(new HudHandle(placed.id(), transform.physical(bounds), effective.relativeTo, effective.point, effective.anchor, offsets.get(placed.id()), placed.widget().visible, offsets.isHidden(placed.id()), placed.position().relativeTo, placed.position().point, placed.position().anchor, placed.baseVisible()));

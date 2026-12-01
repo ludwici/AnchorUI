@@ -16,6 +16,10 @@ import java.util.Set;
 final class HudRenderer {
     private final Set<String> renderFailures = new HashSet<>();
 
+    boolean failed(String id) {
+        return renderFailures.contains(id);
+    }
+
     void clear() {
         renderFailures.clear();
     }

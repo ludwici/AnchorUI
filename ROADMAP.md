@@ -257,3 +257,5 @@ AnchorUI provides reusable, JSON-driven tools for assembling Minecraft HUDs and 
 
 - [ ] Unify duplicated HUD/Screen editor components and shared runtime services; see [client refactoring plan](docs/CLIENT_REFACTORING.md).
 - [ ] Optimize resource snapshot lookups without weakening defensive-copy guarantees.
+
+- [ ] After the six client refactoring stages, run the [final in-game regression checklist](docs/QA_FINAL_REFACTORING.md) on NeoForge and Fabric.

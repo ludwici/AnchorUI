@@ -6,7 +6,6 @@ import com.ludwici.anchorui.client.gui.editor.AnimationInspectorControls;
 import com.ludwici.anchorui.AnchorUI;
 import com.ludwici.anchorui.api.UiDocument;
 import com.ludwici.anchorui.api.animation.UiAnimationSpec;
-import com.ludwici.anchorui.api.condition.BoundCondition;
 import com.ludwici.anchorui.api.layout.AnchorLayout;
 import com.ludwici.anchorui.api.layout.ContainerLayout;
 import com.ludwici.anchorui.api.layout.ContainerAutoLayout;
@@ -16,41 +15,21 @@ import com.ludwici.anchorui.client.gui.editor.EditorWidgetCreation;
 import com.google.gson.JsonElement;
 import com.ludwici.anchorui.client.gui.editor.WidgetListPanel;
 import com.ludwici.anchorui.api.layout.ContainerScroll;
-import com.ludwici.anchorui.api.layout.WidgetContainers;
 import com.ludwici.anchorui.api.layout.WidgetTransforms;
-import com.ludwici.anchorui.client.layout.WidgetLayoutRuntime;
-import com.ludwici.anchorui.client.layout.WidgetScrollController;
-import com.ludwici.anchorui.api.style.UiStyle;
 import com.ludwici.anchorui.api.style.ElementAnchor;
 import com.ludwici.anchorui.api.style.PositionElement;
-import com.ludwici.anchorui.api.style.PaddingElement;
-import com.ludwici.anchorui.api.widget.AnchorWidgetRegistry;
-import com.ludwici.anchorui.api.widget.WidgetConfigException;
-import com.ludwici.anchorui.api.widget.WidgetContext;
-import com.ludwici.anchorui.api.widget.WidgetIds;
-import com.ludwici.anchorui.api.widget.WidgetInstanceRegistry;
 import com.ludwici.anchorui.client.UiResourceManager;
 import com.ludwici.anchorui.client.UserUiStorage;
-import com.ludwici.anchorui.client.gui.AnchoredWidget;
 import com.ludwici.anchorui.client.gui.WidgetAnimation;
-import com.ludwici.anchorui.client.gui.WidgetSizeTransition;
-import com.ludwici.anchorui.client.gui.ProgressWidget;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.loading.FMLPaths;
 
 import java.io.IOException;
-import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -60,8 +39,6 @@ import com.ludwici.anchorui.api.widget.WidgetEditorRegistry;
 import com.ludwici.anchorui.client.gui.PanelWidget;
 import com.ludwici.anchorui.client.gui.TextureImageFormats;
 import com.ludwici.anchorui.client.gui.editor.EditorTextureCatalog;
-import java.nio.file.Files;
-import java.util.Objects;
 
 public final class AnchorHudManager {
     public static final AnchorHudManager INSTANCE = new AnchorHudManager();
@@ -82,47 +59,12 @@ public final class AnchorHudManager {
         }
     }
 
-    private record Description(String id, UiDocument entity, UiDocument.WidgetDefinition element) {
-    }
-
-    private record PlacedWidget(String id, AbstractWidget widget, UiStyle.Element style, PositionElement position, boolean baseVisible, boolean baseActive, WidgetContext context, BoundCondition visibleWhen, BoundCondition enabledWhen, String containerParent, boolean clipChildren, WidgetTransforms.Group group, ContainerLayout.AutoSize autoSize, ContainerScroll.Config scroll, int preferredWidth, int preferredHeight) implements WidgetLayoutRuntime.Entry {
-        private PositionElement effectivePosition(HudLayoutOffsets offsets) {
-            HudLayoutOffsets.Offset delta = offsets.get(id);
-            return offsets.effectivePosition(id, position).translated(delta.x(), delta.y());
-        }
-
-        @Override
-        public AnchorLayout.Frame frame(HudLayoutOffsets offsets) {
-            return new AnchorLayout.Frame(id, effectivePosition(offsets), preferredWidth, preferredHeight);
-        }
-    }
-
-    private WidgetInstanceRegistry registry = new WidgetInstanceRegistry();
-    private List<PlacedWidget> widgets = List.of();
-    private final Map<String, JsonObject> sourceSettingsById = new HashMap<>();
-    private List<PlacedWidget> visibilityOrder = List.of();
-    private Map<String, AnchorLayout.Bounds> layoutBounds = Map.of();
-    private Set<String> collapsingLayoutParents = Set.of();
-    private Set<String> collapsedLayoutHidden = Set.of();
-    private Map<String, VanillaHudGeometry.Reference> vanillaReferences = Map.of();
-    private List<VanillaHudGeometry.Reference> vanillaHandles = List.of();
-    private VanillaHudAnchors.Snapshot vanillaSnapshot;
-    private final Map<String, Boolean> visibilityScratch = new HashMap<>();
-    private final Map<String, Boolean> enabledScratch = new HashMap<>();
-    private Map<String, AnchorLayout.Bounds> clipBounds = Map.of();
-    private Map<String, WidgetTransforms.Transform> transforms = Map.of();
-    private final WidgetScrollController scrollController = new WidgetScrollController();
-    private Map<String, String> containerParents = Map.of();
-    private Map<String, PaddingElement> containerPaddings = Map.of();
-    private Map<String, WidgetTransforms.Group> containerGroups = Map.of();
-    private Set<String> clippingContainers = Set.of();
-    private final Set<String> renderFailures = new HashSet<>();
-    private final Map<String, WidgetAnimation> widgetAnimations = new HashMap<>();
-    private final Map<String, WidgetSizeTransition> widgetSizeTransitions = new HashMap<>();
-    private HudLayoutOffsets savedOffsets = new HudLayoutOffsets();
-    private HudLayoutOffsets editingOffsets;
-    private boolean storageLoaded;
-    private String lastSaveError;
+    private final HudDocumentManager documents = new HudDocumentManager();
+    private final HudWidgetManager widgetManager = new HudWidgetManager();
+    private final HudLayout layout = new HudLayout();
+    private final HudAnimations animations = new HudAnimations();
+    private final HudRenderer renderer = new HudRenderer();
+    private final HudEditorSession editorSession = new HudEditorSession(HudScopeStorage::root);
     private String previewLayoutFailure;
     private String layoutError;
     private List<String> layoutWarnings = List.of();
@@ -131,9 +73,6 @@ public final class AnchorHudManager {
     private int builtHeight = -1;
     private ClientLevel builtLevel;
     private Set<String> builtTestGroups = Set.of();
-    private final Set<String> enabledTestGroups = new HashSet<>();
-    private ResourceLocation activeUserHud;
-    private final Map<String, ResourceLocation> widgetOwners = new HashMap<>();
 
     private AnchorHudManager() {
     }
@@ -143,7 +82,7 @@ public final class AnchorHudManager {
     }
 
     public boolean isTestEnabled(String group) {
-        return enabledTestGroups.contains(group);
+        return documents.isTestEnabled(group);
     }
 
     public void setTestEnabled(boolean enabled) {
@@ -151,103 +90,44 @@ public final class AnchorHudManager {
     }
 
     public void setTestEnabled(String group, boolean enabled) {
-        if (group == null || group.isBlank()) {
-            throw new IllegalArgumentException("HUD test group must not be blank");
-        }
-        boolean changed = enabled ? enabledTestGroups.add(group) : enabledTestGroups.remove(group);
-        if (changed) {
+        if (documents.setTestEnabled(group, enabled)) {
             builtRevision = -1;
         }
     }
 
     public boolean isEditing() {
-        return editingOffsets != null;
+        return editorSession.editing() != null;
     }
 
     public List<ResourceLocation> getAvailableHuds() {
-        return UiResourceManager.INSTANCE.getHudIds().stream().sorted(Comparator.comparing(ResourceLocation::toString)).toList();
+        return documents.getAvailableHuds();
     }
 
     public void selectDefaultHud() {
-        if (activeUserHud != null) {
-            return;
-        }
-        for (ResourceLocation id : getAvailableHuds()) {
-            UiResourceManager.HudMetadata hud = UiResourceManager.INSTANCE.getHudMetadata(id);
-            if (hud != null && (!hud.testOnly() || enabledTestGroups.contains(hud.testGroup()))) {
-                activeUserHud = id;
-                return;
-            }
-        }
+        documents.selectDefaultHud();
     }
 
     public void setActiveUserHud(ResourceLocation id) {
-        if (id != null && !UiResourceManager.INSTANCE.hasHud(id)) {
-            throw new IllegalArgumentException("Unknown HUD: " + id);
-        }
-        activeUserHud = id;
+        documents.setActiveUserHud(id);
     }
 
     public ResourceLocation getActiveUserHud() {
-        return activeUserHud;
+        return documents.getActiveUserHud();
     }
 
     private boolean inActiveHud(String widgetId) {
-        return Objects.equals(widgetOwners.get(widgetId), activeUserHud);
-    }
-
-    private static ResourceLocation hudOwner(JsonObject settings) {
-        String key = settings.has("anchorui:hud") ? "anchorui:hud" : "anchorui:document";
-        return settings.has(key) ? ResourceLocation.tryParse(settings.get(key).getAsString()) : null;
+        return documents.inActiveHud(widgetId);
     }
 
 
     public void removeUserHudWidgets(ResourceLocation hudId) throws IOException {
-        if (editingOffsets != null) {
-            throw new IllegalStateException("Close the HUD editor before deleting a HUD");
-        }
-        ensureStorageLoaded();
-        HudLayoutOffsets cleaned = savedOffsets.copy();
-        Set<String> removed = new HashSet<>();
-        for (String id : savedOffsets.allWidgetIds()) {
-            if (hudId.equals(widgetOwners.get(id))) {
-                removed.add(id);
-            }
-        }
-        for (var entry : savedOffsets.createdWidgets().entrySet()) {
-            JsonObject definition = entry.getValue();
-            if (hudId.equals(hudOwner(definition))) {
-                removed.add(entry.getKey());
-            }
-        }
-        for (String id : removed) {
-            if (cleaned.isCreatedWidget(id)) {
-                cleaned.removeCreatedWidget(id);
-            } else {
-                cleaned.reset(id);
-            }
-        }
-        HudLayoutOffsets legacy = HudLayoutStorage.load(configPath());
-        for (String id : removed) {
-            if (legacy.isCreatedWidget(id)) {
-                legacy.removeCreatedWidget(id);
-            } else {
-                legacy.reset(id);
-            }
-        }
-        HudLayoutStorage.save(configPath(), legacy);
-        Files.deleteIfExists(HudScopeStorage.path(hudId));
-        savedOffsets = cleaned;
-        if (hudId.equals(activeUserHud)) {
-            activeUserHud = null;
-        }
+        editorSession.removeUserHudWidgets(hudId, documents);
+        documents.forgetHud(hudId);
         builtRevision = -1;
     }
 
     public void beginEditing() {
-        ensureStorageLoaded();
-        if (editingOffsets == null) {
-            editingOffsets = savedOffsets.copy();
+        if (editorSession.begin()) {
             relayout(null);
         }
     }
@@ -257,19 +137,19 @@ public final class AnchorHudManager {
     }
 
     public void setPreviewOffset(String id, int x, int y) {
-        if (editingOffsets == null || !isCustomWidget(id)) {
+        if (editorSession.editing() == null || !isCustomWidget(id)) {
             return;
         }
-        editingOffsets.set(id, x, y);
+        editorSession.editing().set(id, x, y);
         relayout(null);
     }
 
     public void togglePreviewHidden(String id) {
-        if (editingOffsets == null || !isCustomWidget(id)) {
+        if (editorSession.editing() == null || !isCustomWidget(id)) {
             return;
         }
-        editingOffsets.setHidden(id, !editingOffsets.isHidden(id));
-        applyVisibility();
+        editorSession.editing().setHidden(id, !editorSession.editing().isHidden(id));
+        layout.applyVisibility(widgetManager.placed(), currentOffsets());
     }
 
     public boolean cyclePreviewPoint(String id) {
@@ -307,14 +187,14 @@ public final class AnchorHudManager {
         if (handle == null || id.equals(parent)) {
             return false;
         }
-        if (!"screen".equals(parent) && !layoutBounds.containsKey(parent)) {
+        if (!"screen".equals(parent) && !layout.bounds().containsKey(parent)) {
             return false;
         }
         return changePreviewAnchor(id, new HudLayoutOffsets.AnchorOverride(parent, handle.point(), handle.anchor()));
     }
 
     public String getStructuralParent(String id) {
-        for (PlacedWidget placed : widgets) {
+        for (HudWidget placed : widgetManager.placed()) {
             if (placed.id().equals(id)) {
                 String parent = currentOffsets().containerParent(id, placed.containerParent());
                 return parent == null ? "(none)" : parent;
@@ -324,7 +204,7 @@ public final class AnchorHudManager {
     }
 
     public boolean isPreviewContainer(String id) {
-        for (PlacedWidget placed : widgets) {
+        for (HudWidget placed : widgetManager.placed()) {
             if (placed.id().equals(id)) {
                 return placed.widget() instanceof PanelWidget;
             }
@@ -333,16 +213,16 @@ public final class AnchorHudManager {
     }
 
     public boolean movePreviewIntoContainer(String id, String containerId) {
-        if (editingOffsets == null || !isCustomWidget(id) || id.equals(containerId)
+        if (editorSession.editing() == null || !isCustomWidget(id) || id.equals(containerId)
                 || !isPreviewContainer(containerId)) {
             return false;
         }
-        for (PlacedWidget placed : widgets) {
+        for (HudWidget placed : widgetManager.placed()) {
             if (placed.id().equals(id)) {
-                HudLayoutOffsets candidate = editingOffsets.copy();
+                HudLayoutOffsets candidate = editorSession.editing().copy();
                 candidate.setContainerParent(id, containerId);
                 boolean grid = false;
-                for (PlacedWidget container : widgets) {
+                for (HudWidget container : widgetManager.placed()) {
                     if (container.id().equals(containerId)) {
                         JsonObject settings = candidate.effectiveSettings(containerId, container.style().resolvedSettings);
                         grid = ContainerAutoLayout.parse(settings) instanceof GridLayout.Config;
@@ -364,10 +244,10 @@ public final class AnchorHudManager {
     }
 
     public boolean movePreviewToRoot(String id) {
-        if (editingOffsets == null || !isCustomWidget(id)) {
+        if (editorSession.editing() == null || !isCustomWidget(id)) {
             return false;
         }
-        HudLayoutOffsets candidate = editingOffsets.copy();
+        HudLayoutOffsets candidate = editorSession.editing().copy();
         candidate.setContainerParent(id, "screen");
         candidate.setAnchor(id, new HudLayoutOffsets.AnchorOverride("screen", ElementAnchor.TOPLEFT, ElementAnchor.TOPLEFT));
         candidate.set(id, 0, 0);
@@ -376,7 +256,7 @@ public final class AnchorHudManager {
     }
 
     private HudHandle handle(String id) {
-        if (editingOffsets == null) {
+        if (editorSession.editing() == null) {
             return null;
         }
         for (HudHandle handle : getHandles()) {
@@ -389,14 +269,14 @@ public final class AnchorHudManager {
 
     private boolean changePreviewAnchor(String id, HudLayoutOffsets.AnchorOverride override) {
         previewLayoutFailure = null;
-        if (editingOffsets == null) {
+        if (editorSession.editing() == null) {
             return false;
         }
         if (!isCustomWidget(id)) {
             return false;
         }
-        HudLayoutOffsets candidate = editingOffsets.copy();
-        for (PlacedWidget placed : widgets) {
+        HudLayoutOffsets candidate = editorSession.editing().copy();
+        for (HudWidget placed : widgetManager.placed()) {
             if (placed.id().equals(id) && candidate.anchorConstraints(id) == null && placed.position().relativeTo.equals(override.relativeTo())
                     && placed.position().point == override.point() && placed.position().anchor == override.anchor()) {
                 candidate.clearAnchor(id);
@@ -413,44 +293,21 @@ public final class AnchorHudManager {
             previewLayoutFailure = exception.getMessage();
             return false;
         }
-        editingOffsets = candidate;
+        editorSession.setEditing(candidate);
         relayout(null);
         return true;
     }
 
     private boolean isCustomWidget(String id) {
-        return registry.definition(id).isPresent() && (editingOffsets == null || inActiveHud(id));
+        return widgetManager.registry().definition(id).isPresent() && (editorSession.editing() == null || inActiveHud(id));
     }
 
     public List<VanillaHudGeometry.Reference> getVanillaHandles() {
-        return vanillaHandles;
-    }
-
-    private WidgetLayoutRuntime.Prepared prepareLayout(HudLayoutOffsets offsets) {
-        return WidgetLayoutRuntime.prepare(widgets, offsets, VanillaHudGeometry.frames(vanillaReferences));
+        return layout.vanillaHandles();
     }
 
     private ContainerLayout.Result resolveLayout(HudLayoutOffsets offsets, List<String> warnings) {
-        WidgetLayoutRuntime.Prepared prepared = prepareLayout(offsets);
-        collapsingLayoutParents = prepared.collapsingParents();
-        collapsedLayoutHidden = prepared.collapsedChildren();
-        return prepared.resolve(builtWidth, builtHeight, null, warnings);
-    }
-
-    private Set<String> currentLayoutHidden() {
-        HudLayoutOffsets offsets = currentOffsets();
-        Set<String> hidden = new HashSet<>();
-        Map<String, String> parents = new LinkedHashMap<>();
-        for (PlacedWidget placed : widgets) {
-            String structuralParent = offsets.containerParent(placed.id(), placed.containerParent());
-            if (structuralParent != null) {
-                parents.put(placed.id(), structuralParent);
-            }
-            if (!placed.widget().visible) {
-                hidden.add(placed.id());
-            }
-        }
-        return WidgetLayoutRuntime.collapsedChildren(hidden, parents, collapsingLayoutParents);
+        return layout.resolve(widgetManager.placed(), offsets, builtWidth, builtHeight, warnings);
     }
 
     private Map<String, AnchorLayout.Bounds> resolveBounds(HudLayoutOffsets offsets) {
@@ -458,68 +315,48 @@ public final class AnchorHudManager {
     }
 
     private void updateScrolledTransforms() {
-        WidgetScrollController.Geometry geometry = scrollController.refresh(Minecraft.getInstance(), widgets, layoutBounds, containerParents, containerGroups, clippingContainers, containerPaddings);
-        transforms = geometry.transforms();
-        clipBounds = geometry.clips();
+        layout.refresh(widgetManager.placed());
     }
 
     public boolean mouseClickedScrollBar(double mouseX, double mouseY, int button) {
-        if (editingOffsets == null) {
+        if (editorSession.editing() == null) {
             return false;
         }
-        return scrollController.mouseClicked(widgets, entry -> entry.widget().visible && entry.widget().active, mouseX, mouseY, button);
+        return layout.scroll().mouseClicked(widgetManager.placed(), entry -> entry.widget().visible && entry.widget().active, mouseX, mouseY, button);
     }
 
     public boolean mouseDraggedScrollBar(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        return scrollController.mouseDragged(mouseX, mouseY, button, dragX, dragY, this::scrollChanged);
+        return layout.scroll().mouseDragged(mouseX, mouseY, button, dragX, dragY, this::scrollChanged);
     }
 
     public boolean mouseReleasedScrollBar(double mouseX, double mouseY, int button) {
-        return scrollController.mouseReleased(mouseX, mouseY, button);
+        return layout.scroll().mouseReleased(mouseX, mouseY, button);
     }
 
     public void renderScrollBars(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        if (editingOffsets == null) {
+        if (editorSession.editing() == null) {
             return;
         }
-        scrollController.render(widgets, entry -> entry.widget().visible, graphics, mouseX, mouseY, partialTick);
+        layout.scroll().render(widgetManager.placed(), entry -> entry.widget().visible, graphics, mouseX, mouseY, partialTick);
     }
 
     public boolean scrollContentsAt(double mouseX, double mouseY, double scrollX, double scrollY) {
-        if (editingOffsets == null) {
+        if (editorSession.editing() == null) {
             return false;
         }
-        return scrollController.scroll(widgets, entry -> entry.widget().visible && entry.widget().active, mouseX, mouseY, scrollX, scrollY, this::scrollChanged);
+        return layout.scroll().scroll(widgetManager.placed(), entry -> entry.widget().visible && entry.widget().active, mouseX, mouseY, scrollX, scrollY, this::scrollChanged);
     }
 
     private void scrollChanged(String id, ContainerScroll.Offset next) {
         updateScrolledTransforms();
     }
 
-    private void applyVisibility() {
-        HudLayoutOffsets offsets = currentOffsets();
-        visibilityScratch.clear();
-        enabledScratch.clear();
-        for (PlacedWidget placed : visibilityOrder.isEmpty() ? widgets : visibilityOrder) {
-            String parent = offsets.containerParent(placed.id(), placed.containerParent());
-            boolean parentVisible = parent == null || visibilityScratch.getOrDefault(parent, false);
-            boolean parentEnabled = parent == null || enabledScratch.getOrDefault(parent, false);
-            boolean visible = parentVisible && placed.baseVisible() && !offsets.isHidden(placed.id())
-                    && placed.visibleWhen().get(placed.context());
-            boolean allowed = visible && parentEnabled && placed.enabledWhen().get(placed.context());
-            placed.widget().visible = visible;
-            placed.widget().active = allowed && placed.baseActive();
-            visibilityScratch.put(placed.id(), visible);
-            enabledScratch.put(placed.id(), allowed);
-        }
-    }
-
     public boolean resetPreviewProperty(String id, EditableProperty property) {
-        if (editingOffsets == null || !isCustomWidget(id)) {
+        if (editorSession.editing() == null || !isCustomWidget(id)) {
             return false;
         }
-        PlacedWidget placed = null;
-        for (PlacedWidget candidate : widgets) {
+        HudWidget placed = null;
+        for (HudWidget candidate : widgetManager.placed()) {
             if (candidate.id().equals(id)) {
                 placed = candidate;
                 break;
@@ -530,13 +367,13 @@ public final class AnchorHudManager {
         }
         switch (property) {
             case OFFSET -> {
-                editingOffsets.set(id, 0, 0);
+                editorSession.editing().set(id, 0, 0);
                 relayout(null);
                 return true;
             }
             case VISIBILITY -> {
-                editingOffsets.setHidden(id, false);
-                applyVisibility();
+                editorSession.editing().setHidden(id, false);
+                layout.applyVisibility(widgetManager.placed(), currentOffsets());
                 return true;
             }
             case PARENT, POINT, ANCHOR -> {
@@ -549,7 +386,7 @@ public final class AnchorHudManager {
                 ElementAnchor point = property == EditableProperty.POINT ? defaults.point : current.point();
                 ElementAnchor anchor = property == EditableProperty.ANCHOR ? defaults.anchor : current.anchor();
                 if (property == EditableProperty.PARENT) {
-                    HudLayoutOffsets candidate = editingOffsets.copy();
+                    HudLayoutOffsets candidate = editorSession.editing().copy();
                     candidate.clearContainerParent(id);
                     candidate.setAnchor(id, new HudLayoutOffsets.AnchorOverride(parent, point, anchor));
                     candidate.set(id, 0, 0);
@@ -563,27 +400,27 @@ public final class AnchorHudManager {
     }
 
     public void resetPreviewOffset(String id) {
-        if (editingOffsets != null && isCustomWidget(id)) {
-            editingOffsets.set(id, 0, 0);
+        if (editorSession.editing() != null && isCustomWidget(id)) {
+            editorSession.editing().set(id, 0, 0);
             relayout(null);
         }
     }
 
     public void resetAllPreviewOffsets() {
-        if (editingOffsets != null) {
-            HudLayoutOffsets candidate = editingOffsets.copy();
-            for (String id : widgetOwners.keySet()) {
+        if (editorSession.editing() != null) {
+            HudLayoutOffsets candidate = editorSession.editing().copy();
+            for (String id : documents.ownedWidgetIds()) {
                 if (inActiveHud(id)) {
                     candidate.reset(id);
                 }
             }
-            editingOffsets = candidate;
+            editorSession.setEditing(candidate);
             relayout(null);
         }
     }
 
     public boolean hasUnsavedChanges() {
-        return editingOffsets != null && !editingOffsets.sameAs(savedOffsets);
+        return editorSession.dirty();
     }
 
     public boolean isCreatedWidget(String id) {
@@ -591,99 +428,70 @@ public final class AnchorHudManager {
     }
 
     public String createPreviewWidget(String type) {
-        if (editingOffsets == null || builtWidth <= 0 || builtHeight <= 0) {
-            lastSaveError = "HUD editor is not initialized";
+        if (editorSession.editing() == null || builtWidth <= 0 || builtHeight <= 0) {
+            editorSession.error("HUD editor is not initialized");
             return null;
         }
-        if (activeUserHud != null && !UiResourceManager.INSTANCE.hasHud(activeUserHud)) {
-            lastSaveError = "The selected HUD is no longer available";
+        if (documents.getActiveUserHud() != null && !UiResourceManager.INSTANCE.hasHud(documents.getActiveUserHud())) {
+            editorSession.error("The selected HUD is no longer available");
             return null;
         }
-        String namespace = activeUserHud == null ? "anchorui" : activeUserHud.getNamespace();
-        String documentPart = activeUserHud == null ? "" : activeUserHud.getPath()
+        String namespace = documents.getActiveUserHud() == null ? "anchorui" : documents.getActiveUserHud().getNamespace();
+        String documentPart = documents.getActiveUserHud() == null ? "" : documents.getActiveUserHud().getPath()
                 .substring(UserUiStorage.Kind.HUD.prefix().length()).replace('/', '_') + "_";
         for (int index = 1; index <= 10000; index++) {
             String id = namespace + ":editor_" + documentPart
                     + ResourceLocation.parse(type).getPath().replace('/', '_') + "_" + index;
-            if (registry.definition(id).isPresent() || editingOffsets.isCreatedWidget(id)) {
+            if (widgetManager.registry().definition(id).isPresent() || editorSession.editing().isCreatedWidget(id)) {
                 continue;
             }
-            HudLayoutOffsets candidate = editingOffsets.copy();
+            HudLayoutOffsets candidate = editorSession.editing().copy();
             int delta = ((index - 1) % 7) * 12;
             JsonObject definition = EditorWidgetCreation.newWidget(type, id, delta, delta);
-            if (activeUserHud != null) {
-                definition.addProperty("anchorui:hud", activeUserHud.toString());
+            if (documents.getActiveUserHud() != null) {
+                definition.addProperty("anchorui:hud", documents.getActiveUserHud().toString());
             }
             candidate.addCreatedWidget(id, definition);
             return applyCreatedWidgets(candidate, id) ? id : null;
         }
-        lastSaveError = "Too many editor-created widgets";
+        editorSession.error("Too many editor-created widgets");
         return null;
     }
 
     public boolean removePreviewCreatedWidget(String id) {
-        if (editingOffsets == null || !editingOffsets.isCreatedWidget(id) || !inActiveHud(id)) {
+        if (editorSession.editing() == null || !editorSession.editing().isCreatedWidget(id) || !inActiveHud(id)) {
             return false;
         }
-        HudLayoutOffsets candidate = editingOffsets.copy();
+        HudLayoutOffsets candidate = editorSession.editing().copy();
         candidate.removeCreatedWidget(id);
         return applyCreatedWidgets(candidate, null);
     }
 
     private boolean applyCreatedWidgets(HudLayoutOffsets candidate, String expectedId) {
-        HudLayoutOffsets previous = editingOffsets;
-        editingOffsets = candidate;
+        HudLayoutOffsets previous = editorSession.editing();
+        editorSession.setEditing(candidate);
         rebuild(Minecraft.getInstance(), builtWidth, builtHeight, builtRevision);
         try {
-            if (expectedId != null && registry.widget(expectedId).isEmpty()) {
+            if (expectedId != null && widgetManager.registry().widget(expectedId).isEmpty()) {
                 throw new IllegalArgumentException("New widget could not be created");
             }
             resolveLayout(candidate, null);
-            lastSaveError = null;
+            editorSession.error(null);
             return true;
         } catch (RuntimeException exception) {
-            lastSaveError = exception.getMessage();
-            editingOffsets = previous;
+            editorSession.error(exception.getMessage());
+            editorSession.setEditing(previous);
             rebuild(Minecraft.getInstance(), builtWidth, builtHeight, builtRevision);
             return false;
         }
     }
 
     public boolean saveEditing() {
-        if (editingOffsets == null) {
-            return true;
-        }
-        try {
-            Map<ResourceLocation, Set<String>> perHud = new HashMap<>();
-            Set<String> global = new HashSet<>();
-            for (String id : editingOffsets.allWidgetIds()) {
-                ResourceLocation owner = widgetOwners.get(id);
-                if (owner == null) {
-                    global.add(id);
-                } else {
-                    perHud.computeIfAbsent(owner, ignored -> new HashSet<>()).add(id);
-                }
-            }
-            for (ResourceLocation hud : getAvailableHuds()) {
-                perHud.computeIfAbsent(hud, ignored -> new HashSet<>());
-            }
-            for (var entry : perHud.entrySet()) {
-                HudScopeStorage.save(HudScopeStorage.root(), entry.getKey(), editingOffsets.onlyIds(entry.getValue()));
-            }
-            HudLayoutStorage.save(configPath(), editingOffsets.onlyIds(global));
-            savedOffsets = editingOffsets.copy();
-            editingOffsets = null;
-            lastSaveError = null;
-            return true;
-        } catch (IOException | RuntimeException exception) {
-            lastSaveError = exception.getMessage();
-            AnchorUI.LOGGER.error("Failed to save Anchor UI HUD layouts", exception);
-            return false;
-        }
+        return editorSession.editing() == null || editorSession.save(documents::owner, documents.getAvailableHuds());
     }
 
     public String getLastSaveError() {
-        return lastSaveError;
+        return editorSession.error();
     }
 
     public String getLayoutError() {
@@ -699,10 +507,8 @@ public final class AnchorHudManager {
     }
 
     public void cancelEditing() {
-        if (editingOffsets != null) {
-            boolean changedDefinitions = !editingOffsets.createdWidgets().equals(savedOffsets.createdWidgets());
-            editingOffsets = null;
-            if (changedDefinitions) {
+        if (editorSession.editing() != null) {
+            if (editorSession.cancel()) {
                 rebuild(Minecraft.getInstance(), builtWidth, builtHeight, builtRevision);
             } else {
                 relayout(null);
@@ -711,14 +517,14 @@ public final class AnchorHudManager {
     }
 
     public JsonObject getWidgetSettings(String id) {
-        return registry.definition(id).map(element -> element.settings.deepCopy()).orElse(null);
+        return widgetManager.registry().definition(id).map(element -> element.settings.deepCopy()).orElse(null);
     }
 
     public List<LayoutInspectorControls.Control> getLayoutControls(String id) {
         HudLayoutOffsets offsets = currentOffsets();
-        String parentId = containerParents.get(id);
+        String parentId = layout.parent(id);
         boolean gridChild = false;
-        for (PlacedWidget placed : widgets) {
+        for (HudWidget placed : widgetManager.placed()) {
             if (placed.id().equals(parentId)) {
                 JsonObject settings = offsets.hasSettingOverrides(parentId)
                         ? offsets.effectiveSettings(parentId, placed.style().resolvedSettings)
@@ -727,22 +533,22 @@ public final class AnchorHudManager {
                 break;
             }
         }
-        for (PlacedWidget placed : widgets) {
+        for (HudWidget placed : widgetManager.placed()) {
             if (placed.id().equals(id)) {
-                return LayoutInspectorControls.describe(id, sourceSettingsById.getOrDefault(id, placed.style().resolvedSettings), offsets, parentId != null, gridChild);
+                return LayoutInspectorControls.describe(id, widgetManager.sourceSettings(id, placed.style().resolvedSettings), offsets, parentId != null, gridChild);
             }
         }
         return List.of();
     }
 
     public List<AppearanceInspectorControls.Control> getAppearanceControls(String id) {
-        for (PlacedWidget placed : widgets) {
+        for (HudWidget placed : widgetManager.placed()) {
             if (placed.id().equals(id)) {
-                UiDocument.WidgetDefinition definition = registry.definition(id).orElse(null);
+                UiDocument.WidgetDefinition definition = widgetManager.registry().definition(id).orElse(null);
                 if (definition == null) {
                     return List.of();
                 }
-                JsonObject settings = sourceSettingsById.getOrDefault(id, placed.style().resolvedSettings).deepCopy();
+                JsonObject settings = widgetManager.sourceSettings(id, placed.style().resolvedSettings).deepCopy();
                 if (definition.settings.has("text") && definition.settings.get("text").isJsonPrimitive()) {
                     settings.add("text", definition.settings.get("text").deepCopy());
                 }
@@ -758,10 +564,10 @@ public final class AnchorHudManager {
     }
 
     public JsonArray getDefaultAnimations(String id) {
-        for (PlacedWidget placed : widgets) {
+        for (HudWidget placed : widgetManager.placed()) {
             if (placed.id().equals(id)) {
-                UiDocument.WidgetDefinition definition = registry.definition(id).orElse(null);
-                JsonObject settings = sourceSettingsById.getOrDefault(id, placed.style().resolvedSettings);
+                UiDocument.WidgetDefinition definition = widgetManager.registry().definition(id).orElse(null);
+                JsonObject settings = widgetManager.sourceSettings(id, placed.style().resolvedSettings);
                 if (settings.has("animations")) {
                     return UiAnimationSpec.array(settings);
                 }
@@ -776,12 +582,12 @@ public final class AnchorHudManager {
     }
 
     public boolean setPreviewAnimations(String id, JsonArray tracks) {
-        if (editingOffsets == null || !isCustomWidget(id)) {
+        if (editorSession.editing() == null || !isCustomWidget(id)) {
             return false;
         }
         try {
-            WidgetAnimation.parse(animationDocument(tracks), null, widgets.stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow().context());
-            HudLayoutOffsets candidate = editingOffsets.copy();
+            WidgetAnimation.parse(animationDocument(tracks), null, widgetManager.placed().stream().filter(p -> p.id().equals(id)).findFirst().orElseThrow().context());
+            HudLayoutOffsets candidate = editorSession.editing().copy();
             if (AnimationInspectorControls.sameTracks(tracks, getDefaultAnimations(id))) {
                 candidate.clearAnimationOverride(id);
             } else {
@@ -789,7 +595,7 @@ public final class AnchorHudManager {
             }
             return previewAppearance(id, candidate);
         } catch (RuntimeException exception) {
-            lastSaveError = exception.getMessage();
+            editorSession.error(exception.getMessage());
             return false;
         }
     }
@@ -805,11 +611,11 @@ public final class AnchorHudManager {
             try {
                 return setPreviewAnimations(id, AnimationInspectorControls.set(getAnimations(id), control, value));
             } catch (RuntimeException exception) {
-                lastSaveError = exception.getMessage();
+                editorSession.error(exception.getMessage());
                 return false;
             }
         }
-        if (editingOffsets == null || !isCustomWidget(id)) {
+        if (editorSession.editing() == null || !isCustomWidget(id)) {
             return false;
         }
         JsonElement parsed;
@@ -823,10 +629,10 @@ public final class AnchorHudManager {
                 TextureImageFormats.ensureRegistered(Minecraft.getInstance(), ResourceLocation.parse(parsed.getAsString()));
             }
         } catch (RuntimeException | IOException exception) {
-            lastSaveError = exception.getMessage();
+            editorSession.error(exception.getMessage());
             return false;
         }
-        HudLayoutOffsets candidate = editingOffsets.copy();
+        HudLayoutOffsets candidate = editorSession.editing().copy();
         if (AppearanceInspectorControls.sameValue(control.field(), parsed.getAsString(), control.sourceValue())) {
             candidate.clearSettingOverride(id, "appearance", control.field().path());
         } else {
@@ -840,14 +646,14 @@ public final class AnchorHudManager {
             try {
                 return setPreviewAnimations(id, AnimationInspectorControls.reset(getAnimations(id), control, getDefaultAnimations(id)));
             } catch (RuntimeException exception) {
-                lastSaveError = exception.getMessage();
+                editorSession.error(exception.getMessage());
                 return false;
             }
         }
-        if (editingOffsets == null || !isCustomWidget(id)) {
+        if (editorSession.editing() == null || !isCustomWidget(id)) {
             return false;
         }
-        HudLayoutOffsets candidate = editingOffsets.copy();
+        HudLayoutOffsets candidate = editorSession.editing().copy();
         candidate.clearSettingOverride(id, "appearance", control.field().path());
         return previewAppearance(id, candidate);
     }
@@ -856,29 +662,29 @@ public final class AnchorHudManager {
         if (builtWidth <= 0 || builtHeight <= 0) {
             return false;
         }
-        HudLayoutOffsets previous = editingOffsets;
-        editingOffsets = candidate;
+        HudLayoutOffsets previous = editorSession.editing();
+        editorSession.setEditing(candidate);
         rebuild(Minecraft.getInstance(), builtWidth, builtHeight, builtRevision);
         try {
-            if (registry.widget(id).isEmpty()) {
+            if (widgetManager.registry().widget(id).isEmpty()) {
                 throw new IllegalArgumentException("Edited widget could not be created");
             }
             resolveLayout(candidate, null);
         } catch (RuntimeException exception) {
-            editingOffsets = previous;
+            editorSession.setEditing(previous);
             rebuild(Minecraft.getInstance(), builtWidth, builtHeight, builtRevision);
-            lastSaveError = "Invalid widget appearance: " + exception.getMessage();
+            editorSession.error("Invalid widget appearance: " + exception.getMessage());
             return false;
         }
-        lastSaveError = null;
+        editorSession.error(null);
         return true;
     }
 
     public boolean adjustPreviewLayout(String id, LayoutInspectorControls.Control control, int direction) {
-        if (editingOffsets == null || !isCustomWidget(id)) {
+        if (editorSession.editing() == null || !isCustomWidget(id)) {
             return false;
         }
-        HudLayoutOffsets candidate = editingOffsets.copy();
+        HudLayoutOffsets candidate = editorSession.editing().copy();
         JsonElement next = LayoutInspectorControls.stepped(control, direction);
         if (LayoutInspectorControls.sameValue(next.getAsString(), control.sourceValue())) {
             candidate.clearSettingOverride(id, control.section(), control.field());
@@ -889,10 +695,10 @@ public final class AnchorHudManager {
     }
 
     public boolean setPreviewLayout(String id, LayoutInspectorControls.Control control, String value) {
-        if (editingOffsets == null || !isCustomWidget(id) || !LayoutInspectorControls.choices(control).contains(value)) {
+        if (editorSession.editing() == null || !isCustomWidget(id) || !LayoutInspectorControls.choices(control).contains(value)) {
             return false;
         }
-        HudLayoutOffsets candidate = editingOffsets.copy();
+        HudLayoutOffsets candidate = editorSession.editing().copy();
         if (LayoutInspectorControls.sameValue(value, control.sourceValue())) {
             candidate.clearSettingOverride(id, control.section(), control.field());
         } else {
@@ -902,10 +708,10 @@ public final class AnchorHudManager {
     }
 
     public boolean resetPreviewLayout(String id, LayoutInspectorControls.Control control) {
-        if (editingOffsets == null || !isCustomWidget(id)) {
+        if (editorSession.editing() == null || !isCustomWidget(id)) {
             return false;
         }
-        HudLayoutOffsets candidate = editingOffsets.copy();
+        HudLayoutOffsets candidate = editorSession.editing().copy();
         candidate.clearSettingOverride(id, control.section(), control.field());
         return usePreviewLayout(candidate);
     }
@@ -918,14 +724,14 @@ public final class AnchorHudManager {
             previewLayoutFailure = exception.getMessage();
             return false;
         }
-        editingOffsets = candidate;
+        editorSession.setEditing(candidate);
         relayout(null);
         return true;
     }
 
     public double dragScale(String id) {
-        WidgetTransforms.Transform transform = transforms.getOrDefault(id, WidgetTransforms.IDENTITY);
-        for (PlacedWidget placed : widgets) {
+        WidgetTransforms.Transform transform = layout.transform(id);
+        for (HudWidget placed : widgetManager.placed()) {
             if (placed.id().equals(id)) {
                 return transform.scale() / (placed.group() == null ? 1.0 : placed.group().scale());
             }
@@ -935,11 +741,11 @@ public final class AnchorHudManager {
 
     public List<WidgetListPanel.Entry> getWidgetEntries() {
         List<WidgetListPanel.Entry> entries = new ArrayList<>();
-        for (PlacedWidget placed : widgets) {
-            if (editingOffsets != null && !inActiveHud(placed.id())) {
+        for (HudWidget placed : widgetManager.placed()) {
+            if (editorSession.editing() != null && !inActiveHud(placed.id())) {
                 continue;
             }
-            String type = registry.definition(placed.id())
+            String type = widgetManager.registry().definition(placed.id())
                     .map(definition -> definition.type.toString()).orElse("");
             entries.add(new WidgetListPanel.Entry(placed.id(), placed.widget().visible, false, type, currentOffsets().containerParent(placed.id(), placed.containerParent())));
         }
@@ -947,13 +753,13 @@ public final class AnchorHudManager {
     }
 
     public boolean setPreviewAnchorConstraints(String id, List<PositionElement.Constraint> anchors) {
-        if (editingOffsets == null || !isCustomWidget(id)) {
+        if (editorSession.editing() == null || !isCustomWidget(id)) {
             return false;
         }
         try {
-            HudLayoutOffsets candidate = editingOffsets.copy();
+            HudLayoutOffsets candidate = editorSession.editing().copy();
             HudLayoutOffsets.Offset offset = candidate.get(id);
-            for (PlacedWidget placed : widgets) {
+            for (HudWidget placed : widgetManager.placed()) {
                 if (placed.id().equals(id)) {
                     candidate.setAnchorConstraints(id, new PositionElement(anchors).translated(-offset.x(), -offset.y()).anchors, placed.position());
                     break;
@@ -967,16 +773,16 @@ public final class AnchorHudManager {
     }
 
     public boolean resetPreviewAnchorConstraints(String id) {
-        if (editingOffsets == null || !isCustomWidget(id)) {
+        if (editorSession.editing() == null || !isCustomWidget(id)) {
             return false;
         }
-        HudLayoutOffsets candidate = editingOffsets.copy();
+        HudLayoutOffsets candidate = editorSession.editing().copy();
         candidate.clearAnchor(id);
         return usePreviewLayout(candidate);
     }
 
     public List<PositionElement.Constraint> getAnchorConstraints(String id) {
-        for (PlacedWidget placed : widgets) {
+        for (HudWidget placed : widgetManager.placed()) {
             if (placed.id().equals(id)) {
                 return placed.effectivePosition(currentOffsets()).anchors;
             }
@@ -987,14 +793,14 @@ public final class AnchorHudManager {
     public List<HudHandle> getHandles() {
         List<HudHandle> result = new ArrayList<>();
         HudLayoutOffsets offsets = currentOffsets();
-        for (PlacedWidget placed : widgets) {
-            if (editingOffsets != null && !inActiveHud(placed.id())) {
+        for (HudWidget placed : widgetManager.placed()) {
+            if (editorSession.editing() != null && !inActiveHud(placed.id())) {
                 continue;
             }
-            AnchorLayout.Bounds bounds = layoutBounds.get(placed.id());
+            AnchorLayout.Bounds bounds = layout.bounds().get(placed.id());
             if (bounds != null && !renderFailures.contains(placed.id())) {
                 PositionElement effective = placed.effectivePosition(offsets);
-                WidgetTransforms.Transform transform = transforms.getOrDefault(placed.id(), WidgetTransforms.IDENTITY);
+                WidgetTransforms.Transform transform = layout.transform(placed.id());
                 result.add(new HudHandle(placed.id(), transform.physical(bounds), effective.relativeTo, effective.point, effective.anchor, offsets.get(placed.id()), placed.widget().visible, offsets.isHidden(placed.id()), placed.position().relativeTo, placed.position().point, placed.position().anchor, placed.baseVisible()));
             }
         }
@@ -1016,7 +822,7 @@ public final class AnchorHudManager {
 
     public void renderEditorPreview(GuiGraphics graphics, float partialTick) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.level == null || editingOffsets == null) {
+        if (minecraft.player == null || minecraft.level == null || editorSession.editing() == null) {
             return;
         }
         prepare(minecraft, graphics.guiWidth(), graphics.guiHeight());
@@ -1024,23 +830,10 @@ public final class AnchorHudManager {
     }
 
     private void prepare(Minecraft minecraft, int width, int height) {
-        ensureStorageLoaded();
-        VanillaHudAnchors.Snapshot snapshot = VanillaHudAnchors.snapshot(minecraft);
-        boolean geometryChanged = vanillaSnapshot == null
-                || snapshot.heartRows() != vanillaSnapshot.heartRows()
-                || snapshot.effectRows() != vanillaSnapshot.effectRows();
-        if (vanillaSnapshot == null || !snapshot.equals(vanillaSnapshot)
-                || builtWidth != width || builtHeight != height) {
-            vanillaReferences = VanillaHudAnchors.measure(snapshot, width, height);
-            List<VanillaHudGeometry.Reference> references = new ArrayList<>(VanillaHudGeometry.IDS.size());
-            for (String id : VanillaHudGeometry.IDS) {
-                references.add(vanillaReferences.get(id));
-            }
-            vanillaHandles = List.copyOf(references);
-            vanillaSnapshot = snapshot;
-        }
+        editorSession.load();
+        boolean geometryChanged = layout.updateVanilla(minecraft, width, height, builtWidth != width || builtHeight != height);
         long revision = UiResourceManager.INSTANCE.getRevision();
-        if (builtRevision != revision || builtWidth != width || builtHeight != height || builtLevel != minecraft.level || !builtTestGroups.equals(enabledTestGroups)) {
+        if (builtRevision != revision || builtWidth != width || builtHeight != height || builtLevel != minecraft.level || !documents.matchesGroups(builtTestGroups)) {
             rebuild(minecraft, width, height, revision);
         } else if (geometryChanged) {
             relayout(null);
@@ -1048,108 +841,15 @@ public final class AnchorHudManager {
     }
 
     private HudLayoutOffsets currentOffsets() {
-        ensureStorageLoaded();
-        return editingOffsets == null ? savedOffsets : editingOffsets;
-    }
-
-    private void ensureStorageLoaded() {
-        if (storageLoaded) {
-            return;
-        }
-        storageLoaded = true;
-        try {
-            savedOffsets = HudLayoutStorage.load(configPath());
-            for (HudLayoutOffsets local : HudScopeStorage.loadAll(HudScopeStorage.root()).values()) {
-                savedOffsets.mergeFrom(local);
-            }
-        } catch (IOException | RuntimeException exception) {
-            AnchorUI.LOGGER.warn("Could not read Anchor UI HUD layout; using default positions", exception);
-            savedOffsets = new HudLayoutOffsets();
-        }
-    }
-
-    private static Path configPath() {
-        return FMLPaths.CONFIGDIR.get().resolve("anchorui").resolve("hud-layout.json");
+        return editorSession.current();
     }
 
     private void renderWidgets(GuiGraphics graphics, float partialTick, boolean editorPreview) {
-        applyVisibility();
-        if (!collapsingLayoutParents.isEmpty() && !currentLayoutHidden().equals(collapsedLayoutHidden)) {
+        layout.applyVisibility(widgetManager.placed(), currentOffsets());
+        if (layout.needsVisibilityRelayout(widgetManager.placed(), currentOffsets())) {
             relayout(null);
         }
-        long now = System.nanoTime();
-        for (PlacedWidget placed : widgets) {
-            if (renderFailures.contains(placed.id()) || (editorPreview && !inActiveHud(placed.id()))) {
-                continue;
-            }
-            AbstractWidget widget = placed.widget();
-            WidgetAnimation animation = editorPreview ? null : widgetAnimations.get(placed.id());
-            if (animation != null) {
-                animation.update(widget.visible, now);
-            }
-            boolean hiding = animation != null && !widget.visible && animation.renderWhenHidden(now);
-            if (!widget.visible && !hiding) {
-                continue;
-            }
-            UiAnimationSpec.Frame frame = animation == null ? UiAnimationSpec.Frame.IDENTITY : animation.frame(now);
-            if (frame.opacity() <= 0.0) {
-                continue;
-            }
-            AnchorLayout.Bounds clip = clipBounds.get(placed.id());
-            if (clip != null && (clip.width() == 0 || clip.height() == 0)) {
-                continue;
-            }
-            WidgetTransforms.Transform transform = transforms.getOrDefault(placed.id(), WidgetTransforms.IDENTITY);
-            WidgetSizeTransition sizeTransition = editorPreview ? null : widgetSizeTransitions.get(placed.id());
-            AnchorLayout.Bounds sizeClip = null;
-            if (sizeTransition != null && layoutBounds.containsKey(placed.id())) {
-                sizeClip = sizeTransition.clippedBounds(layoutBounds.get(placed.id()), transform, frame, now);
-                if (sizeClip.width() == 0 || sizeClip.height() == 0) {
-                    continue;
-                }
-            }
-            graphics.pose().pushPose();
-            if (clip != null) {
-                graphics.enableScissor(clip.x(), clip.y(), clip.x() + clip.width(), clip.y() + clip.height());
-            }
-            if (sizeClip != null) {
-                graphics.enableScissor(sizeClip.x(), sizeClip.y(), sizeClip.x() + sizeClip.width(), sizeClip.y() + sizeClip.height());
-            }
-            boolean originalVisible = widget.visible;
-            try {
-                graphics.pose().translate(transform.translateX(), transform.translateY(), 0);
-                graphics.pose().scale((float) transform.scale(), (float) transform.scale(), 1.0F);
-                WidgetAnimation.applyPose(graphics, widget, frame);
-                if (frame.opacity() < 1.0) {
-                    graphics.flush();
-                    graphics.setColor(1.0F, 1.0F, 1.0F, (float) frame.opacity());
-                }
-                int color = placed.style().background.color;
-                if (!(widget instanceof AnchoredWidget) && (color >>> 24) != 0) {
-                    graphics.fill(widget.getX(), widget.getY(), widget.getRight(), widget.getBottom(), color);
-                }
-                if (hiding) {
-                    widget.visible = true;
-                }
-                widget.render(graphics, -1, -1, partialTick);
-            } catch (RuntimeException exception) {
-                renderFailures.add(placed.id());
-                AnchorUI.LOGGER.error("Anchor UI HUD widget '{}' failed during rendering; disabled until rebuild", placed.id(), exception);
-            } finally {
-                widget.visible = originalVisible;
-                if (frame.opacity() < 1.0) {
-                    graphics.flush();
-                    graphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
-                }
-                if (sizeClip != null) {
-                    graphics.disableScissor();
-                }
-                if (clip != null) {
-                    graphics.disableScissor();
-                }
-                graphics.pose().popPose();
-            }
-        }
+        renderer.render(graphics, partialTick, editorPreview, widgetManager.placed(), documents, layout, animations);
     }
 
     private void rebuild(Minecraft minecraft, int width, int height, long revision) {
@@ -1157,136 +857,12 @@ public final class AnchorHudManager {
         builtWidth = width;
         builtHeight = height;
         builtLevel = minecraft.level;
-        builtTestGroups = Set.copyOf(enabledTestGroups);
-        registry = new WidgetInstanceRegistry();
-        widgets = List.of();
-        sourceSettingsById.clear();
-        widgetOwners.clear();
-        layoutBounds = Map.of();
-        collapsingLayoutParents = Set.of();
-        collapsedLayoutHidden = Set.of();
-        clipBounds = Map.of();
-        transforms = Map.of();
-        scrollController.clear();
-        renderFailures.clear();
-        widgetAnimations.clear();
-        widgetSizeTransitions.clear();
-
-        List<Description> declared = new ArrayList<>();
+        builtTestGroups = documents.enabledGroups();
+        layout.clearPlaced();
+        renderer.clear();
+        animations.clear();
         List<String> warnings = new ArrayList<>();
-        var hudSources = UiResourceManager.INSTANCE.getHudSources(enabledTestGroups);
-        widgetOwners.putAll(hudSources.owners());
-        for (var sourceEntry : hudSources.documents()) {
-            ResourceLocation source = sourceEntry.getKey();
-            UiResourceManager.HudDocument hud = sourceEntry.getValue();
-            int index = 0;
-            for (UiDocument.WidgetDefinition element : hud.entity().entities) {
-                String defaultId = element.type.getPath().replace('/', '_') + "_" + index;
-                try {
-                    String id = WidgetIds.id(element.id.isBlank() ? defaultId : element.id, hud.entity().namespace);
-                    if (VanillaHudGeometry.reserved(id)) {
-                        warnings.add("HUD '" + source + "': reserved vanilla HUD reference id '" + id + "' cannot be declared as a widget");
-                        index++;
-                        continue;
-                    }
-                    registry.declare(id, element);
-                    declared.add(new Description(id, hud.entity(), element));
-                } catch (IllegalArgumentException exception) {
-                    warnings.add("HUD '" + source + "': " + exception.getMessage());
-                }
-                index++;
-            }
-        }
-
-        for (var entry : currentOffsets().createdWidgets().entrySet()) {
-            try {
-                if (registry.definition(entry.getKey()).isPresent()) {
-                    warnings.add("Created HUD widget ID conflicts with resource widget: " + entry.getKey());
-                    continue;
-                }
-                JsonObject settings = entry.getValue();
-                ResourceLocation owner = hudOwner(settings);
-                if (owner != null && !UiResourceManager.INSTANCE.hasHud(owner)) {
-                    continue;
-                }
-                if (owner != null) {
-                    widgetOwners.put(entry.getKey(), owner);
-                }
-                UiDocument.WidgetDefinition element = new UiDocument.WidgetDefinition(settings);
-                registry.declare(entry.getKey(), element);
-                String namespace = entry.getKey().substring(0, entry.getKey().indexOf(':'));
-                declared.add(new Description(entry.getKey(), new UiDocument(new JsonObject(), namespace), element));
-            } catch (RuntimeException exception) {
-                warnings.add("Invalid editor-created HUD widget '" + entry.getKey() + "': " + exception.getMessage());
-            }
-        }
-
-        List<PlacedWidget> created = new ArrayList<>();
-        for (Description definition : declared) {
-            UiDocument entity = definition.entity();
-            UiDocument.WidgetDefinition element = definition.element();
-            var factory = AnchorWidgetRegistry.find(element.type).orElse(null);
-            if (factory == null) {
-                warnings.add("Unknown HUD widget type '" + element.type + "' on element '" + definition.id() + "'");
-                continue;
-            }
-            try {
-                JsonObject effectiveSettings = currentOffsets().hasAppearanceOverrides(definition.id())
-                        ? currentOffsets().widgetSettings(definition.id(), element.settings) : element.settings;
-                UiDocument.WidgetDefinition visualElement = effectiveSettings == element.settings
-                        ? element : new UiDocument.WidgetDefinition(effectiveSettings);
-                UiStyle theme = UiResourceManager.INSTANCE.getStyle(effectiveSettings.has("style") ? effectiveSettings.get("style").getAsString() : entity.style);
-                UiStyle.Element style = theme.get(element.type, effectiveSettings);
-                UiStyle.Element sourceStyle = effectiveSettings == element.settings ? style
-                        : UiResourceManager.INSTANCE.getStyle(element.settings.has("style") ? element.settings.get("style").getAsString() : entity.style).get(element.type, element.settings);
-                WidgetContext context = new WidgetContext(minecraft, null, entity, registry);
-                AbstractWidget widget = factory.create(context, visualElement, style);
-                if (widget == null) {
-                    warnings.add("HUD factory returned null for widget '" + definition.id() + "'");
-                    continue;
-                }
-                if (style.size.width > 0) {
-                    widget.setWidth(style.size.width);
-                }
-                if (style.size.height > 0) {
-                    widget.setHeight(style.size.height);
-                }
-                widget.visible = widget.visible && !style.hidden;
-                PositionElement position = style.position;
-                PositionElement anchored = position.withReferences(relativeTo -> WidgetIds.reference(relativeTo, entity.namespace));
-                BoundCondition visibleWhen = BoundCondition.parse(element.settings, "visibleWhen", true);
-                BoundCondition enabledWhen = BoundCondition.parse(element.settings, "enabledWhen", true, false);
-                registry.attach(definition.id(), widget);
-                sourceSettingsById.put(definition.id(), sourceStyle.resolvedSettings.deepCopy());
-                boolean panel = widget instanceof PanelWidget;
-                created.add(new PlacedWidget(definition.id(), widget, style, anchored, widget.visible, widget.active, context, visibleWhen, enabledWhen, entity.widgetParents.get(definition.id()), panel && (WidgetContainers.clipChildren(element.settings) || style.scroll.enabled()), panel ? WidgetContainers.group(element.settings) : null, panel ? style.autoSize : ContainerLayout.AutoSize.NONE, panel ? style.scroll : ContainerScroll.Config.NONE, widget.getWidth(), widget.getHeight()));
-                if (!(widget instanceof ProgressWidget)) {
-                    try {
-                        WidgetSizeTransition sizeTransition = WidgetSizeTransition.parse(style.resolvedSettings, context, false);
-                        if (sizeTransition != null) {
-                            widgetSizeTransitions.put(definition.id(), sizeTransition);
-                        }
-                    } catch (IllegalArgumentException exception) {
-                        warnings.add("Invalid sizeTransition for HUD widget '" + definition.id() + "': " + exception.getMessage());
-                    }
-                }
-                try {
-                    WidgetAnimation animation = WidgetAnimation.parse(style.resolvedSettings, entity.animations, context);
-                    if (animation != null) {
-                        widgetAnimations.put(definition.id(), animation);
-                    }
-                } catch (IllegalArgumentException exception) {
-                    warnings.add("Invalid animation for HUD widget '" + definition.id() + "': " + exception.getMessage());
-                }
-            } catch (WidgetConfigException exception) {
-                warnings.add(exception.getMessage());
-            } catch (RuntimeException exception) {
-                AnchorUI.LOGGER.error("Failed to create Anchor UI HUD widget '{}' (type '{}')", definition.id(), element.type, exception);
-                warnings.add("Failed to create HUD widget '" + definition.id() + "': " + exception.getClass().getSimpleName());
-            }
-        }
-
-        widgets = List.copyOf(created);
+        widgetManager.rebuild(minecraft, documents, currentOffsets(), animations, warnings);
         relayout(warnings);
         layoutWarnings = List.copyOf(warnings);
         for (String warning : warnings) {
@@ -1299,32 +875,13 @@ public final class AnchorHudManager {
             return;
         }
         try {
-            WidgetLayoutRuntime.Prepared prepared = prepareLayout(currentOffsets());
-            Map<String, AnchorLayout.Bounds> bounds = prepared.resolve(builtWidth, builtHeight, null, warnings).bounds();
-            collapsingLayoutParents = prepared.collapsingParents();
-            collapsedLayoutHidden = prepared.collapsedChildren();
-            WidgetLayoutRuntime.applyBounds(widgets, bounds);
-            layoutBounds = bounds;
-            scrollController.setLimits(prepared.scrollLimits(bounds));
-            containerParents = prepared.parents();
-            containerPaddings = prepared.paddings();
-            visibilityOrder = WidgetContainers.parentFirst(widgets, PlacedWidget::id, prepared.parents());
-            containerGroups = prepared.groups();
-            clippingContainers = prepared.clipping();
-            updateScrolledTransforms();
-            applyVisibility();
+            layout.apply(widgetManager.placed(), currentOffsets(), builtWidth, builtHeight, warnings);
             layoutError = null;
         } catch (IllegalArgumentException exception) {
             layoutError = exception.getMessage();
-            AnchorUI.LOGGER.error("Anchor UI HUD layout rejected ({}x{}, {} widgets): {}", builtWidth, builtHeight, widgets.size(), exception.getMessage());
-            layoutBounds = Map.of();
-            collapsingLayoutParents = Set.of();
-            collapsedLayoutHidden = Set.of();
-            clipBounds = Map.of();
-            transforms = Map.of();
-            scrollController.clear();
-            widgets = List.of();
-            visibilityOrder = List.of();
+            AnchorUI.LOGGER.error("Anchor UI HUD layout rejected ({}x{}, {} widgets): {}", builtWidth, builtHeight, widgetManager.placed().size(), exception.getMessage());
+            layout.clearPlaced();
+            widgetManager.discardPlaced();
             if (warnings != null) {
                 warnings.add("HUD layout rejected: " + exception.getMessage());
             }
@@ -1336,22 +893,10 @@ public final class AnchorHudManager {
         builtLevel = null;
         builtWidth = -1;
         builtHeight = -1;
-        widgets = List.of();
-        layoutBounds = Map.of();
-        clipBounds = Map.of();
-        transforms = Map.of();
-        scrollController.clear();
-        containerParents = Map.of();
-        containerGroups = Map.of();
-        clippingContainers = Set.of();
-        vanillaReferences = Map.of();
-        vanillaHandles = List.of();
-        vanillaSnapshot = null;
-        visibilityScratch.clear();
-        registry = new WidgetInstanceRegistry();
-        renderFailures.clear();
-        widgetAnimations.clear();
-        widgetSizeTransitions.clear();
+        widgetManager.clear();
+        layout.clear();
+        renderer.clear();
+        animations.clear();
         layoutError = null;
         layoutWarnings = List.of();
         previewLayoutFailure = null;

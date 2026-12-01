@@ -10,10 +10,12 @@ For example:
 WidgetAnimation animation = WidgetAnimation.parse(placed.style().resolvedSettings, document.animation, placed.context());
 ```
 
-This convention applies to invocation expressions **inside bodies only**.
-It does not require method or constructor **declarations**, class headers,
-record declarations, or other declarations outside method bodies to occupy
-a single line. Preserve Java comments and text block (`"""`) contents.
+Class, interface, enum and record headers, method and constructor declarations
+(including parameters, generic types, extends, implements and throws clauses)
+are also written on one physical line. Long declaration lines are intentional.
+Keep standalone annotations on their own lines, and preserve comments and text
+block (`"""`) contents. The declaration scan uses the JDK compiler parser (Java 21)
+without resolving project dependencies.
 
 Run the formatter after editing Java files:
 

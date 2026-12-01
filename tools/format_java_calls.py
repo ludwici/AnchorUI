@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Flatten wrapped Java method and constructor invocations in method bodies.
-
-Method declarations, comments, and multiline string literals are unchanged.
-"""
+"""Flatten Java calls and declaration headers; preserve comments and literals."""
 from __future__ import annotations
 
 import argparse
+import difflib
+import json
+import subprocess
 import re
 from pathlib import Path
 
@@ -162,23 +162,106 @@ def one_line_calls(source: str) -> tuple[str, int]:
     return result, len(chosen)
 
 
+
+def declaration_ranges(files: list[Path]) -> dict[Path, list[tuple[int, int, str]]]:
+    if not files:
+        return {}
+    helper = Path(__file__).with_name("JavaDeclarationRanges.java")
+    result = subprocess.run(["java", str(helper)], input="\n".join(str(file.resolve()) for file in files) + "\n",
+                            text=True, encoding="utf-8", capture_output=True, check=True)
+    ranges = {}
+    for line in result.stdout.splitlines():
+        path, start, end, kind = line.split("\t")
+        ranges.setdefault(Path(path).resolve(), []).append((int(start), int(end), kind))
+    return ranges
+
+
+def one_line_declarations(source: str, ranges: list[tuple[int, int, str]]) -> tuple[str, int]:
+    masked, kinds = lex(source)
+    edits = []
+    for start, end, kind in ranges:
+        while start < end and source[start].isspace():
+            start += 1
+        if kind == "type":
+            depth = 0
+            for i in range(start, end):
+                if masked[i] == "(":
+                    depth += 1
+                elif masked[i] == ")":
+                    depth -= 1
+                elif masked[i] == "{" and depth == 0:
+                    end = i
+                    break
+            else:
+                continue
+        raw = source[start:end]
+        if "\n" not in raw or 1 in kinds[start:end]:
+            continue
+        if any(kinds[i] == 2 and source[i] in "\r\n" for i in range(start, end)):
+            continue
+        output = []
+        pos = start
+        while pos < end:
+            if kinds[pos] or not source[pos].isspace():
+                output.append(source[pos])
+                pos += 1
+                continue
+            begin = pos
+            while pos < end and not kinds[pos] and source[pos].isspace():
+                pos += 1
+            spacing = source[begin:pos]
+            if "\n" not in spacing:
+                output.append(spacing)
+                continue
+            before = source[begin - 1] if begin > start else ""
+            after = source[pos] if pos < end else source[end:end + 1]
+            output.append("" if before in ("(", ".") or after in (")", ".", ";", ",") else " ")
+        formatted = "".join(output)
+        if raw != formatted:
+            edits.append((start, end, formatted))
+    result = source
+    previous = len(source)
+    for start, end, replacement in sorted(edits, reverse=True):
+        if end > previous:
+            raise ValueError("Overlapping Java declaration ranges")
+        result = result[:start] + replacement + result[end:]
+        previous = start
+    if canonical(source) != canonical(result):
+        raise ValueError("Formatter changed Java tokens; refusing to save file")
+    return result, len(edits)
+
+
+def report_edits(file: Path, original: str, formatted: str) -> None:
+    old = original.splitlines(keepends=True)
+    new = formatted.splitlines(keepends=True)
+    edits = [(a, b, "".join(new[c:d])) for tag, a, b, c, d in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes() if tag != "equal"]
+    print("FORMAT_EDIT\t" + json.dumps({"path": file.as_posix(), "edits": edits}, ensure_ascii=True))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="Check without changing files")
+    parser.add_argument("--report-edits", action="store_true", help="Print machine-readable changed line ranges")
     parser.add_argument("--root", type=Path, default=Path("src"), help="Source root")
     options = parser.parse_args()
     changed = []
     total = 0
-    for file in sorted(options.root.rglob("*.java")):
+    files = sorted(options.root.rglob("*.java"))
+    ranges = declaration_ranges(files)
+    for file in files:
         original = file.read_text(encoding="utf-8")
-        formatted, count = one_line_calls(original)
+        declarations, count = one_line_declarations(original, ranges.get(file.resolve(), []))
+        formatted, calls = one_line_calls(declarations)
+        count += calls
         if formatted == original:
             continue
         changed.append(str(file))
         total += count
+        if options.report_edits:
+            report_edits(file, original, formatted)
         if not options.check:
             file.write_text(formatted, encoding="utf-8", newline="")
-    print(f"Scanned Java under {options.root}: {len(changed)} files need changes, {total} wrapped calls")
+    print(f"Scanned Java under {options.root}: {len(changed)} files need changes, {total} wrapped calls or declarations")
     for file in changed:
         print(file)
     return 1 if options.check and changed else 0

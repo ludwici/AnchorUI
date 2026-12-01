@@ -48,3 +48,7 @@ Screen/HUD ID sets and existence checks no longer copy documents. Targeted HUD r
 ## Acceptance
 
 Build and JUnit pass on both branches; demo resources remain optional; no changes to JSON semantics, public extension contracts, editor appearance, persisted overrides or runtime event ordering unless separately approved. In-game testing is required for visual and mouse/keyboard behavior.
+
+## Stage 4 — Screen runtime composition
+
+AnchorScreen retains Minecraft lifecycle, resource reload, public editor operations and event orchestration. Package-private ScreenWidgetManager owns the widget registry, declaration, factory calls and reuse; TemplateListController expands and watches dynamic rows. ScreenLayout owns layout/cache/scroll state; ScreenAnimations owns animation tracks and size transitions; ScreenHitTesting shares transformed hit tests; ScreenRenderer renders widgets, clips, popups and tooltips; ScreenInputHandler handles pointer, hover and focus traversal. ScreenEditorSession owns persisted/preview offsets, save/cancel and temporary state. Public screen signatures and JSON format remain unchanged. Regression tests cover editor session isolation, cancel and failed save. Visual QA is still required.

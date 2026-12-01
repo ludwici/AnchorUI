@@ -8,10 +8,12 @@ import org.junit.jupiter.api.Test;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Assertions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class UiResourceCompilerTest {
@@ -139,5 +141,47 @@ public class UiResourceCompilerTest {
         assertEquals("Original", compiled.screen(id("screens/example")).entities.getFirst().settings.get("text").getAsString());
         assertEquals("HUD", compiled.huds().get(id("hud/example")).entity().entities.getFirst().settings.get("text").getAsString());
         Assertions.assertThrows(UnsupportedOperationException.class, () -> screen.entities.clear());
+    }
+
+    @Test
+    public void targetedLookupsExposeIdsAndMetadataWithoutExposingDocuments() {
+        var compiled = UiResourceCompiler.compile(Map.of(id("screens/example"), json("{\"entities\":[{\"type\":\"anchorui:text\",\"id\":\"label\"}]}"), id("hud/example"), json("{\"testOnly\":true,\"testGroup\":\"rpg\",\"entities\":[{\"type\":\"anchorui:text\",\"id\":\"label\",\"text\":\"Original\"}]}")));
+        assertEquals(Set.of(id("screens/example")), compiled.screenIds());
+        assertEquals(Set.of(id("hud/example")), compiled.hudIds());
+        assertTrue(compiled.hasScreen(id("screens/example")));
+        assertTrue(compiled.hasHud(id("hud/example")));
+        assertFalse(compiled.hasScreen(id("screens/missing")));
+        assertFalse(compiled.hasHud(id("hud/missing")));
+        assertNull(compiled.hud(id("hud/missing")));
+        assertNull(compiled.hudMetadata(id("hud/missing")));
+        assertEquals(new UiResourceManager.HudMetadata(true, "rpg"), compiled.hudMetadata(id("hud/example")));
+        Assertions.assertThrows(UnsupportedOperationException.class, () -> compiled.screenIds().clear());
+        Assertions.assertThrows(UnsupportedOperationException.class, () -> compiled.hudIds().clear());
+        compiled.hud(id("hud/example")).entity().entities.getFirst().settings.addProperty("text", "Changed");
+        assertEquals("Original", compiled.hud(id("hud/example")).entity().entities.getFirst().settings.get("text").getAsString());
+    }
+
+    @Test
+    public void hudSelectionRetainsDisabledWidgetOwnersWithoutReturningDisabledDocuments() {
+        var compiled = UiResourceCompiler.compile(Map.of(id("hud/a_disabled"), json("{\"testOnly\":true,\"testGroup\":\"rpg\",\"entities\":[{\"type\":\"anchorui:text\",\"id\":\"shared\"},{\"type\":\"anchorui:text\"}]}"), id("hud/b_active"), json("{\"entities\":[{\"type\":\"anchorui:text\",\"id\":\"shared\"},{\"type\":\"anchorui:text\",\"id\":\"active\"}]}")));
+        var selected = compiled.hudSources(Set.of());
+        assertEquals(List.of(id("hud/b_active")), selected.documents().stream().map(Map.Entry::getKey).toList());
+        assertEquals(id("hud/a_disabled"), selected.owners().get("reload_test:shared"));
+        assertEquals(id("hud/a_disabled"), selected.owners().get("reload_test:text_1"));
+        assertEquals(id("hud/b_active"), selected.owners().get("reload_test:active"));
+        selected.documents().getFirst().getValue().entity().entities.getFirst().settings.addProperty("text", "Changed");
+        assertFalse(compiled.hud(id("hud/b_active")).entity().entities.getFirst().settings.has("text"));
+        var enabled = compiled.hudSources(Set.of("rpg"));
+        assertEquals(List.of(id("hud/a_disabled"), id("hud/b_active")), enabled.documents().stream().map(Map.Entry::getKey).toList());
+    }
+
+    @Test
+    public void animationLookupCopiesOnlyTheRequestedAnimationArray() {
+        var compiled = UiResourceCompiler.compile(Map.of(id("hud/example"), json("{\"animations\":[{\"id\":\"fade\",\"trigger\":\"open\",\"preset\":\"fade\"}],\"entities\":[{\"type\":\"anchorui:text\",\"id\":\"label\"}]}")));
+        var animations = compiled.hudAnimationsForWidget("reload_test:label");
+        assertEquals(1, animations.size());
+        animations.get(0).getAsJsonObject().addProperty("id", "changed");
+        assertEquals("fade", compiled.hudAnimationsForWidget("reload_test:label").get(0).getAsJsonObject().get("id").getAsString());
+        assertTrue(compiled.hudAnimationsForWidget("reload_test:missing").isEmpty());
     }
 }

@@ -1,5 +1,6 @@
 package com.ludwici.anchorui.client;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.ludwici.anchorui.api.UiDocument;
@@ -11,6 +12,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +46,13 @@ public final class UiResourceCompiler {
         }
     }
 
+    public record HudSources(Map<String, ResourceLocation> owners, List<Map.Entry<ResourceLocation, UiResourceManager.HudDocument>> documents) {
+        public HudSources {
+            owners = Map.copyOf(owners);
+            documents = List.copyOf(documents);
+        }
+    }
+
     public record Snapshot(Map<ResourceLocation, UiDocument> screens, Map<ResourceLocation, UiStyle> styles, WidgetDefinitionRegistry definitions, Map<ResourceLocation, UiResourceManager.HudDocument> huds, List<Issue> issues) {
         public Snapshot {
             screens = Map.copyOf(screens);
@@ -61,13 +71,75 @@ public final class UiResourceCompiler {
         @Override
         public Map<ResourceLocation, UiResourceManager.HudDocument> huds() {
             Map<ResourceLocation, UiResourceManager.HudDocument> copies = new LinkedHashMap<>();
-            huds.forEach((id, hud) -> copies.put(id, new UiResourceManager.HudDocument(hud.entity().copy(), hud.testOnly(), hud.testGroup())));
+            huds.forEach((id, hud) -> copies.put(id, copyHud(hud)));
             return Map.copyOf(copies);
         }
 
         public UiDocument screen(ResourceLocation id) {
             UiDocument document = screens.get(id);
             return document == null ? null : document.copy();
+        }
+
+        public Set<ResourceLocation> screenIds() {
+            return screens.keySet();
+        }
+
+        public Set<ResourceLocation> hudIds() {
+            return huds.keySet();
+        }
+
+        public boolean hasScreen(ResourceLocation id) {
+            return id != null && screens.containsKey(id);
+        }
+
+        public boolean hasHud(ResourceLocation id) {
+            return id != null && huds.containsKey(id);
+        }
+
+        public UiResourceManager.HudDocument hud(ResourceLocation id) {
+            return id == null ? null : copyHud(huds.get(id));
+        }
+
+        public UiResourceManager.HudMetadata hudMetadata(ResourceLocation id) {
+            UiResourceManager.HudDocument hud = id == null ? null : huds.get(id);
+            return hud == null ? null : new UiResourceManager.HudMetadata(hud.testOnly(), hud.testGroup());
+        }
+
+        public HudSources hudSources(Set<String> enabledTestGroups) {
+            Map<String, ResourceLocation> owners = new LinkedHashMap<>();
+            List<Map.Entry<ResourceLocation, UiResourceManager.HudDocument>> documents = new ArrayList<>();
+            for (var entry : huds.entrySet().stream().sorted(Comparator.comparing(value -> value.getKey().toString())).toList()) {
+                ResourceLocation source = entry.getKey();
+                UiResourceManager.HudDocument hud = entry.getValue();
+                UiDocument document = hud.entity();
+                for (int index = 0; index < document.entities.size(); index++) {
+                    UiDocument.WidgetDefinition widget = document.entities.get(index);
+                    try {
+                        String rawId = widget.id.isBlank() ? widget.type.getPath().replace('/', '_') + "_" + index : widget.id;
+                        owners.putIfAbsent(WidgetIds.id(rawId, document.namespace), source);
+                    } catch (IllegalArgumentException ignored) {
+                    }
+                }
+                if (!hud.testOnly() || enabledTestGroups.contains(hud.testGroup())) {
+                    documents.add(Map.entry(source, copyHud(hud)));
+                }
+            }
+            return new HudSources(owners, documents);
+        }
+
+        public JsonArray hudAnimationsForWidget(String widgetId) {
+            for (UiResourceManager.HudDocument hud : huds.values()) {
+                for (UiDocument.WidgetDefinition widget : hud.entity().entities) {
+                    if (widgetId.equals(widget.id)) {
+                        return hud.entity().animations.deepCopy();
+                    }
+                }
+            }
+            return new JsonArray();
+        }
+
+        private static UiResourceManager.HudDocument copyHud(UiResourceManager.HudDocument hud) {
+            return hud == null ? null : new UiResourceManager.HudDocument(hud.entity().copy(), hud.testOnly(), hud.testGroup());
         }
     }
 

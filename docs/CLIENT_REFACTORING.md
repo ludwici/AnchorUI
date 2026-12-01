@@ -41,6 +41,10 @@ Screen and HUD lifecycle, preview rendering, persisted positions, vanilla anchor
 - Inspect per-frame calls to HUD document lookup and layout caches; profile before/after with representative HUDs and dynamic template lists. Do not claim performance gains from splitting files alone.
 - Avoid premature rewrites of working layout/condition/animation engines. Refactor in separately testable commits on both loaders.
 
+### Implemented targeted resource access
+
+Screen/HUD ID sets and existence checks no longer copy documents. Targeted HUD reads copy only one document; metadata reads do not copy JSON. HUD rebuild selects only enabled documents while preserving ownership of widgets in disabled HUDs. Animation inspection copies only the relevant animation array. Screen template expansion shares one defensive export per rebuild. Snapshot and revision are published together. Bulk document access still returns isolated copies. Existing layout caches and the public JSON format are unchanged. No measured FPS or allocation improvement is claimed without profiling.
+
 ## Acceptance
 
 Build and JUnit pass on both branches; demo resources remain optional; no changes to JSON semantics, public extension contracts, editor appearance, persisted overrides or runtime event ordering unless separately approved. In-game testing is required for visual and mouse/keyboard behavior.

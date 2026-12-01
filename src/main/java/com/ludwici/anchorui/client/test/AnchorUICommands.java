@@ -79,7 +79,7 @@ public final class AnchorUICommands {
         var screens = Commands.literal("screen");
         var openScreen = Commands.literal("open");
         openScreen.then(Commands.argument("id", StringArgumentType.greedyString()).suggests((context, builder) -> {
-            UiResourceManager.INSTANCE.getData().keySet().stream().filter(id -> id.getPath().startsWith("screens/")).map(ScreenIds::display).sorted().forEach(builder::suggest);
+            UiResourceManager.INSTANCE.getScreenIds().stream().filter(id -> id.getPath().startsWith("screens/")).map(ScreenIds::display).sorted().forEach(builder::suggest);
             return builder.buildFuture();
         }).executes(context -> queueScreen(StringArgumentType.getString(context, "id"))));
         screens.then(openScreen);
@@ -147,7 +147,7 @@ public final class AnchorUICommands {
 
     private static int queueHudEditor(String rawId) {
         ResourceLocation id = UserUiStorage.resolve(UserUiStorage.Kind.HUD, rawId);
-        if (id == null || !UiResourceManager.INSTANCE.getHudDocuments().containsKey(id)) {
+        if (id == null || !UiResourceManager.INSTANCE.hasHud(id)) {
             notifyPlayer("Anchor UI: HUD '" + rawId + "' was not found");
             return 0;
         }
@@ -177,8 +177,8 @@ public final class AnchorUICommands {
             return 0;
         }
         boolean registered = kind == UserUiStorage.Kind.HUD
-                ? UiResourceManager.INSTANCE.getHudDocuments().containsKey(id)
-                : UiResourceManager.INSTANCE.getData().containsKey(id);
+                ? UiResourceManager.INSTANCE.hasHud(id)
+                : UiResourceManager.INSTANCE.hasScreen(id);
         if (registered || UserUiStorage.exists(kind, id)) {
             notifyPlayer("Anchor UI: " + kind.name().toLowerCase(Locale.ROOT) + " '" + UserUiStorage.display(kind, id) + "' already exists");
             return 0;
@@ -187,8 +187,8 @@ public final class AnchorUICommands {
             UserUiStorage.create(kind, id);
             UiResourceManager.INSTANCE.refreshUserDocuments();
             registered = kind == UserUiStorage.Kind.HUD
-                    ? UiResourceManager.INSTANCE.getHudDocuments().containsKey(id)
-                    : UiResourceManager.INSTANCE.getData().containsKey(id);
+                    ? UiResourceManager.INSTANCE.hasHud(id)
+                    : UiResourceManager.INSTANCE.hasScreen(id);
             if (!registered) {
                 UserUiStorage.delete(kind, id);
                 UiResourceManager.INSTANCE.refreshUserDocuments();
@@ -241,7 +241,7 @@ public final class AnchorUICommands {
     private static int listUi(UserUiStorage.Kind kind) {
         var ids = kind == UserUiStorage.Kind.HUD
                 ? AnchorHudManager.INSTANCE.getAvailableHuds()
-                : UiResourceManager.INSTANCE.getData().keySet().stream().filter(id -> id.getPath().startsWith("screens/")).sorted(Comparator.comparing(ResourceLocation::toString)).toList();
+                : UiResourceManager.INSTANCE.getScreenIds().stream().filter(id -> id.getPath().startsWith("screens/")).sorted(Comparator.comparing(ResourceLocation::toString)).toList();
         notifyPlayer("Anchor UI: " + ids.size() + " " + (kind == UserUiStorage.Kind.HUD ? "HUD(s)" : "Screen(s)"));
         for (ResourceLocation id : ids) {
             notifyPlayer(" - " + UserUiStorage.display(kind, id) + (UserUiStorage.exists(kind, id) ? " (local)" : " (resource pack)"));

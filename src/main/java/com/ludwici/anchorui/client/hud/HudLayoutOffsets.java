@@ -38,7 +38,29 @@ public final class HudLayoutOffsets {
     private final Map<String, AnchorOverride> anchors = new LinkedHashMap<>();
     private final Map<String, List<PositionElement.Constraint>> anchorLists = new LinkedHashMap<>();
     private final Map<String, String> containerParents = new LinkedHashMap<>();
-    private final Set<String> hidden = new TreeSet<>();
+    public enum Visibility {
+        DEFAULT("Default"), VISIBLE("Visible"), HIDDEN("Hidden");
+
+        private final String label;
+
+        Visibility(String label) {
+            this.label = label;
+        }
+
+        public String label() {
+            return label;
+        }
+
+        public Visibility next() {
+            return values()[(ordinal() + 1) % values().length];
+        }
+
+        public boolean resolve(boolean sourceVisible) {
+            return this == DEFAULT ? sourceVisible : this == VISIBLE;
+        }
+    }
+
+    private final Map<String, Visibility> visibility = new LinkedHashMap<>();
     private final Map<String, JsonObject> componentSettings = new LinkedHashMap<>();
     private final Map<String, JsonObject> createdWidgets = new LinkedHashMap<>();
 
@@ -118,7 +140,20 @@ public final class HudLayoutOffsets {
     }
 
     public boolean isHidden(String id) {
-        return hidden.contains(id);
+        return visibility(id) == Visibility.HIDDEN;
+    }
+
+    public Visibility visibility(String id) {
+        return visibility.getOrDefault(WidgetIds.id(id, "anchorui"), Visibility.DEFAULT);
+    }
+
+    public void setVisibility(String id, Visibility value) {
+        String qualified = WidgetIds.id(id, "anchorui");
+        if (value == Visibility.DEFAULT) {
+            visibility.remove(qualified);
+        } else {
+            visibility.put(qualified, value);
+        }
     }
 
     public String containerParent(String id, String sourceParent) {
@@ -313,12 +348,7 @@ public final class HudLayoutOffsets {
     }
 
     public void setHidden(String id, boolean value) {
-        String qualified = WidgetIds.id(id, "anchorui");
-        if (value) {
-            hidden.add(qualified);
-        } else {
-            hidden.remove(qualified);
-        }
+        setVisibility(id, value ? Visibility.HIDDEN : Visibility.DEFAULT);
     }
 
     public void reset(String id) {
@@ -326,7 +356,7 @@ public final class HudLayoutOffsets {
         anchors.remove(id);
         anchorLists.remove(id);
         containerParents.remove(id);
-        hidden.remove(id);
+        visibility.remove(id);
         componentSettings.remove(id);
     }
 
@@ -336,7 +366,7 @@ public final class HudLayoutOffsets {
         anchors.clear();
         anchorLists.clear();
         containerParents.clear();
-        hidden.clear();
+        visibility.clear();
         componentSettings.clear();
     }
 
@@ -350,7 +380,7 @@ public final class HudLayoutOffsets {
         result.anchors.putAll(anchors);
         result.anchorLists.putAll(anchorLists);
         result.containerParents.putAll(containerParents);
-        result.hidden.addAll(hidden);
+        result.visibility.putAll(visibility);
         for (var entry : createdWidgets.entrySet()) {
             result.createdWidgets.put(entry.getKey(), entry.getValue().deepCopy());
         }
@@ -376,8 +406,8 @@ public final class HudLayoutOffsets {
             if (containerParents.containsKey(id)) {
                 result.containerParents.put(id, containerParents.get(id));
             }
-            if (hidden.contains(id)) {
-                result.hidden.add(id);
+            if (visibility.containsKey(id)) {
+                result.visibility.put(id, visibility.get(id));
             }
             if (componentSettings.containsKey(id)) {
                 result.componentSettings.put(id, componentSettings.get(id).deepCopy());
@@ -395,7 +425,7 @@ public final class HudLayoutOffsets {
         anchors.putAll(other.anchors);
         anchorLists.putAll(other.anchorLists);
         containerParents.putAll(other.containerParents);
-        hidden.addAll(other.hidden);
+        visibility.putAll(other.visibility);
         for (var entry : other.componentSettings.entrySet()) {
             componentSettings.put(entry.getKey(), entry.getValue().deepCopy());
         }
@@ -409,7 +439,7 @@ public final class HudLayoutOffsets {
         ids.addAll(anchors.keySet());
         ids.addAll(anchorLists.keySet());
         ids.addAll(containerParents.keySet());
-        ids.addAll(hidden);
+        ids.addAll(visibility.keySet());
         ids.addAll(componentSettings.keySet());
         ids.addAll(createdWidgets.keySet());
         return Collections.unmodifiableSet(ids);
@@ -421,7 +451,7 @@ public final class HudLayoutOffsets {
 
     public boolean sameAs(HudLayoutOffsets other) {
         return offsets.equals(other.offsets) && anchors.equals(other.anchors) && anchorLists.equals(other.anchorLists)
-                && containerParents.equals(other.containerParents) && hidden.equals(other.hidden)
+                && containerParents.equals(other.containerParents) && visibility.equals(other.visibility)
                 && componentSettings.equals(other.componentSettings) && createdWidgets.equals(other.createdWidgets);
     }
 
@@ -434,7 +464,7 @@ public final class HudLayoutOffsets {
         ids.addAll(anchors.keySet());
         ids.addAll(anchorLists.keySet());
         ids.addAll(containerParents.keySet());
-        ids.addAll(hidden);
+        ids.addAll(visibility.keySet());
         ids.addAll(componentSettings.keySet());
         for (String id : ids) {
             JsonObject value = new JsonObject();
@@ -468,8 +498,8 @@ public final class HudLayoutOffsets {
             if (containerParent != null) {
                 value.addProperty("containerParent", containerParent);
             }
-            if (hidden.contains(id)) {
-                value.addProperty("hidden", true);
+            if (visibility.containsKey(id)) {
+                value.addProperty("hidden", visibility.get(id) == Visibility.HIDDEN);
             }
             JsonObject component = componentSettings.get(id);
             if (component != null) {
@@ -533,7 +563,7 @@ public final class HudLayoutOffsets {
                 result.setContainerParent(id, value.get("containerParent").getAsString());
             }
             if (value.has("hidden")) {
-                result.setHidden(id, value.get("hidden").getAsBoolean());
+                result.setVisibility(id, value.get("hidden").getAsBoolean() ? Visibility.HIDDEN : Visibility.VISIBLE);
             }
             if (value.has("animations")) {
                 if (!value.get("animations").isJsonArray()) {

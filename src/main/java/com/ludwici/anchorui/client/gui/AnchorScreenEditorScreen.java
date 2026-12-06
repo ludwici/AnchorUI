@@ -317,7 +317,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         reset.active = hasSelection;
         parent.active = hasSelection;
         deleteWidget.active = hasSelection && target.editorIsCreatedWidget(selected.id());
-        hide.setMessage(Component.literal(hasSelection && selected.hiddenByUser() ? "Show" : "Hide"));
+        hide.setMessage(Component.literal(hasSelection ? selected.visibilityOverride().label() : "Visibility"));
         parent.setMessage(Component.literal(pickingParent ? "Pick target..." : "Parent"));
         for (Button button : controls) {
             button.visible = !compact && !inspectorCollapsed;
@@ -458,7 +458,7 @@ public final class AnchorScreenEditorScreen extends Screen {
 
     private void toggleHidden() {
         if (selected != null) {
-            target.editorHidden(selected.id(), !selected.hiddenByUser());
+            target.editorVisibility(selected.id(), selected.visibilityOverride().next());
             refreshSelection();
         }
     }
@@ -719,12 +719,12 @@ public final class AnchorScreenEditorScreen extends Screen {
                 appendInspectorLine(lines, "screen: " + bounds.x() + ", " + bounds.y(), 0xFFE5EEF5, null, false);
                 appendInspectorLine(lines, "size: " + bounds.width() + " x " + bounds.height(), 0xFFE5EEF5, null, false);
                 appendProperty(lines, "user offset: " + selected.offset().x() + ", " + selected.offset().y(), AnchorHudManager.EditableProperty.OFFSET);
-                EditorInspectorRows.action(lines, font, inspectorWidth, inspectorSections, "toggle_visibility", "Visible (user): " + (selected.hiddenByUser() ? "[ ]" : "[x]"));
+                EditorInspectorRows.action(lines, font, inspectorWidth, inspectorSections, "toggle_visibility", "Visibility: " + selected.visibilityOverride().label() + " >");
                 if (!selected.visible()) {
                     appendInspectorLine(lines, target.editorVisibilityReason(selected.id()), 0xFF96AEBE, null, false);
                     appendInspectorLine(lines, "Details: More > SOURCE JSON; parent in Widgets.", 0xFF96AEBE, null, false);
                 }
-                if (selected.hiddenByUser()) {
+                if (selected.visibilityOverride() != HudLayoutOffsets.Visibility.DEFAULT) {
                     appendProperty(lines, "Reset visibility override", AnchorHudManager.EditableProperty.VISIBILITY);
                 }
             }

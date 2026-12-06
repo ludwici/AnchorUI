@@ -91,14 +91,14 @@ public class AnchorScreen extends Screen implements UiStateHost {
         return uiState;
     }
 
-    public record EditorHandle(String id, AnchorLayout.Bounds bounds, String relativeTo, ElementAnchor point, ElementAnchor anchor, HudLayoutOffsets.Offset offset, boolean visible, boolean hiddenByUser, String defaultParent, ElementAnchor defaultPoint, ElementAnchor defaultAnchor) {
+    public record EditorHandle(String id, AnchorLayout.Bounds bounds, String relativeTo, ElementAnchor point, ElementAnchor anchor, HudLayoutOffsets.Offset offset, boolean visible, HudLayoutOffsets.Visibility visibilityOverride, String defaultParent, ElementAnchor defaultPoint, ElementAnchor defaultAnchor) {
         public boolean isModified(AnchorHudManager.EditableProperty property) {
             return switch (property) {
                 case OFFSET -> !offset.equals(HudLayoutOffsets.Offset.ZERO);
                 case PARENT -> !relativeTo.equals(defaultParent);
                 case POINT -> point != defaultPoint;
                 case ANCHOR -> anchor != defaultAnchor;
-                case VISIBILITY -> hiddenByUser;
+                case VISIBILITY -> visibilityOverride != HudLayoutOffsets.Visibility.DEFAULT;
             };
         }
     }
@@ -286,7 +286,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
             ElementAnchor point = override == null ? p.point : override.point();
             ElementAnchor anchor = override == null ? p.anchor : override.anchor();
             WidgetTransforms.Transform transform = layout.transform(placed.id());
-            handles.add(new EditorHandle(placed.id(), transform.physical(bounds), parent, point, anchor, offsets.get(placed.id()), placed.widget().visible, offsets.isHidden(placed.id()), p.relativeTo, p.point, p.anchor));
+            handles.add(new EditorHandle(placed.id(), transform.physical(bounds), parent, point, anchor, offsets.get(placed.id()), placed.widget().visible, offsets.visibility(placed.id()), p.relativeTo, p.point, p.anchor));
         }
         return List.copyOf(handles);
     }
@@ -320,12 +320,12 @@ public class AnchorScreen extends Screen implements UiStateHost {
         return useCandidate(candidate);
     }
 
-    public boolean editorHidden(String id, boolean hidden) {
+    public boolean editorVisibility(String id, HudLayoutOffsets.Visibility visibility) {
         if (editorSession.editing() == null || !layout.bounds().containsKey(id)) {
             return false;
         }
         HudLayoutOffsets candidate = editorSession.editing().copy();
-        candidate.setHidden(id, hidden);
+        candidate.setVisibility(id, visibility);
         return useCandidate(candidate);
     }
 
@@ -635,7 +635,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
         }
         return switch (property) {
             case OFFSET -> editorOffset(id, 0, 0);
-            case VISIBILITY -> editorHidden(id, false);
+            case VISIBILITY -> editorVisibility(id, HudLayoutOffsets.Visibility.DEFAULT);
             case PARENT -> editorRestoreParent(id, current);
             case POINT -> editorAnchor(id, current.relativeTo(), current.defaultPoint(), current.anchor());
             case ANCHOR -> editorAnchor(id, current.relativeTo(), current.point(), current.defaultAnchor());

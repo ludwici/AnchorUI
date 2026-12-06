@@ -57,7 +57,7 @@ public class ResourcePackStarterTest {
         }
         assertTrue(Files.isRegularFile(DEMOS.resolve("assets/anchorui/anchorui/hud/hud1.json")));
         assertFalse(Files.exists(Path.of("src/main/resources/assets/anchorui/anchorui/hud")));
-        assertTrue(Files.isRegularFile(DEMOS.resolve("assets/anchorui/anchorui/test/scenes/scene14.json")));
+        assertTrue(Files.isRegularFile(DEMOS.resolve("assets/anchorui/anchorui/test/scenes/scene15.json")));
         assertFalse(Files.exists(Path.of("src/main/resources/assets/anchorui/anchorui/test")));
         assertFalse(Files.exists(Path.of("src/main/resources/assets/anchorui/anchorui/screens")));
     }
@@ -86,7 +86,7 @@ public class ResourcePackStarterTest {
             }
         }
         var compiled = UiResourceCompiler.compile(resources);
-        assertEquals(39, compiled.screens().size());
+        assertEquals(40, compiled.screens().size());
         assertEquals(7, compiled.huds().size());
         assertTrue(compiled.issues().isEmpty(), () -> compiled.issues().toString());
     }

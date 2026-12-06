@@ -4,7 +4,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.ludwici.anchorui.api.layout.AnchorLayout;
 import com.ludwici.anchorui.api.style.PositionElement;
-import com.ludwici.anchorui.api.style.ElementAnchor;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStreamReader;
@@ -38,12 +37,7 @@ public class TestSceneLayoutTest {
             int width = size == null ? 0 : size.get("width").getAsInt();
             int height = size == null ? 0 : size.get("height").getAsInt();
             JsonObject position = element.getAsJsonObject("position");
-            var point = ElementAnchor.fromString(position.get("point").getAsString());
-            var anchor = ElementAnchor.fromString(position.get("anchor").getAsString());
-            String relativeTo = position.get("relativeTo").getAsString();
-            int x = position.get("x").getAsInt();
-            int y = position.get("y").getAsInt();
-            result.add(new AnchorLayout.Frame(element.get("id").getAsString(), new PositionElement(point, anchor, relativeTo, x, y), width, height));
+            result.add(new AnchorLayout.Frame(element.get("id").getAsString(), new PositionElement(position == null ? new JsonObject() : position), width, height));
         }
         return result;
     }

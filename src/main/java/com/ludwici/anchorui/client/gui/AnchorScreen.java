@@ -260,6 +260,15 @@ public class AnchorScreen extends Screen implements UiStateHost {
         return List.of();
     }
 
+    public String editorVisibilityReason(String id) {
+        for (ScreenWidget placed : widgets.placed()) {
+            if (placed.id().equals(id)) {
+                return WidgetVisibility.reason(placed, currentScreenOffsets());
+            }
+        }
+        return "Widget unavailable";
+    }
+
     public List<EditorHandle> editorHandles() {
         List<EditorHandle> handles = new ArrayList<>();
         HudLayoutOffsets offsets = currentScreenOffsets();

@@ -17,6 +17,7 @@ import com.ludwici.anchorui.client.gui.editor.WidgetListPanel;
 import com.ludwici.anchorui.api.layout.ContainerScroll;
 import com.ludwici.anchorui.api.layout.WidgetTransforms;
 import com.ludwici.anchorui.api.style.ElementAnchor;
+import com.ludwici.anchorui.client.layout.WidgetVisibility;
 import com.ludwici.anchorui.api.style.PositionElement;
 import com.ludwici.anchorui.client.UiResourceManager;
 import com.ludwici.anchorui.client.UserUiStorage;
@@ -788,6 +789,15 @@ public final class AnchorHudManager {
             }
         }
         return List.of();
+    }
+
+    public String getVisibilityReason(String id) {
+        for (HudWidget placed : widgetManager.placed()) {
+            if (placed.id().equals(id)) {
+                return WidgetVisibility.reason(placed, currentOffsets());
+            }
+        }
+        return "Widget unavailable";
     }
 
     public List<HudHandle> getHandles() {

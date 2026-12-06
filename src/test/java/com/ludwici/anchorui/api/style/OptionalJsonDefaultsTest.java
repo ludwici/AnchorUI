@@ -51,6 +51,21 @@ public class OptionalJsonDefaultsTest {
     }
 
     @Test
+    public void localizedTextUsesAnOptionalEmptyFallback() {
+        JsonObject value = json("""
+                {"key":"anchorui.test.missing_translation_qa"}
+                """);
+        assertEquals("", BoundText.parse(value).get(null));
+        value.addProperty("fallback", "Test");
+        assertEquals("Test", BoundText.parse(value).get(null));
+        JsonObject widget = json("""
+                {"type":"anchorui:button"}
+                """);
+        widget.add("text", value);
+        assertEquals("Test", new UiDocument.WidgetDefinition(widget).text);
+    }
+
+    @Test
     public void eachCoordinateDefaultsIndependentlyToZero() {
         PositionElement neither = new PositionElement(new JsonObject());
         assertEquals(0, neither.x);

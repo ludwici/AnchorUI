@@ -890,6 +890,14 @@ public final class AnchorHudEditorScreen extends Screen {
                     }
                     EditorInspectorRows.source(lines, font, panelWidth, inspectorSections, sourceJson);
                 }
+                appendSection(lines, "current_json", "CURRENT JSON (read only)");
+                if (inspectorSections.expanded("current_json")) {
+                    String parent = manager.getStructuralParent(active.id());
+                    if (!"(none)".equals(parent)) {
+                        EditorInspectorRows.append(lines, font, panelWidth, "Paste in children of " + parent, 0xFF96AEBE, null, false);
+                    }
+                    EditorInspectorRows.json(lines, font, panelWidth, inspectorSections, "copy_current_json", EditorInspectorRows.sourceJson(manager.getCurrentWidgetSettings(active.id())));
+                }
             }
         }
         return lines;
@@ -1053,6 +1061,11 @@ public final class AnchorHudEditorScreen extends Screen {
             }
             if (selected != null && insideInspector(mouseX, mouseY)) {
                 String section = inspectorSections.headerAt(mouseY, inspectorTop(), inspectorBottom(), inspector.offset(), INSPECTOR_LINE_HEIGHT);
+                if ("copy_current_json".equals(section) && selected != null) {
+                    minecraft.keyboardHandler.setClipboard(EditorInspectorRows.sourceJson(manager.getCurrentWidgetSettings(selected)));
+                    status = "Current JSON copied";
+                    return true;
+                }
                 if ("copy_source".equals(section)) {
                     minecraft.keyboardHandler.setClipboard(sourceJson);
                     status = "JSON copied";

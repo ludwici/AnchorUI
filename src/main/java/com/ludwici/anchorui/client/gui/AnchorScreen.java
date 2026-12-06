@@ -2,6 +2,7 @@ package com.ludwici.anchorui.client.gui;
 
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.ludwici.anchorui.client.gui.editor.EditorCurrentJson;
 import com.google.gson.JsonArray;
 import com.ludwici.anchorui.client.gui.editor.AnimationInspectorControls;
 import com.ludwici.anchorui.api.action.UiEventBindings;
@@ -419,6 +420,15 @@ public class AnchorScreen extends Screen implements UiStateHost {
         candidate.set(id, 0, 0);
         candidate.clearSettingOverride(id, "layoutItem", "enabled");
         return useCandidate(candidate);
+    }
+
+    public JsonObject editorCurrentSettings(String id) {
+        for (ScreenWidget placed : widgets.placed()) {
+            if (placed.id().equals(id)) {
+                return EditorCurrentJson.export(placed, widgets.placed(), widgets.registry(), currentScreenOffsets());
+            }
+        }
+        return editorSourceSettings(id);
     }
 
     public JsonObject editorSourceSettings(String id) {

@@ -219,7 +219,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         int y = panelTop;
         add(x + 7, y + 27, 100, "+ Add widget", button -> openCreateWidgetMenu());
         deleteWidget = add(x + 114, y + 27, 100, "Delete", button -> deleteCreatedWidget());
-        hide = add(x + 7, y + 47, 65, "Hide", button -> toggleHidden());
+        hide = add(x + 7, y + 47, 65, "Hide", button -> openVisibility(button.getX(), button.getY(), button.getWidth(), button.getHeight()));
         parent = add(x + 77, y + 47, 65, "Parent", button -> pickParent());
         reset = add(x + 147, y + 47, 65, "Reset", button -> reset());
         add(x + 7, y + 100, 100, "Save", button -> save());
@@ -456,11 +456,15 @@ public final class AnchorScreenEditorScreen extends Screen {
         minecraft.setScreen(target);
     }
 
-    private void toggleHidden() {
-        if (selected != null) {
-            target.editorVisibility(selected.id(), selected.visibilityOverride().next());
-            refreshSelection();
+    private void openVisibility(int x, int y, int buttonWidth, int buttonHeight) {
+        if (selected == null) {
+            return;
         }
+        String id = selected.id();
+        editorDropdown.open(x, y, buttonWidth, buttonHeight, width, height, HudLayoutOffsets.Visibility.labels(), selected.visibilityOverride().label(), value -> {
+            target.editorVisibility(id, HudLayoutOffsets.Visibility.fromLabel(value));
+            refreshSelection();
+        });
     }
 
     private void reset() {
@@ -719,7 +723,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                 appendInspectorLine(lines, "screen: " + bounds.x() + ", " + bounds.y(), 0xFFE5EEF5, null, false);
                 appendInspectorLine(lines, "size: " + bounds.width() + " x " + bounds.height(), 0xFFE5EEF5, null, false);
                 appendProperty(lines, "user offset: " + selected.offset().x() + ", " + selected.offset().y(), AnchorHudManager.EditableProperty.OFFSET);
-                EditorInspectorRows.action(lines, font, inspectorWidth, inspectorSections, "toggle_visibility", "Visibility: " + selected.visibilityOverride().label() + " >");
+                EditorInspectorRows.action(lines, font, inspectorWidth, inspectorSections, "toggle_visibility", "Visibility: " + selected.visibilityOverride().label() + " ▼");
                 if (!selected.visible()) {
                     appendInspectorLine(lines, target.editorVisibilityReason(selected.id()), 0xFF96AEBE, null, false);
                     appendInspectorLine(lines, "Details: More > SOURCE JSON; parent in Widgets.", 0xFF96AEBE, null, false);
@@ -929,7 +933,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                     return true;
                 }
                 if ("toggle_visibility".equals(section)) {
-                    toggleHidden();
+                    openVisibility((int) mouseX, (int) mouseY, 130, INSPECTOR_LINE_HEIGHT);
                     return true;
                 }
                 if (section != null) {

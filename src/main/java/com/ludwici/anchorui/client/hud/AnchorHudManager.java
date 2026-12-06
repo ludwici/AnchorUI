@@ -145,11 +145,15 @@ public final class AnchorHudManager {
         relayout(null);
     }
 
-    public void togglePreviewHidden(String id) {
+    public HudLayoutOffsets.Visibility getVisibilityOverride(String id) {
+        return currentOffsets().visibility(id);
+    }
+
+    public void setPreviewVisibility(String id, HudLayoutOffsets.Visibility value) {
         if (editorSession.editing() == null || !isCustomWidget(id)) {
             return;
         }
-        editorSession.editing().setVisibility(id, editorSession.editing().visibility(id).next());
+        editorSession.editing().setVisibility(id, value);
         layout.applyVisibility(widgetManager.placed(), currentOffsets());
     }
 

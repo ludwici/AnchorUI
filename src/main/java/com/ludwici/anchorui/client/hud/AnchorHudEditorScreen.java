@@ -255,12 +255,7 @@ public final class AnchorHudEditorScreen extends Screen {
 
         addControl(Button.builder(Component.literal("+ Add widget"), button -> openCreateWidgetMenu()).bounds(left, actionsY, halfWidth, BUTTON_HEIGHT).build());
         deleteWidgetButton = addControl(Button.builder(Component.literal("Delete"), button -> deleteCreatedWidget()).bounds(right, actionsY, halfWidth, BUTTON_HEIGHT).build());
-        hideButton = addControl(Button.builder(Component.literal("Hide"), button -> {
-            if (selected != null) {
-                manager.togglePreviewHidden(selected);
-                status = "Visibility changed";
-            }
-        }).bounds(left, actionsY + BUTTON_STEP, halfWidth, BUTTON_HEIGHT).build());
+        hideButton = addControl(Button.builder(Component.literal("Visibility"), button -> openVisibility(button.getX(), button.getY(), button.getWidth(), button.getHeight())).bounds(left, actionsY + BUTTON_STEP, halfWidth, BUTTON_HEIGHT).build());
         parentButton = addControl(Button.builder(Component.literal("Parent"), button -> {
             if (selected != null) {
                 editorDropdown.close();
@@ -321,6 +316,17 @@ public final class AnchorHudEditorScreen extends Screen {
         String id = selected;
         AppearanceInspectorControls.Control control = hitbox.control();
         editorDropdown.open(hitbox.x() - 106, hitbox.y(), EditorInspectorButton.SIZE, RESET_SIZE, width, height, control.field().choices(), control.value(), value -> propertyController.setAppearance(id, control, value));
+    }
+
+    private void openVisibility(int x, int y, int buttonWidth, int buttonHeight) {
+        if (selected == null) {
+            return;
+        }
+        String id = selected;
+        editorDropdown.open(x, y, buttonWidth, buttonHeight, width, height, HudLayoutOffsets.Visibility.labels(), manager.getVisibilityOverride(id).label(), value -> {
+            manager.setPreviewVisibility(id, HudLayoutOffsets.Visibility.fromLabel(value));
+            status = "";
+        });
     }
 
     private void chooseParentTarget(String id) {
@@ -780,7 +786,7 @@ public final class AnchorHudEditorScreen extends Screen {
                     appendLine(lines, "screen: " + bounds.x() + ", " + bounds.y(), 0xFFE5EEF5);
                     appendLine(lines, "size: " + bounds.width() + " x " + bounds.height(), 0xFFE5EEF5);
                     appendEditableLine(lines, "user offset: " + active.offset().x() + ", " + active.offset().y(), AnchorHudManager.EditableProperty.OFFSET, active);
-                    EditorInspectorRows.action(lines, font, panelWidth, inspectorSections, "toggle_visibility", "Visibility: " + active.visibilityOverride().label() + " >");
+                    EditorInspectorRows.action(lines, font, panelWidth, inspectorSections, "toggle_visibility", "Visibility: " + active.visibilityOverride().label() + " ▼");
                     if (!active.visible()) {
                         appendLine(lines, manager.getVisibilityReason(active.id()), 0xFF96AEBE);
                         appendLine(lines, "Details: More > SOURCE JSON; parent in Widgets.", 0xFF96AEBE);
@@ -1053,7 +1059,7 @@ public final class AnchorHudEditorScreen extends Screen {
                     return true;
                 }
                 if ("toggle_visibility".equals(section)) {
-                    manager.togglePreviewHidden(selected);
+                    openVisibility((int) mouseX, (int) mouseY, 130, INSPECTOR_LINE_HEIGHT);
                     return true;
                 }
                 if (section != null) {

@@ -51,8 +51,17 @@ public final class HudLayoutOffsets {
             return label;
         }
 
-        public Visibility next() {
-            return values()[(ordinal() + 1) % values().length];
+        public static List<String> labels() {
+            return List.of(DEFAULT.label, VISIBLE.label, HIDDEN.label);
+        }
+
+        public static Visibility fromLabel(String label) {
+            for (Visibility value : values()) {
+                if (value.label.equals(label)) {
+                    return value;
+                }
+            }
+            throw new IllegalArgumentException("Unknown visibility: " + label);
         }
 
         public boolean resolve(boolean sourceVisible) {

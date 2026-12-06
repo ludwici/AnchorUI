@@ -6,16 +6,14 @@
     {
       "type": "anchorui:text",
       "id": "anchorui:conditions_hud_title",
-      "text": "<b>CONDITIONS</b> | Lv {{anchorui:player.level}}",
+      "text": "<b>CONDITIONS: TRUE / FALSE</b>",
       "position": {
-        "point": "TOPRIGHT",
-        "anchor": "TOPRIGHT",
-        "relativeTo": "screen",
-        "x": -15,
-        "y": 50
+        "point": "TOPLEFT",
+        "x": 12,
+        "y": 55
       },
       "size": {
-        "width": 216,
+        "width": 236,
         "height": 24
       },
       "align": "center",
@@ -26,8 +24,20 @@
     },
     {
       "type": "anchorui:text",
+      "position": {
+        "point": "TOPLEFT",
+        "anchor": "BOTTOMLEFT",
+        "relativeTo": "anchorui:conditions_hud_title",
+        "y": 5
+      },
+      "size": {
+        "width": 236,
+        "height": 21
+      },
+      "align": "center",
+      "color": "#FFFFFF",
       "id": "anchorui:conditions_hud_sneak",
-      "text": "Sneaking OR creative",
+      "text": "Sneak OR creative: TRUE",
       "visibleWhen": {
         "any": [
           {
@@ -40,26 +50,60 @@
           }
         ]
       },
+      "background": {
+        "color": "DD356B45"
+      }
+    },
+    {
+      "type": "anchorui:text",
       "position": {
-        "point": "TOPRIGHT",
-        "anchor": "BOTTOMRIGHT",
+        "point": "TOPLEFT",
+        "anchor": "BOTTOMLEFT",
         "relativeTo": "anchorui:conditions_hud_title",
         "y": 5
       },
       "size": {
-        "width": 216,
-        "height": 20
+        "width": 236,
+        "height": 21
       },
       "align": "center",
-      "background": {
-        "color": "CC426D50"
+      "color": "#FFFFFF",
+      "id": "anchorui:conditions_hud_sneak_false",
+      "text": "Sneak OR creative: FALSE",
+      "visibleWhen": {
+        "not": {
+          "any": [
+            {
+              "bind": "anchorui:player.sneaking",
+              "fallback": false
+            },
+            {
+              "bind": "anchorui:player.creative",
+              "fallback": false
+            }
+          ]
+        }
       },
-      "color": "#FFFFFF"
+      "background": {
+        "color": "DD82434A"
+      }
     },
     {
       "type": "anchorui:text",
+      "position": {
+        "point": "TOPLEFT",
+        "anchor": "BOTTOMLEFT",
+        "relativeTo": "anchorui:conditions_hud_title",
+        "y": 30
+      },
+      "size": {
+        "width": 236,
+        "height": 21
+      },
+      "align": "center",
+      "color": "#FFFFFF",
       "id": "anchorui:conditions_hud_health",
-      "text": "HP above 10 and not sneaking",
+      "text": "HP > 10 AND NOT sneaking: TRUE",
       "visibleWhen": {
         "all": [
           {
@@ -79,26 +123,67 @@
           }
         ]
       },
-      "position": {
-        "point": "TOPRIGHT",
-        "anchor": "BOTTOMRIGHT",
-        "relativeTo": "anchorui:conditions_hud_sneak",
-        "y": 5
-      },
-      "size": {
-        "width": 216,
-        "height": 20
-      },
-      "align": "center",
       "background": {
-        "color": "CC35627A"
-      },
-      "color": "#FFFFFF"
+        "color": "DD356B45"
+      }
     },
     {
       "type": "anchorui:text",
+      "position": {
+        "point": "TOPLEFT",
+        "anchor": "BOTTOMLEFT",
+        "relativeTo": "anchorui:conditions_hud_title",
+        "y": 30
+      },
+      "size": {
+        "width": 236,
+        "height": 21
+      },
+      "align": "center",
+      "color": "#FFFFFF",
+      "id": "anchorui:conditions_hud_health_false",
+      "text": "HP > 10 AND NOT sneaking: FALSE",
+      "visibleWhen": {
+        "not": {
+          "all": [
+            {
+              "left": {
+                "bind": "anchorui:player.profile",
+                "path": "health",
+                "fallback": 0
+              },
+              "op": "gt",
+              "right": 10
+            },
+            {
+              "not": {
+                "bind": "anchorui:player.sneaking",
+                "fallback": false
+              }
+            }
+          ]
+        }
+      },
+      "background": {
+        "color": "DD82434A"
+      }
+    },
+    {
+      "type": "anchorui:text",
+      "position": {
+        "point": "TOPLEFT",
+        "anchor": "BOTTOMLEFT",
+        "relativeTo": "anchorui:conditions_hud_title",
+        "y": 55
+      },
+      "size": {
+        "width": 236,
+        "height": 21
+      },
+      "align": "center",
+      "color": "#FFFFFF",
       "id": "anchorui:conditions_hud_effects",
-      "text": "No effects: empty-list condition",
+      "text": "Effects list is empty: TRUE",
       "visibleWhen": {
         "left": {
           "bind": "anchorui:player.effects",
@@ -106,21 +191,38 @@
         },
         "op": "empty"
       },
+      "background": {
+        "color": "DD356B45"
+      }
+    },
+    {
+      "type": "anchorui:text",
       "position": {
-        "point": "TOPRIGHT",
-        "anchor": "BOTTOMRIGHT",
-        "relativeTo": "anchorui:conditions_hud_health",
-        "y": 5
+        "point": "TOPLEFT",
+        "anchor": "BOTTOMLEFT",
+        "relativeTo": "anchorui:conditions_hud_title",
+        "y": 55
       },
       "size": {
-        "width": 216,
-        "height": 20
+        "width": 236,
+        "height": 21
       },
       "align": "center",
-      "background": {
-        "color": "CC48556D"
+      "color": "#FFFFFF",
+      "id": "anchorui:conditions_hud_effects_false",
+      "text": "Effects list is empty: FALSE",
+      "visibleWhen": {
+        "not": {
+          "left": {
+            "bind": "anchorui:player.effects",
+            "fallback": []
+          },
+          "op": "empty"
+        }
       },
-      "color": "#FFFFFF"
+      "background": {
+        "color": "DD82434A"
+      }
     }
   ]
 }

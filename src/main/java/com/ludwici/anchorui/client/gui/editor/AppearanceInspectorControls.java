@@ -4,7 +4,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonParser;
-import com.ludwici.anchorui.api.binding.BoundText;
+import com.ludwici.anchorui.api.binding.DataBindingSpec;
+import com.google.gson.JsonParseException;
 import com.ludwici.anchorui.api.binding.LocalizedText;
 import com.ludwici.anchorui.api.widget.WidgetEditorRegistry;
 import com.ludwici.anchorui.client.hud.HudLayoutOffsets;
@@ -75,7 +76,22 @@ public final class AppearanceInspectorControls {
         if (value.isJsonPrimitive()) {
             return value.getAsString();
         }
-        return LocalizedText.isTranslation(value) ? "Key: " + value.getAsJsonObject().get("key").getAsString() : "Binding";
+        return LocalizedText.isTranslation(value) ? "Key: " + value.getAsJsonObject().get("key").getAsString() : value.toString();
+    }
+
+    public static JsonElement parseEditorValue(WidgetEditorRegistry.Field field, String value) {
+        if (isWidgetText(field) && value.stripLeading().startsWith("{")) {
+            JsonElement candidate;
+            try {
+                candidate = JsonParser.parseString(value);
+            } catch (JsonParseException exception) {
+                return parse(field, value);
+            }
+            if (isTextValue(candidate) && candidate.isJsonObject()) {
+                return validateStored(field, candidate);
+            }
+        }
+        return parse(field, value);
     }
 
     public static JsonElement parseEditorInput(Control control, String value) {
@@ -103,7 +119,7 @@ public final class AppearanceInspectorControls {
                 return result;
             }
             if (object.has("bind")) {
-                BoundText.parse(object);
+                DataBindingSpec.parse(object, new JsonPrimitive(""), DataBindingSpec.Kind.STRING);
                 return object.deepCopy();
             }
             throw new IllegalArgumentException("Expected text.key or text.bind");

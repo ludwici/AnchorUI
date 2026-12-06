@@ -16,7 +16,7 @@ Run after all six client refactoring stages, on Minecraft 1.21.1 **NeoForge and 
 - [ ] auto_scroll_demo: both scroll axes, nested clipping, scrollbar drag, wheel priority, edge limits and transformed clicks.
 - [ ] template_list_demo, template_grid_demo, template_java_demo: add/remove/reorder/change entries, stable keyed widgets, row events and parent references, scroll and focus retention after rebuild.
 - [ ] stage5_animation_demo: open/close, hover/state/custom triggers, animated size/opacity, hitboxes, hidden animation completion.
-- [ ] Run /anchorui test scene1 through scene14; compare with [TEST_SCENES.md](TEST_SCENES.md). Scenes 7, 8, 12 and 13 intentionally exercise error paths; verify diagnostic behavior rather than expecting clean scenes.
+- [ ] Run /anchorui test scene1 through scene15; compare with [TEST_SCENES.md](TEST_SCENES.md). Scenes 7, 8, 12 and 13 intentionally exercise error paths; verify diagnostic behavior rather than expecting clean scenes.
 
 ## HUD runtime (stages 2, 3 and 5)
 

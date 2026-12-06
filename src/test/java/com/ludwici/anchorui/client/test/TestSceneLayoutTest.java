@@ -44,7 +44,7 @@ public class TestSceneLayoutTest {
 
     @Test
     public void eachScenarioIsIncludedInResources() {
-        for (int i = 1; i <= 14; i++) {
+        for (int i = 1; i <= 15; i++) {
             assertTrue(resource(i).getAsJsonArray("entities").size() > 0);
         }
     }
@@ -65,6 +65,19 @@ public class TestSceneLayoutTest {
         List<AnchorLayout.Frame> customDefinitions = frames(11);
         assertEquals(customDefinitions.size() + 1, AnchorLayout.resolve(320, 240, customDefinitions).size());
         assertEquals(customDefinitions.size() + 1, AnchorLayout.resolve(854, 480, customDefinitions).size());
+    }
+
+    @Test
+    public void localizedSceneContainsLiteralTranslationAndFallbackCases() {
+        var entries = resource(15).getAsJsonArray("entities");
+        assertTrue(entries.get(1).getAsJsonObject().get("text").isJsonPrimitive());
+        assertTrue(entries.get(2).getAsJsonObject().getAsJsonObject("text").has("key"));
+        assertTrue(!entries.get(3).getAsJsonObject().getAsJsonObject("text").has("fallback"));
+        assertTrue(entries.get(4).getAsJsonObject().getAsJsonObject("text").has("fallback"));
+        assertTrue(!entries.get(5).getAsJsonObject().getAsJsonObject("text").has("fallback"));
+        assertEquals("anchorui:button", entries.get(6).getAsJsonObject().get("type").getAsString());
+        var definitions = frames(15);
+        assertEquals(definitions.size() + 1, AnchorLayout.resolve(320, 240, definitions).size());
     }
 
     @Test

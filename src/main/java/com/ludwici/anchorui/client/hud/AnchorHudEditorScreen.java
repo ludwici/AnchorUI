@@ -34,8 +34,6 @@ import com.ludwici.anchorui.client.gui.editor.AnchorInspectorRows;
 import com.ludwici.anchorui.client.gui.editor.AnchorInspectorControls;
 import com.ludwici.anchorui.client.gui.editor.EditorAnchorGuide;
 import com.ludwici.anchorui.client.UiResourceManager;
-import com.ludwici.anchorui.client.UserUiStorage;
-import net.minecraft.resources.ResourceLocation;
 import com.ludwici.anchorui.client.gui.editor.EditorInspectorButton;
 import com.ludwici.anchorui.client.gui.editor.EditorExitConfirmation;
 import com.ludwici.anchorui.client.gui.editor.EditorValueDialog;
@@ -65,7 +63,8 @@ public final class AnchorHudEditorScreen extends Screen {
     private static final int BUTTON_HEIGHT = 16;
     private static final int BUTTON_STEP = 19;
     private static final int FOOTER_HEIGHT = 63;
-    private static final int HEADER_HEIGHT = 55;
+    private static final int TABS_TOP = 22;
+    private static final int HEADER_HEIGHT = TABS_TOP + EditorInspectorTabs.height() + 3;
     private static final int INSPECTOR_LINE_HEIGHT = EditorInspector.LINE_HEIGHT;
     private static final float INSPECTOR_SCALE = EditorInspector.SCALE;
     private static final int RESET_SIZE = 11;
@@ -75,7 +74,7 @@ public final class AnchorHudEditorScreen extends Screen {
     private final Map<Integer, AnchorAction> anchorActions = new HashMap<>();
 
     private final AnchorHudManager manager = AnchorHudManager.INSTANCE;
-    private final WidgetListPanel widgetList = new WidgetListPanel("anchorui");
+    private final WidgetListPanel widgetList = new WidgetListPanel(null);
     private List<AnchorHudManager.HudHandle> frameHandles = List.of();
     private List<VanillaHudGeometry.Reference> frameVanillaHandles = List.of();
     private List<WidgetListPanel.Entry> frameEntries = List.of();
@@ -183,7 +182,6 @@ public final class AnchorHudEditorScreen extends Screen {
     private Button deleteWidgetButton;
     private Button hideButton;
     private Button parentButton;
-    private Button demoButton;
     private Button vanillaButton;
 
     public AnchorHudEditorScreen() {
@@ -203,7 +201,6 @@ public final class AnchorHudEditorScreen extends Screen {
         widgetList.resize(width, height);
         if (!editorStarted) {
             manager.beginEditing();
-            manager.selectDefaultHud();
             editorStarted = true;
             panelWidth = Math.min(PANEL_WIDTH, Math.max(150, width - 116));
             panelHeight = Math.min(440, Math.max(155, height - 40));
@@ -231,19 +228,6 @@ public final class AnchorHudEditorScreen extends Screen {
         int right = left + halfWidth + 4;
         int actionsY = actionsTop();
 
-        demoButton = addControl(Button.builder(Component.literal("Demo"), button -> {
-            manager.setTestEnabled(!manager.isTestEnabled());
-            if (manager.isTestEnabled()) {
-                manager.setActiveUserHud(ResourceLocation.fromNamespaceAndPath("anchorui", "hud/hud1"));
-            } else if (ResourceLocation.fromNamespaceAndPath("anchorui", "hud/hud1").equals(manager.getActiveUserHud())) {
-                manager.setActiveUserHud(null);
-                manager.selectDefaultHud();
-            }
-            selectWidget(null);
-            choosingParent = false;
-            status = manager.isTestEnabled() ? "Demo HUD enabled" : "Demo HUD disabled";
-        }).bounds(panelX + panelWidth - 46, panelY + 3, 40, 16).build());
-
         vanillaButton = addControl(Button.builder(Component.literal("Vanilla"), button -> {
             vanillaViewMode = (vanillaViewMode + 1) % 3;
             status = switch (vanillaViewMode) {
@@ -251,7 +235,7 @@ public final class AnchorHudEditorScreen extends Screen {
                 case 1 -> "Vanilla: active HUD elements";
                 default -> "Vanilla: all 25 HUD references";
             };
-        }).bounds(panelX + panelWidth - 114, panelY + 3, 62, 16).build());
+        }).bounds(panelX + panelWidth - 68, panelY + 3, 62, 16).build());
 
         addControl(Button.builder(Component.literal("+ Add widget"), button -> openCreateWidgetMenu()).bounds(left, actionsY, halfWidth, BUTTON_HEIGHT).build());
         deleteWidgetButton = addControl(Button.builder(Component.literal("Delete"), button -> deleteCreatedWidget()).bounds(right, actionsY, halfWidth, BUTTON_HEIGHT).build());
@@ -419,10 +403,9 @@ public final class AnchorHudEditorScreen extends Screen {
         int half = (usable - 4) / 2;
         int third = (usable - 8) / 3;
         int top = actionsTop();
-        demoButton.setPosition(panelX + panelWidth - 46, panelY + 3);
-        vanillaButton.setPosition(panelX + panelWidth - 114, panelY + 3);
-        controls.get(2).setWidth(half);
-        controls.get(2).setPosition(left, top);
+        vanillaButton.setPosition(panelX + panelWidth - 68, panelY + 3);
+        controls.get(1).setWidth(half);
+        controls.get(1).setPosition(left, top);
         deleteWidgetButton.setWidth(usable - half - 4);
         deleteWidgetButton.setPosition(left + half + 4, top);
         hideButton.setWidth(third);
@@ -431,10 +414,10 @@ public final class AnchorHudEditorScreen extends Screen {
         parentButton.setPosition(left + third + 4, top + BUTTON_STEP);
         resetButton.setWidth(usable - (third + 4) * 2);
         resetButton.setPosition(left + (third + 4) * 2, top + BUTTON_STEP);
-        controls.get(7).setWidth(half);
-        controls.get(7).setPosition(left, top + BUTTON_STEP * 2);
-        controls.get(8).setWidth(usable - half - 4);
-        controls.get(8).setPosition(left + half + 4, top + BUTTON_STEP * 2);
+        controls.get(6).setWidth(half);
+        controls.get(6).setPosition(left, top + BUTTON_STEP * 2);
+        controls.get(7).setWidth(usable - half - 4);
+        controls.get(7).setPosition(left + half + 4, top + BUTTON_STEP * 2);
     }
 
     private void refreshFrameHandles() {
@@ -467,9 +450,6 @@ public final class AnchorHudEditorScreen extends Screen {
     }
 
     private void selectWidget(String id) {
-        if (id != null) {
-            manager.focusWidgetOwner(id);
-        }
         if (id == null || !id.equals(selected)) {
             editorDropdown.close();
             selected = id;
@@ -480,30 +460,11 @@ public final class AnchorHudEditorScreen extends Screen {
         }
     }
 
-    private void openHudPicker() {
-        List<String> choices = new ArrayList<>();
-        choices.add("(Unassigned HUD)");
-        for (ResourceLocation id : manager.getAvailableHuds()) {
-            choices.add(UserUiStorage.display(UserUiStorage.Kind.HUD, id));
-        }
-        ResourceLocation activeHud = manager.getActiveUserHud();
-        String current = activeHud == null ? "(Unassigned HUD)" : UserUiStorage.display(UserUiStorage.Kind.HUD, activeHud);
-        editorDropdown.open(panelX + 6, panelY + 20, panelWidth - 12, 13, width, height, choices, current, value -> {
-            ResourceLocation next = value.equals("(Unassigned HUD)") ? null : UserUiStorage.resolve(UserUiStorage.Kind.HUD, value);
-            manager.setActiveUserHud(next);
-            selectWidget(null);
-            choosingParent = false;
-            draggingWidget = false;
-            refreshFrameHandles();
-            status = next == null ? "Editing unassigned HUD widgets" : "Editing HUD " + value;
-        });
-    }
-
     private void openCreateWidgetMenu() {
         String parentId = selected != null && manager.isPreviewContainer(selected) ? selected : null;
         editorDropdown.open(panelX + 6, actionsTop(), panelWidth - 12, BUTTON_HEIGHT, width, height,
                 EditorWidgetCreation.types(), "", type -> {
-                    String id = manager.createPreviewWidget(type);
+                    String id = manager.createPreviewWidget(type, selected);
                     if (id == null) {
                         status = manager.getLastSaveError();
                         return;
@@ -648,12 +609,9 @@ public final class AnchorHudEditorScreen extends Screen {
                 graphics.fill(visiblePanelX(), panelY, visiblePanelX() + visiblePanelWidth(), panelY + visiblePanelHeight(), 0xFF121C29);
                 graphics.fill(visiblePanelX(), panelY, visiblePanelX() + visiblePanelWidth(), panelY + 20, 0xFF254057);
                 graphics.drawString(font, inspectorCollapsed ? "Inspector" : "HUD Editor", visiblePanelX() + 6, panelY + 6, 0xFFE5EEF5, false);
-                graphics.drawString(font, inspectorCollapsed ? "[+]" : "[-]", inspectorCollapsed ? visiblePanelX() + visiblePanelWidth() - 26 : panelX + panelWidth - 140, panelY + 6, 0xFFE5EEF5, false);
+                graphics.drawString(font, inspectorCollapsed ? "[+]" : "[-]", inspectorCollapsed ? visiblePanelX() + visiblePanelWidth() - 26 : panelX + panelWidth - 94, panelY + 6, 0xFFE5EEF5, false);
                 if (!inspectorCollapsed) {
-                    ResourceLocation hudId = manager.getActiveUserHud();
-                    String name = hudId == null ? "(Unassigned HUD)" : UserUiStorage.display(UserUiStorage.Kind.HUD, hudId);
-                    graphics.drawString(font, font.plainSubstrByWidth("HUD: " + name + "  [v]", panelWidth - 15), panelX + 6, panelY + 22, 0xFFAAC1D4, false);
-                    inspectorTabs.render(graphics, font, panelX + 6, panelY + 34, panelWidth - 12);
+                    inspectorTabs.render(graphics, font, panelX + 6, panelY + TABS_TOP, panelWidth - 12);
                     renderInspector(graphics, active);
                     graphics.fill(panelX + 3, actionsTop() - 3, panelX + panelWidth - 3, actionsTop() - 2, 0x88698DAB);
                 }
@@ -665,7 +623,6 @@ public final class AnchorHudEditorScreen extends Screen {
             parentButton.active = selected != null;
             hideButton.setMessage(Component.literal(active != null ? active.visibilityOverride().label() : "Visibility"));
             parentButton.setMessage(Component.literal(choosingParent ? "Cancel" : "Parent"));
-            demoButton.setMessage(Component.literal(manager.isTestEnabled() ? "Demo ON" : "Demo"));
             vanillaButton.setMessage(Component.literal(switch (vanillaViewMode) {
                 case 0 -> "IDs OFF";
                 case 1 -> "IDs ON";
@@ -1008,21 +965,15 @@ public final class AnchorHudEditorScreen extends Screen {
         if (!compact && !inspectorCollapsed && inspector.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        if (!compact && !inspectorCollapsed && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
-                && mouseX >= panelX && mouseX < panelX + panelWidth
-                && mouseY >= panelY + 20 && mouseY < panelY + HEADER_HEIGHT) {
-            openHudPicker();
-            return true;
-        }
         if (!compact && button == GLFW.GLFW_MOUSE_BUTTON_LEFT && insidePanel(mouseX, mouseY)
                 && mouseY < panelY + 20
-                && (inspectorCollapsed || (mouseX >= panelX + panelWidth - 144
-                && mouseX < panelX + panelWidth - 115))) {
+                && (inspectorCollapsed || (mouseX >= panelX + panelWidth - 98
+                && mouseX < panelX + panelWidth - 69))) {
             toggleInspector();
             return true;
         }
         if (!compact && !inspectorCollapsed && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
-                && inspectorTabs.click(mouseX, mouseY, panelX + 6, panelY + 34, panelWidth - 12)) {
+                && inspectorTabs.click(mouseX, mouseY, panelX + 6, panelY + TABS_TOP, panelWidth - 12)) {
             resetInspectorScroll();
             return true;
         }

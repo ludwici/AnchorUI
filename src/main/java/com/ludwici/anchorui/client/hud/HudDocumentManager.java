@@ -13,14 +13,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.Objects;
 
 final class HudDocumentManager {
     record Description(String id, UiDocument entity, UiDocument.WidgetDefinition element) {
     }
 
     private final Set<String> enabledTestGroups = new HashSet<>();
-    private ResourceLocation activeUserHud;
+    private ResourceLocation creationHud;
     private final Map<String, ResourceLocation> widgetOwners = new HashMap<>();
 
     boolean isTestEnabled(String group) {
@@ -46,41 +45,20 @@ final class HudDocumentManager {
         return UiResourceManager.INSTANCE.getHudIds().stream().sorted(Comparator.comparing(ResourceLocation::toString)).toList();
     }
 
-    void selectDefaultHud() {
-        if (activeUserHud != null && isEnabledHud(activeUserHud)) {
-            return;
-        }
-        activeUserHud = null;
-        for (ResourceLocation id : getAvailableHuds()) {
-            if (isEnabledHud(id)) {
-                activeUserHud = id;
-                return;
-            }
-        }
-    }
-
     private boolean isEnabledHud(ResourceLocation id) {
         UiResourceManager.HudMetadata hud = UiResourceManager.INSTANCE.getHudMetadata(id);
         return hud != null && (!hud.testOnly() || enabledTestGroups.contains(hud.testGroup()));
     }
 
-    void focusWidgetOwner(String id) {
-        activeUserHud = owner(id);
-    }
-
-    void setActiveUserHud(ResourceLocation id) {
+    void setCreationHud(ResourceLocation id) {
         if (id != null && !UiResourceManager.INSTANCE.hasHud(id)) {
             throw new IllegalArgumentException("Unknown HUD: " + id);
         }
-        activeUserHud = id;
+        creationHud = id;
     }
 
-    ResourceLocation getActiveUserHud() {
-        return activeUserHud;
-    }
-
-    boolean inActiveHud(String widgetId) {
-        return Objects.equals(widgetOwners.get(widgetId), activeUserHud);
+    ResourceLocation creationHud() {
+        return creationHud;
     }
 
     static ResourceLocation hudOwner(JsonObject settings) {
@@ -97,8 +75,8 @@ final class HudDocumentManager {
     }
 
     void forgetHud(ResourceLocation id) {
-        if (id.equals(activeUserHud)) {
-            activeUserHud = null;
+        if (id.equals(creationHud)) {
+            creationHud = null;
         }
     }
 
@@ -142,6 +120,9 @@ final class HudDocumentManager {
                 }
                 if (owner != null) {
                     widgetOwners.put(entry.getKey(), owner);
+                    if (!isEnabledHud(owner)) {
+                        continue;
+                    }
                 }
                 UiDocument.WidgetDefinition element = new UiDocument.WidgetDefinition(settings);
                 registry.declare(entry.getKey(), element);

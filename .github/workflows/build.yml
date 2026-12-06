@@ -56,3 +56,13 @@ jobs:
           name: anchorui-${{ github.event_name == 'pull_request' && 'pr' || github.ref_name }}-${{ github.run_number }}
           path: build/libs/*.jar
           if-no-files-found: error
+
+      - name: Package demo resource pack
+        run: |
+          cd examples/resourcepack/AnchorUI-Demos
+          zip -q -r "$GITHUB_WORKSPACE/AnchorUI-Demos.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AnchorUI-Demos
+          path: AnchorUI-Demos.zip
+          if-no-files-found: error

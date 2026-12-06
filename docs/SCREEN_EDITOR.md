@@ -218,3 +218,9 @@ list of named tracks, independent triggers and millisecond delays.
 Each track also has its own collapsible settings section.
 
 In Place, hidden widgets report a visibility reason: user override, source/factory visibility, a false `visibleWhen`, or inherited parent visibility. For the latter, inspect the named parent. See [Conditions](CONDITIONS.md).
+
+### Visibility overrides and text editing
+
+In Place, select **Default**, **Visible**, or **Hidden** from Visibility. Default removes the local override; Visible overrides authored static hiding, but never a false `visibleWhen` or hidden structural parent. Hidden forces the widget off. Reset restores the authored default. These settings are saved locally (`hidden: false` means explicitly visible, `hidden: true` means hidden, and no field means Default).
+
+In Style, edit the Text field. The dialog offers Literal, Translation (key and optional fallback, with preview in the current language), and Binding for text widgets. The selected mode is saved as a string or a structured object, not a stringified JSON object. Empty translation fallback is omitted. Reset restores the original source value.

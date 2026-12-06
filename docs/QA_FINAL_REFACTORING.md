@@ -58,3 +58,6 @@ Record results here or in an issue. Do not mark manual QA complete until actuall
 - [ ] Scene 9: check all combinations of align/verticalAlign in Style, including bound and wrapped text.
 - [ ] Scene 12: both counters work independently despite the two intentional factory failures; the labeled error slots stay empty.
 - [ ] Scene 13: diagnostics have separate numbered entries, blank spacing and no alternating row fill. In More, expand SOURCE JSON, switch widgets and verify expansion persists; Copy JSON produces valid indented JSON. In Place, toggle the user visibility row; source/condition visibility remains independent. Layout explains when no automatic layout fields apply.
+
+- [ ] Scene 6: select invisible, choose Visible in Place and verify it renders; Hidden hides it; Default restores the authored hidden state. Save/reopen and verify the mode is preserved. Reset removes the override. Test a widget in an inactive state to ensure Visible does not bypass its condition.
+- [ ] Style > Text: switch between Literal and Translation. Use `gui.done` for a known translation, a missing key with fallback, and a missing key without fallback. Verify preview, Apply, Save/reopen, and Reset; test a binding on a text widget.

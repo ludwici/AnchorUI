@@ -302,7 +302,6 @@ public class AnchorScreen extends Screen implements UiStateHost {
     }
 
     public double editorDragScale(String id) {
-        WidgetTransforms.Transform transform = layout.transform(id);
         for (ScreenWidget placed : widgets.placed()) {
             if (placed.id().equals(id)) {
                 String parent = layout.parent(id);

@@ -736,7 +736,6 @@ public final class AnchorHudManager {
     }
 
     public double dragScale(String id) {
-        WidgetTransforms.Transform transform = layout.transform(id);
         for (HudWidget placed : widgetManager.placed()) {
             if (placed.id().equals(id)) {
                 String parent = layout.parent(id);

@@ -4,7 +4,7 @@
     {
       "type": "anchorui:text",
       "id": "header",
-      "text": "StringWidget: text rendering",
+      "text": "Text alignment: horizontal + vertical",
       "position": {
         "point": "CENTER",
         "anchor": "CENTER",
@@ -31,7 +31,7 @@
     {
       "type": "anchorui:text",
       "id": "left",
-      "text": "LEFT aligned",
+      "text": "LEFT / TOP",
       "position": {
         "point": "TOP",
         "anchor": "BOTTOM",
@@ -41,7 +41,7 @@
       },
       "size": {
         "width": 212,
-        "height": 24
+        "height": 30
       },
       "padding": {
         "left": 8,
@@ -53,12 +53,13 @@
         "color": "BB385E81"
       },
       "color": "#FFFFFF",
-      "align": "left"
+      "align": "left",
+      "verticalAlign": "top"
     },
     {
       "type": "anchorui:text",
       "id": "center",
-      "text": "CENTER aligned",
+      "text": "CENTER / MIDDLE",
       "position": {
         "point": "TOP",
         "anchor": "BOTTOM",
@@ -68,7 +69,7 @@
       },
       "size": {
         "width": 212,
-        "height": 24
+        "height": 30
       },
       "padding": {
         "left": 8,
@@ -80,12 +81,13 @@
         "color": "BB4B625A"
       },
       "color": "#FFFFFF",
-      "align": "center"
+      "align": "center",
+      "verticalAlign": "middle"
     },
     {
       "type": "anchorui:text",
       "id": "right",
-      "text": "RIGHT aligned",
+      "text": "RIGHT / BOTTOM",
       "position": {
         "point": "TOP",
         "anchor": "BOTTOM",
@@ -95,7 +97,7 @@
       },
       "size": {
         "width": 212,
-        "height": 24
+        "height": 30
       },
       "padding": {
         "left": 8,
@@ -107,7 +109,8 @@
         "color": "BB695C4A"
       },
       "color": "#FFFFFF",
-      "align": "right"
+      "align": "right",
+      "verticalAlign": "bottom"
     },
     {
       "type": "anchorui:text",

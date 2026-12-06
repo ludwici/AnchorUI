@@ -7,7 +7,6 @@ import com.ludwici.anchorui.api.style.ElementAnchor;
 import com.ludwici.anchorui.api.style.PositionElement;
 import com.ludwici.anchorui.client.hud.AnchorHudManager;
 import com.ludwici.anchorui.client.UiResourceManager;
-import com.ludwici.anchorui.client.hud.HudInspectorProperties;
 import com.ludwici.anchorui.client.hud.HudLayoutOffsets;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -155,8 +154,8 @@ public final class AnchorScreenEditorScreen extends Screen {
     }, () -> this.status, value -> this.status = value);
     private final InspectorSections inspectorSections = new InspectorSections();
     private final EditorInspectorTabs inspectorTabs = new EditorInspectorTabs();
-    private List<String> sourceProperties = List.of();
-    private String inspectedId;
+    private String sourceJson = "{}";
+    private String sourceJsonId;
     private int inspectorMouseX;
     private int inspectorMouseY;
     private AnchorScreen.EditorHandle selected;
@@ -330,9 +329,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         String previousId = selected == null ? null : selected.id();
         if (!Objects.equals(id, previousId)) {
             editorDropdown.close();
-            inspectedId = null;
-            sourceProperties = List.of();
-            inspectorSections.collapse("source");
+            sourceJsonId = null;
             focusedAnchorIndex = -1;
             resetInspectorScroll();
         }
@@ -652,7 +649,7 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private void renderAnchorGuide(GuiGraphics graphics) {
-        if (compact || inspectorCollapsed || selected == null || !selected.visible() || focusedAnchorIndex < 0 || !inspectorSections.expanded("anchors")) {
+        if (compact || inspectorCollapsed || selected == null || focusedAnchorIndex < 0 || !inspectorSections.expanded("anchors")) {
             return;
         }
         List<PositionElement.Constraint> anchors = target.editorAnchorConstraints(selected.id());
@@ -663,9 +660,12 @@ public final class AnchorScreenEditorScreen extends Screen {
         PositionElement.Constraint constraint = anchors.get(focusedAnchorIndex);
         AnchorLayout.Bounds targetBounds = "screen".equals(constraint.relativeTo()) ? new AnchorLayout.Bounds(0, 0, width, height) : null;
         if (targetBounds == null) {
-            for (AnchorScreen.EditorHandle handle : frameHandles) {
+            for (AnchorScreen.EditorHandle handle : target.editorHandles()) {
                 if (handle.id().equals(constraint.relativeTo())) {
                     targetBounds = handle.bounds();
+                    if (!handle.visible()) {
+                        outline(graphics, targetBounds.x(), targetBounds.y(), targetBounds.width(), targetBounds.height(), 0xFF68E0DE);
+                    }
                     break;
                 }
             }
@@ -698,12 +698,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         if (inspectorTabs.active(EditorInspectorTabs.Page.MORE) && !diagnostics.empty()) {
             appendSection(lines, "diagnostics", diagnostics.title());
             if (inspectorSections.expanded("diagnostics")) {
-                for (EditorDiagnostics.Entry entry : diagnostics.entries()) {
-                    appendInspectorLine(lines, entry.severity().name() + ": " + entry.message(), entry.severity() == EditorDiagnostics.Severity.ERROR ? 0xFFFF968C : 0xFFFFC778, null, false);
-                }
-                if (diagnostics.omitted() > 0) {
-                    appendInspectorLine(lines, "... " + diagnostics.omitted() + " more issues (see latest.log)", 0xFF96AEBE, null, false);
-                }
+                EditorInspectorRows.diagnostics(lines, font, inspectorWidth, inspectorSections, diagnostics);
             }
         }
         if (selected == null) {
@@ -719,7 +714,13 @@ public final class AnchorScreenEditorScreen extends Screen {
                 appendInspectorLine(lines, "screen: " + bounds.x() + ", " + bounds.y(), 0xFFE5EEF5, null, false);
                 appendInspectorLine(lines, "size: " + bounds.width() + " x " + bounds.height(), 0xFFE5EEF5, null, false);
                 appendProperty(lines, "user offset: " + selected.offset().x() + ", " + selected.offset().y(), AnchorHudManager.EditableProperty.OFFSET);
-                appendProperty(lines, "visible: " + selected.visible(), AnchorHudManager.EditableProperty.VISIBILITY);
+                EditorInspectorRows.action(lines, font, inspectorWidth, inspectorSections, "toggle_visibility", "Visible (user): " + (selected.hiddenByUser() ? "[ ]" : "[x]"));
+                if (!selected.visible() && !selected.hiddenByUser()) {
+                    appendInspectorLine(lines, "Hidden by resource or condition", 0xFF96AEBE, null, false);
+                }
+                if (selected.hiddenByUser()) {
+                    appendProperty(lines, "Reset visibility override", AnchorHudManager.EditableProperty.VISIBILITY);
+                }
             }
             List<PositionElement.Constraint> anchors = target.editorAnchorConstraints(selected.id());
             if (!anchors.isEmpty()) {
@@ -748,7 +749,9 @@ public final class AnchorScreenEditorScreen extends Screen {
         }
         if (inspectorTabs.active(EditorInspectorTabs.Page.LAYOUT)) {
             List<LayoutInspectorControls.Control> layoutControls = target.editorLayoutControls(selected.id());
-            if (!layoutControls.isEmpty()) {
+            if (layoutControls.isEmpty()) {
+                appendInspectorLine(lines, "No automatic layout properties. Select a container or a child of a container.", 0xFF96AEBE, null, false);
+            } else {
                 appendSection(lines, "layout", "COMPONENT / LAYOUT");
                 if (inspectorSections.expanded("layout")) {
                     for (LayoutInspectorControls.Control control : layoutControls) {
@@ -806,15 +809,11 @@ public final class AnchorScreenEditorScreen extends Screen {
         if (inspectorTabs.active(EditorInspectorTabs.Page.MORE)) {
             appendSection(lines, "source", "SOURCE JSON (read only)");
             if (inspectorSections.expanded("source")) {
-                if (!selected.id().equals(inspectedId)) {
-                    JsonObject settings = target.editorSourceSettings(selected.id());
-                    String widgetParent = target.editorStructuralParent(selected.id());
-                    sourceProperties = HudInspectorProperties.flatten(settings, "(none)".equals(widgetParent) ? null : widgetParent);
-                    inspectedId = selected.id();
+                if (!selected.id().equals(sourceJsonId)) {
+                    sourceJson = EditorInspectorRows.sourceJson(target.editorSourceSettings(selected.id()));
+                    sourceJsonId = selected.id();
                 }
-                for (String property : sourceProperties) {
-                    appendInspectorLine(lines, property, 0xFFB7CEDF, null, false);
-                }
+                EditorInspectorRows.source(lines, font, inspectorWidth, inspectorSections, sourceJson);
             }
         }
         return lines;
@@ -918,6 +917,15 @@ public final class AnchorScreenEditorScreen extends Screen {
                 && mouseY >= panelTop && mouseY < panelTop + (inspectorCollapsed ? 27 : expandedPanelHeight())) {
             if (insideInspector(mouseX, mouseY)) {
                 String section = inspectorSections.headerAt(mouseY, inspectorTop(), inspectorBottom(), inspector.offset(), INSPECTOR_LINE_HEIGHT);
+                if ("copy_source".equals(section)) {
+                    minecraft.keyboardHandler.setClipboard(sourceJson);
+                    status = "JSON copied";
+                    return true;
+                }
+                if ("toggle_visibility".equals(section)) {
+                    toggleHidden();
+                    return true;
+                }
                 if (section != null) {
                     String prefix = selected == null ? "" : "constraint:" + selected.id() + ":";
                     if (!prefix.isEmpty() && section.startsWith(prefix)) {

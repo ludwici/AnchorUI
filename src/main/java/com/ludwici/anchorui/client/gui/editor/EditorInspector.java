@@ -165,7 +165,9 @@ public final class EditorInspector {
                 Row line = lines.get(index);
                 if (y + LINE_HEIGHT > top && y < bottom) {
                     boolean header = sections.isHeaderRow(index);
-                    graphics.fill(panelX + 5, y, panelRight - 7, y + LINE_HEIGHT - 1, header ? 0xFF284457 : index % 2 == 0 ? 0xFF1A2A37 : 0xFF1D2E3B);
+                    if (!sections.isPlainRow(index)) {
+                        graphics.fill(panelX + 5, y, panelRight - 7, y + LINE_HEIGHT - 1, header ? 0xFF284457 : index % 2 == 0 ? 0xFF1A2A37 : 0xFF1D2E3B);
+                    }
                     graphics.pose().pushPose();
                     graphics.pose().translate(panelX + 7, EditorInspectorButton.centeredTextInRow(y, LINE_HEIGHT, font.lineHeight, SCALE), 0);
                     graphics.pose().scale(SCALE, SCALE, 1.0F);

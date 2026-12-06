@@ -50,7 +50,7 @@ public final class BoundTextWidget extends AnchoredWidget {
         int y = getY() + style.padding.top;
         int lineHeight = font.lineHeight + 2;
         int contentHeight = lines.isEmpty() ? 0 : lines.size() * lineHeight - 2;
-        int startY = y + Math.max(0, (innerHeight - contentHeight) / 2);
+        int startY = y + TextAlignment.vertical(style.textVerticalAlign, innerHeight, contentHeight);
         graphics.enableScissor(x, y, x + innerWidth, y + innerHeight);
         for (int index = 0; index < lines.size(); index++) {
             FormattedCharSequence line = lines.get(index);

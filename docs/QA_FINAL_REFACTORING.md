@@ -49,3 +49,12 @@ Run after all six client refactoring stages, on Minecraft 1.21.1 **NeoForge and 
 - [ ] Check latest.log for unexpected layout, factory, rendering or event errors; distinguish deliberate regression fixtures.
 
 Record results here or in an issue. Do not mark manual QA complete until actually tested.
+
+## Recheck after scene feedback
+
+- [ ] Scene 6: in F8 select dependent, expand its anchor constraint; the hidden target is outlined and its attachment point is marked. Hidden widgets are not generally made clickable by this guide.
+- [ ] Scene 7: long diagnostics wrap within the scene at small GUI sizes.
+- [ ] Scene 8: F8 allows selecting first/second even with a circular layout. Change one Relative to to screen, verify the normal layout is restored; Cancel must restore the original cycle. Do not save edits over the fixture unless intentionally testing persistence.
+- [ ] Scene 9: check all combinations of align/verticalAlign in Style, including bound and wrapped text.
+- [ ] Scene 12: both counters work independently despite the two intentional factory failures; the labeled error slots stay empty.
+- [ ] Scene 13: diagnostics have separate numbered entries, blank spacing and no alternating row fill. In More, expand SOURCE JSON, switch widgets and verify expansion persists; Copy JSON produces valid indented JSON. In Place, toggle the user visibility row; source/condition visibility remains independent. Layout explains when no automatic layout fields apply.

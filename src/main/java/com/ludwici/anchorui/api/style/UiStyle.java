@@ -69,6 +69,7 @@ public class UiStyle {
         public final BackgroundElement background;
         public final int textColor;
         public final String textAlign;
+        public final String textVerticalAlign;
         public final boolean textWrap;
         public final boolean textShadow;
         public final boolean hidden;
@@ -89,6 +90,10 @@ public class UiStyle {
             }
             textColor = ColorValues.parse(hex);
             textAlign = GsonHelper.getAsString(root, "align", GsonHelper.getAsString(text, "align", "left")).toLowerCase(Locale.ROOT);
+            textVerticalAlign = GsonHelper.getAsString(root, "verticalAlign", GsonHelper.getAsString(text, "verticalAlign", "middle")).toLowerCase(Locale.ROOT);
+            if (!textVerticalAlign.equals("top") && !textVerticalAlign.equals("middle") && !textVerticalAlign.equals("bottom")) {
+                throw new IllegalArgumentException("verticalAlign must be top, middle or bottom");
+            }
             textWrap = GsonHelper.getAsBoolean(root, "wrap", GsonHelper.getAsBoolean(text, "wrap", false));
             textShadow = GsonHelper.getAsBoolean(root, "shadow", GsonHelper.getAsBoolean(text, "shadow", false));
             hidden = GsonHelper.getAsBoolean(root, "hidden", false);

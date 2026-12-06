@@ -74,7 +74,8 @@ public final class WidgetEditorRegistry {
         register(WidgetTypeIds.TEXT, List.of(
                 Field.text("text", "Text", ""),
                 Field.color("color", "Text color", "#FFE278"),
-                Field.choice("align", "Text align", "left", "left", "center", "right"),
+                Field.choice("align", "Horizontal align", "left", "left", "center", "right"),
+                Field.choice("verticalAlign", "Vertical align", "middle", "top", "middle", "bottom"),
                 Field.bool("wrap", "Text wrap", false),
                 Field.bool("shadow", "Text shadow", false),
                 Field.integer("size.width", "Width", 0, 0, 16384, 10),

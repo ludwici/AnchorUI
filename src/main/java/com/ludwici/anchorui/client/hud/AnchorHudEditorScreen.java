@@ -169,8 +169,8 @@ public final class AnchorHudEditorScreen extends Screen {
     private int panelHeight;
     private String selected;
     private int focusedAnchorIndex = -1;
-    private String inspectedId;
-    private List<String> sourceProperties = List.of();
+    private String sourceJson = "{}";
+    private String sourceJsonId;
     private String status = "";
     private EditorExitConfirmation exitConfirmation;
     private double dragStartX;
@@ -464,10 +464,8 @@ public final class AnchorHudEditorScreen extends Screen {
         if (id == null || !id.equals(selected)) {
             editorDropdown.close();
             selected = id;
-            inspectedId = null;
             inspectedVanilla = null;
-            sourceProperties = List.of();
-            inspectorSections.collapse("source");
+            sourceJsonId = null;
             focusedAnchorIndex = -1;
             inspector.resetScroll();
         }
@@ -752,12 +750,7 @@ public final class AnchorHudEditorScreen extends Screen {
         if (inspectorTabs.active(EditorInspectorTabs.Page.MORE) && !diagnostics.empty()) {
             appendSection(lines, "diagnostics", diagnostics.title());
             if (inspectorSections.expanded("diagnostics")) {
-                for (EditorDiagnostics.Entry entry : diagnostics.entries()) {
-                    appendLine(lines, entry.severity().name() + ": " + entry.message(), entry.severity() == EditorDiagnostics.Severity.ERROR ? 0xFFFF968C : 0xFFFFC778);
-                }
-                if (diagnostics.omitted() > 0) {
-                    appendLine(lines, "... " + diagnostics.omitted() + " more issues (see latest.log)", 0xFF96AEBE);
-                }
+                EditorInspectorRows.diagnostics(lines, font, panelWidth, inspectorSections, diagnostics);
             }
         }
         if (active == null && inspectedVanilla != null) {
@@ -784,7 +777,13 @@ public final class AnchorHudEditorScreen extends Screen {
                     appendLine(lines, "screen: " + bounds.x() + ", " + bounds.y(), 0xFFE5EEF5);
                     appendLine(lines, "size: " + bounds.width() + " x " + bounds.height(), 0xFFE5EEF5);
                     appendEditableLine(lines, "user offset: " + active.offset().x() + ", " + active.offset().y(), AnchorHudManager.EditableProperty.OFFSET, active);
-                    appendEditableLine(lines, "visible: " + active.visible(), AnchorHudManager.EditableProperty.VISIBILITY, active);
+                    EditorInspectorRows.action(lines, font, panelWidth, inspectorSections, "toggle_visibility", "Visible (user): " + (active.hiddenByUser() ? "[ ]" : "[x]"));
+                    if (!active.visible() && !active.hiddenByUser()) {
+                        appendLine(lines, "Hidden by resource or condition", 0xFF96AEBE);
+                    }
+                    if (active.hiddenByUser()) {
+                        appendEditableLine(lines, "Reset visibility override", AnchorHudManager.EditableProperty.VISIBILITY, active);
+                    }
                 }
                 List<PositionElement.Constraint> anchors = manager.getAnchorConstraints(active.id());
                 if (!anchors.isEmpty()) {
@@ -813,7 +812,9 @@ public final class AnchorHudEditorScreen extends Screen {
             }
             if (inspectorTabs.active(EditorInspectorTabs.Page.LAYOUT)) {
                 List<LayoutInspectorControls.Control> layoutControls = manager.getLayoutControls(active.id());
-                if (!layoutControls.isEmpty()) {
+                if (layoutControls.isEmpty()) {
+                    appendLine(lines, "No automatic layout properties. Select a container or a child of a container.", 0xFF96AEBE);
+                } else {
                     appendSection(lines, "layout", "COMPONENT / LAYOUT");
                     if (inspectorSections.expanded("layout")) {
                         for (LayoutInspectorControls.Control control : layoutControls) {
@@ -873,15 +874,11 @@ public final class AnchorHudEditorScreen extends Screen {
             if (inspectorTabs.active(EditorInspectorTabs.Page.MORE)) {
                 appendSection(lines, "source", "SOURCE JSON (read only)");
                 if (inspectorSections.expanded("source")) {
-                    if (!active.id().equals(inspectedId)) {
-                        JsonObject settings = manager.getWidgetSettings(active.id());
-                        String widgetParent = manager.getStructuralParent(active.id());
-                        sourceProperties = HudInspectorProperties.flatten(settings, "(none)".equals(widgetParent) ? null : widgetParent);
-                        inspectedId = active.id();
+                    if (!active.id().equals(sourceJsonId)) {
+                        sourceJson = EditorInspectorRows.sourceJson(manager.getWidgetSettings(active.id()));
+                        sourceJsonId = active.id();
                     }
-                    for (String property : sourceProperties) {
-                        appendLine(lines, property, 0xFFB7CEDF);
-                    }
+                    EditorInspectorRows.source(lines, font, panelWidth, inspectorSections, sourceJson);
                 }
             }
         }
@@ -1046,6 +1043,15 @@ public final class AnchorHudEditorScreen extends Screen {
             }
             if (selected != null && insideInspector(mouseX, mouseY)) {
                 String section = inspectorSections.headerAt(mouseY, inspectorTop(), inspectorBottom(), inspector.offset(), INSPECTOR_LINE_HEIGHT);
+                if ("copy_source".equals(section)) {
+                    minecraft.keyboardHandler.setClipboard(sourceJson);
+                    status = "JSON copied";
+                    return true;
+                }
+                if ("toggle_visibility".equals(section)) {
+                    manager.togglePreviewHidden(selected);
+                    return true;
+                }
                 if (section != null) {
                     String prefix = "constraint:" + selected + ":";
                     if (section.startsWith(prefix)) {

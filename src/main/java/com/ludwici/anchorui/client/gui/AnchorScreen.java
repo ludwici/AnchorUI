@@ -216,14 +216,14 @@ public class AnchorScreen extends Screen implements UiStateHost {
             endEditorStatePreview();
             if (definitionsChanged) {
                 buildWidgets(true);
-            } else {
-                applyScreenOffsets(editorSession.current());
+            } else if (!applyScreenOffsets(editorSession.current())) {
+                buildWidgets(false);
             }
         }
     }
 
     public boolean editorSetAnchorConstraints(String id, List<PositionElement.Constraint> anchors) {
-        if (editorSession.editing() == null || !layout.bounds().containsKey(id)) {
+        if (editorSession.editing() == null || widgets.registry().widget(id).isEmpty()) {
             return false;
         }
         try {
@@ -243,7 +243,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
     }
 
     public boolean editorResetAnchorConstraints(String id) {
-        if (editorSession.editing() == null || !layout.bounds().containsKey(id)) {
+        if (editorSession.editing() == null || widgets.registry().widget(id).isEmpty()) {
             return false;
         }
         HudLayoutOffsets candidate = editorSession.editing().copy();
@@ -266,7 +266,10 @@ public class AnchorScreen extends Screen implements UiStateHost {
         for (ScreenWidget placed : widgets.placed()) {
             AnchorLayout.Bounds bounds = layout.bounds().get(placed.id());
             if (bounds == null) {
-                continue;
+                if (layoutError == null || editorSession.editing() == null) {
+                    continue;
+                }
+                bounds = new AnchorLayout.Bounds(12, 48 + handles.size() * 26, Math.max(24, Math.min(placed.preferredWidth(), Math.max(24, width / 2 - 20))), Math.max(16, Math.min(placed.preferredHeight(), 24)));
             }
             HudLayoutOffsets.AnchorOverride override = offsets.anchor(placed.id());
             PositionElement p = placed.position();
@@ -318,8 +321,8 @@ public class AnchorScreen extends Screen implements UiStateHost {
     }
 
     public boolean editorAnchor(String id, String parent, ElementAnchor point, ElementAnchor anchor) {
-        if (editorSession.editing() == null || !layout.bounds().containsKey(id) || id.equals(parent)
-                || (!"screen".equals(parent) && !layout.bounds().containsKey(parent))) {
+        if (editorSession.editing() == null || widgets.registry().widget(id).isEmpty() || id.equals(parent)
+                || (!"screen".equals(parent) && widgets.registry().widget(parent).isEmpty())) {
             return false;
         }
         HudLayoutOffsets candidate = editorSession.editing().copy();
@@ -398,7 +401,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
     }
 
     public boolean editorMoveToRoot(String id) {
-        if (editorSession.editing() == null || !layout.bounds().containsKey(id)) {
+        if (editorSession.editing() == null || widgets.registry().widget(id).isEmpty()) {
             return false;
         }
         HudLayoutOffsets candidate = editorSession.editing().copy();
@@ -665,6 +668,9 @@ public class AnchorScreen extends Screen implements UiStateHost {
             return false;
         }
         editorSession.setEditing(candidate);
+        if (layoutError != null) {
+            buildWidgets(false);
+        }
         return true;
     }
 
@@ -790,6 +796,9 @@ public class AnchorScreen extends Screen implements UiStateHost {
     }
 
     void updateConditionStates() {
+        if (layoutError != null) {
+            return;
+        }
         visibility.apply(layout.visibilityOrder(), currentScreenOffsets());
         relayoutCollapsedChildrenIfNeeded();
     }
@@ -921,7 +930,9 @@ public class AnchorScreen extends Screen implements UiStateHost {
     }
 
     private void renderInterfaceWidgets(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderer.render(graphics, mouseX, mouseY, partialTick, closingWithAnimation, minecraft);
+        if (layoutError == null) {
+            renderer.render(graphics, mouseX, mouseY, partialTick, closingWithAnimation, minecraft);
+        }
     }
 
     void queueRichTextTooltip(Style hoveredStyle) {

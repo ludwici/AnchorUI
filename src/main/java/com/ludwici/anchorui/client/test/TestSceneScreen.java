@@ -5,6 +5,8 @@ import com.ludwici.anchorui.client.gui.AnchorScreen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import java.util.List;
 import org.lwjgl.glfw.GLFW;
 
 public class TestSceneScreen extends AnchorScreen {
@@ -46,20 +48,48 @@ public class TestSceneScreen extends AnchorScreen {
             }
         }
         graphics.fill(0, 0, width, 33, 0xEC0C1019);
-        graphics.drawString(font, "Anchor UI · " + scene.id() + " · " + scene.title(), 7, 5, 0xFFFFD37C, false);
-        graphics.drawString(font, scene.description(), 7, 18, 0xFFD1D8E1, false);
+        graphics.drawString(font, font.plainSubstrByWidth("Anchor UI · " + scene.id() + " · " + scene.title(), Math.max(1, width - 14)), 7, 5, 0xFFFFD37C, false);
+        graphics.drawString(font, font.plainSubstrByWidth(scene.description(), Math.max(1, width - 14)), 7, 18, 0xFFD1D8E1, false);
         String error = getLayoutError();
+        int y = 37;
         if (error != null) {
-            int y = Math.max(40, height / 2 - 15);
-            graphics.fill(8, y - 7, width - 8, y + 30, 0xCC5C1722);
-            graphics.drawString(font, "Ошибка компоновки:", 16, y, 0xFFFFC0C0, false);
-            graphics.drawString(font, error, 16, y + 13, 0xFFFFFFFF, false);
+            y = renderDiagnostic(graphics, "ERROR: " + error, y, 0xFFFF968C);
         }
-        if (!getLayoutWarnings().isEmpty()) {
-            graphics.fill(8, 37, width - 8, 62, 0xCC5A4824);
-            graphics.drawString(font, "WARN (" + getLayoutWarnings().size() + "): " + getLayoutWarnings().getFirst(), 16, 45, 0xFFFFD080, false);
+        int number = 0;
+        if ((scene == TestScene.SCENE12 || scene == TestScene.SCENE13) && !getLayoutWarnings().isEmpty()) {
+            renderDiagnostic(graphics, getLayoutWarnings().size() + " expected warnings. F8 > More > Diagnostics for details.", y, 0xFFFFC778);
+            number = getLayoutWarnings().size();
+        }
+        for (String warning : number == 0 ? getLayoutWarnings() : List.<String>of()) {
+            if (y + font.lineHeight >= height - 34) {
+                break;
+            }
+            y = renderDiagnostic(graphics, "WARNING " + (++number) + ": " + warning, y, 0xFFFFC778);
+        }
+        if (number < getLayoutWarnings().size() && y + font.lineHeight < height - 32) {
+            renderDiagnostic(graphics, "More warnings in F8 > More > Diagnostics or latest.log", y, 0xFFB7CEDF);
         }
         graphics.drawString(font, "G — контуры | Esc — закрыть", 7, height - 21, 0xFFBAC7D9, false);
+    }
+
+    private int renderDiagnostic(GuiGraphics graphics, String message, int y, int color) {
+        List<FormattedCharSequence> lines = font.split(Component.literal(message), Math.max(1, width - 24));
+        int bottom = Math.min(height - 34, y + lines.size() * (font.lineHeight + 2) + 8);
+        if (bottom <= y) {
+            return y;
+        }
+        graphics.fill(8, y, width - 8, bottom, 0xEC101722);
+        graphics.enableScissor(8, y, width - 8, bottom);
+        try {
+            int lineY = y + 4;
+            for (FormattedCharSequence line : lines) {
+                graphics.drawString(font, line, 12, lineY, color, false);
+                lineY += font.lineHeight + 2;
+            }
+        } finally {
+            graphics.disableScissor();
+        }
+        return bottom + 3;
     }
 
     private void outline(GuiGraphics graphics, int x, int y, int w, int h, int color) {

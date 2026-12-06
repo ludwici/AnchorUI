@@ -333,3 +333,7 @@ Open `/anchorui screen open anchorui:visual_demo` for the existing textured/nest
 ### Text appearance and loader differences
 
 Text widgets support optional `shadow` (default `false`). The Fabric branch also documents responsive `scaleFitScreen` and `scaleFitMargin`; do not assume these options are implemented on NeoForge. See [Integration reference](INTEGRATION_GUIDE.md).
+
+### Text alignment
+
+`anchorui:text` supports independent horizontal `align` (`left`, `center`, `right`) and vertical `verticalAlign` (`top`, `middle`, `bottom`, default `middle`). Both apply within padding, for static, wrapped and data-bound text. Example: `{"align":"right","verticalAlign":"bottom"}`. F8 > Style exposes both controls. Existing documents keep the previous vertically centered default.

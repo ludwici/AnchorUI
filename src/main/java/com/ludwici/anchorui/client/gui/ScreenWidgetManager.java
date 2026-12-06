@@ -146,7 +146,11 @@ final class ScreenWidgetManager {
                     UiStyle originalTheme = original.settings.has("style") ? UiResourceManager.INSTANCE.getStyle(original.settings.get("style").getAsString()) : theme;
                     originalStyle = originalTheme.get(original.type, original.settings);
                 }
-                sourceSettingsById.put(definition.id(), originalStyle.resolvedSettings.deepCopy());
+                JsonObject originalSettings = originalStyle.resolvedSettings.deepCopy();
+                if (original.settings.has("text")) {
+                    originalSettings.add("text", original.settings.get("text").deepCopy());
+                }
+                sourceSettingsById.put(definition.id(), originalSettings);
                 ItemContext rowContext = widgetItemContexts.get(definition.id());
                 RetainedWidget previous = retained.get(definition.id());
                 if (previous != null && TemplateListReuse.canReuse(previous.definition().settings, element.settings, previous.itemContext(), rowContext)) {

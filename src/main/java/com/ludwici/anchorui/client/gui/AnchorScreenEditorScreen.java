@@ -873,7 +873,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         if (exitConfirmation.isOpen()) {
             return exitConfirmation.mouseClicked(mouseX, mouseY, button);
         }
-        if (valueDialog.colorOpen()) {
+        if (valueDialog.colorOpen() || valueDialog.textOpen()) {
             return valueDialog.mouseClicked(mouseX, mouseY, button);
         }
         if (editorDropdown.isOpen()) {
@@ -1005,7 +1005,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         if (exitConfirmation.isOpen()) {
             return true;
         }
-        if (valueDialog.colorOpen()) {
+        if (valueDialog.colorOpen() || valueDialog.textOpen()) {
             return valueDialog.mouseDragged(mouseX, mouseY, button, dragX, dragY);
         }
         if (inspector.mouseDragged(mouseX, mouseY, button, dragX, dragY)) {
@@ -1056,7 +1056,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         if (exitConfirmation.isOpen()) {
             return true;
         }
-        if (valueDialog.colorOpen()) {
+        if (valueDialog.colorOpen() || valueDialog.textOpen()) {
             return valueDialog.mouseReleased(mouseX, mouseY, button);
         }
         if (inspector.mouseReleased(mouseX, mouseY, button)) {
@@ -1090,7 +1090,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         if (exitConfirmation.isOpen()) {
             return true;
         }
-        if (valueDialog.colorOpen()) {
+        if (valueDialog.colorOpen() || valueDialog.textOpen()) {
             return true;
         }
         if (editorDropdown.mouseScrolled(mouseX, mouseY, scrollY)) {
@@ -1117,7 +1117,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         if (exitConfirmation.isOpen()) {
             return exitConfirmation.keyPressed(keyCode);
         }
-        if (valueDialog.colorOpen()) {
+        if (valueDialog.colorOpen() || valueDialog.textOpen()) {
             return valueDialog.keyPressed(keyCode, scanCode, modifiers);
         }
         if (editorDropdown.keyPressed(keyCode)) {
@@ -1183,7 +1183,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         if (exitConfirmation.isOpen()) {
             return true;
         }
-        if (valueDialog.colorOpen()) {
+        if (valueDialog.colorOpen() || valueDialog.textOpen()) {
             return valueDialog.charTyped(codePoint, modifiers);
         }
         return super.charTyped(codePoint, modifiers);

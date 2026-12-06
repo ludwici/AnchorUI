@@ -8,6 +8,7 @@ import com.ludwici.anchorui.api.binding.DataBindingSpec;
 import com.google.gson.JsonParseException;
 import com.ludwici.anchorui.api.binding.LocalizedText;
 import com.ludwici.anchorui.api.widget.WidgetEditorRegistry;
+import com.ludwici.anchorui.api.WidgetTypeIds;
 import com.ludwici.anchorui.client.hud.HudLayoutOffsets;
 import net.minecraft.resources.ResourceLocation;
 
@@ -16,9 +17,9 @@ import java.util.List;
 import java.util.Locale;
 
 public final class AppearanceInspectorControls {
-    public record Control(WidgetEditorRegistry.Field field, String value, boolean modified, String sourceValue, JsonElement textValue, JsonElement sourceTextValue) {
+    public record Control(WidgetEditorRegistry.Field field, String value, boolean modified, String sourceValue, JsonElement textValue, JsonElement sourceTextValue, boolean supportsBinding) {
         public Control(WidgetEditorRegistry.Field field, String value, boolean modified, String sourceValue) {
-            this(field, value, modified, sourceValue, null, null);
+            this(field, value, modified, sourceValue, null, null, false);
         }
 
         public Control(WidgetEditorRegistry.Field field, String value, boolean modified) {
@@ -48,7 +49,7 @@ public final class AppearanceInspectorControls {
                 JsonElement original = isTextValue(source) ? source : field.fallback();
                 JsonElement override = offsets.settingOverride(id, "appearance", field.path());
                 JsonElement current = override == null ? original : override;
-                result.add(new Control(field, textLabel(current), override != null && !current.equals(original), textLabel(original), current.deepCopy(), original.deepCopy()));
+                result.add(new Control(field, textLabel(current), override != null && !current.equals(original), textLabel(original), current.deepCopy(), original.deepCopy(), WidgetTypeIds.TEXT.equals(type)));
                 continue;
             }
             String value = source != null && source.isJsonPrimitive()
@@ -96,7 +97,11 @@ public final class AppearanceInspectorControls {
 
     public static JsonElement parseEditorInput(Control control, String value) {
         if (control.textValue() != null) {
-            return validateStored(control.field(), JsonParser.parseString(value));
+            JsonElement parsed = validateStored(control.field(), JsonParser.parseString(value));
+            if (parsed.isJsonObject() && parsed.getAsJsonObject().has("bind") && !control.supportsBinding()) {
+                throw new IllegalArgumentException("This widget does not support text bindings");
+            }
+            return parsed;
         }
         return parse(control.field(), value);
     }

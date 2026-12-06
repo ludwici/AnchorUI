@@ -232,3 +232,7 @@ More > CURRENT JSON shows the selected widget's current resource definition, inc
 ### Unified HUD editor
 
 F8 shows all enabled HUD documents simultaneously. Namespace does not determine edit permissions or separate custom widgets in the HUD list. Enable or disable test HUDs using commands rather than the editor. New widgets inherit the selected widget's document (when selected); without a selection they are global unless `/anchorui hud edit <id>` or `/anchorui hud create <id>` provided an explicit creation document. Saving still stores overrides by document owner. Disabled test groups do not load their associated editor-created widgets. Vanilla references remain read-only.
+
+### Shared inspector layout
+
+Screen and HUD use the same `EditorInspectorChrome`: header, Add/Delete, Visibility/Parent/Reset, tabs, inspector content, status, and Save/Cancel. The optional header action is State for screens that declare state, or IDs for the HUD vanilla reference overlay. Reset restores the selected widget's overrides in either editor.

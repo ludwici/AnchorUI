@@ -24,6 +24,9 @@ public final class BoundText {
         if (input == null || input.isJsonNull()) {
             return new BoundText(List.of(new Segment("", null)), false);
         }
+        if (LocalizedText.isTranslation(input)) {
+            return new BoundText(List.of(new Segment(LocalizedText.resolve(input.getAsJsonObject()), null)), false);
+        }
         if (input.isJsonObject()) {
             JsonObject root = new JsonObject();
             root.add("text", input);
@@ -31,7 +34,7 @@ public final class BoundText {
             return new BoundText(List.of(new Segment("", data)), data.isBound());
         }
         if (!input.isJsonPrimitive() || !input.getAsJsonPrimitive().isString()) {
-            throw new IllegalArgumentException("Text binding must be a string or an object with 'bind'");
+            throw new IllegalArgumentException("Text must be a string or an object with 'key' or 'bind'");
         }
         List<Segment> result = new ArrayList<>();
         boolean dynamic = false;

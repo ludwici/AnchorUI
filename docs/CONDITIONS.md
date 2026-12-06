@@ -9,7 +9,7 @@ Anchor UI supports **compiled, declarative conditions** for HUD widgets and reso
 | `visibleWhen` | The widget is visible only when the condition is true. Hidden children reserve layout space by default; an automatic parent with `layout.collapseHidden: true` removes them from its layout flow. Visibility of parent containers also affects their children. |
 | `enabledWhen` | The widget stays visible but `AbstractWidget.active` becomes false when the condition is false. Vanilla-style buttons then render as disabled and reject clicks. Custom widget implementations should respect `active` when drawing or handling interactions. |
 
-**Both fields default to `true` when omitted.** A resource-pack's existing `hidden: true` or local HUD visibility override cannot be reversed by conditions. Condition results never bypass those controls.
+**Both fields default to `true` when omitted.** Conditions do not override a resource-pack's `hidden: true` or a local Hidden override. A local Visible override can override authored static hiding, but cannot bypass a false `visibleWhen` or a hidden structural parent.
 
 ### Example: require multiple conditions
 
@@ -298,4 +298,4 @@ The example screen displays a live level, a level-gated button, a sneaking/creat
 
 For registering data sources, see [Typed Data Binding](DATA_BINDINGS.md).
 
-The F8 Place inspector reports a hidden widget's visibility reason. A user override, source/factory visibility, a false `visibleWhen`, or a hidden parent can prevent rendering independently. Select the parent in Widgets to inspect inherited visibility; inspect SOURCE JSON for the authored condition.
+The F8 Place inspector reports a hidden widget's visibility reason. A local Hidden override, source/factory visibility in Default mode, a false `visibleWhen`, or a hidden parent can prevent rendering independently. A local Visible override only overrides static source visibility. Select the parent in Widgets to inspect inherited visibility; inspect SOURCE JSON for the authored condition.

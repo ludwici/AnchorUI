@@ -1,0 +1,70 @@
+plugins {
+    id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
+}
+
+def props = new Properties()
+file('../gradle.properties').withInputStream { props.load(it) }
+def minecraftVersion = props.getProperty('minecraft_version')
+def modVersion = props.getProperty('mod_version')
+def loader = providers.gradleProperty('publishLoader').get()
+def target = providers.gradleProperty('publishTarget').orElse('both').get()
+def dry = providers.gradleProperty('publishDryRun').map { it.toBoolean() }.orElse(true).get()
+
+if (!(loader in ['neoforge', 'fabric'])) {
+    throw new GradleException('publishLoader must be neoforge or fabric')
+}
+if (!(target in ['curseforge', 'modrinth', 'both'])) {
+    throw new GradleException('publishTarget must be curseforge, modrinth or both')
+}
+
+def cf = target in ['curseforge', 'both']
+def mr = target in ['modrinth', 'both']
+def cfId = '1856460'
+def mrId = providers.environmentVariable('MODRINTH_PROJECT_ID').orElse(providers.gradleProperty('modrinthProjectId')).orElse('').get().trim()
+if (!dry) {
+    if (cf && !providers.environmentVariable('CURSEFORGE_TOKEN').isPresent()) {
+        throw new GradleException('Missing CURSEFORGE_TOKEN')
+    }
+    if (mr && (!mrId || !providers.environmentVariable('MODRINTH_TOKEN').isPresent())) {
+        throw new GradleException('Modrinth publication requires the project ID and MODRINTH_TOKEN')
+    }
+}
+
+def jarFile = layout.projectDirectory.file("../build/libs/anchorui-${loader}-${minecraftVersion}+${modVersion}.jar")
+version = modVersion
+
+publishMods {
+    file = jarFile
+    changelog = providers.fileContents(layout.projectDirectory.file('../CHANGELOG.md')).asText
+    version = "${minecraftVersion}-${modVersion}"
+    displayName = jarFile.asFile.name
+    type = STABLE
+    modLoaders.add(loader)
+    dryRun = dry
+
+    if (cf) {
+        curseforge {
+            projectId = cfId
+            accessToken = providers.environmentVariable('CURSEFORGE_TOKEN')
+            minecraftVersions.add(minecraftVersion)
+            javaVersions.add(JavaVersion.VERSION_21)
+            client = true
+            server = false
+            if (loader == 'fabric') {
+                requires('fabric-api')
+            }
+        }
+    }
+    if (mr) {
+        modrinth {
+            projectId = mrId ?: 'anchorui'
+            accessToken = providers.environmentVariable('MODRINTH_TOKEN')
+            version = modVersion
+            displayName = "AnchorUI ${modVersion} (${loader})"
+            minecraftVersions.add(minecraftVersion)
+            if (loader == 'fabric') {
+                requires('fabric-api')
+            }
+        }
+    }
+}

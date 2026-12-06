@@ -22,6 +22,7 @@ on:
       - "**/*.adoc"
       - "**/*.rst"
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -90,3 +91,25 @@ jobs:
           name: AnchorUI-Demos
           path: AnchorUI-Demos.zip
           if-no-files-found: error
+
+  publication-dry-run:
+    needs: build
+    if: github.ref_name == '1.21.1' || github.ref_name == '1.21.1-fabric'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: anchorui-${{ github.ref_name }}-${{ github.run_number }}
+          path: build/libs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+      - name: Validate publication (no upload)
+        env:
+          PUBLISH_LOADER: ${{ github.ref_name == '1.21.1-fabric' && 'fabric' || 'neoforge' }}
+        run: gradle -p publishing publishMods --no-daemon --stacktrace -PpublishLoader="$PUBLISH_LOADER" -PpublishTarget=both -PpublishDryRun=true

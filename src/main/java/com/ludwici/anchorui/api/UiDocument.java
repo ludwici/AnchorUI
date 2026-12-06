@@ -3,6 +3,7 @@ package com.ludwici.anchorui.api;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import com.ludwici.anchorui.api.binding.LocalizedText;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.GsonHelper;
 
@@ -75,7 +76,9 @@ public class UiDocument {
         public WidgetDefinition(JsonObject root) {
             type = WidgetTypeIds.parse(GsonHelper.getAsString(root, "type"));
             id = GsonHelper.getAsString(root, "id", "");
-            text = root.has("text") && root.get("text").isJsonPrimitive() && root.get("text").getAsJsonPrimitive().isString() ? root.get("text").getAsString() : "";
+            JsonElement value = root.get("text");
+            text = LocalizedText.isTranslation(value) ? LocalizedText.resolve(value.getAsJsonObject())
+                    : value != null && value.isJsonPrimitive() && value.getAsJsonPrimitive().isString() ? value.getAsString() : "";
             path = GsonHelper.getAsString(root, "path", "");
             scale = GsonHelper.getAsFloat(root, "scale", 1.0F);
             settings = root.deepCopy();

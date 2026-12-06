@@ -595,6 +595,9 @@ public final class AnchorHudEditorScreen extends Screen {
                 continue;
             }
             boolean chosen = handle.id().equals(selected);
+            if (!handle.visible() && !chosen) {
+                continue;
+            }
             int color = chosen ? SELECTED_COLOR : choosingParent ? PARENT_COLOR : handle.visible() ? NORMAL_COLOR : HIDDEN_COLOR;
             outline(graphics, bounds.x(), bounds.y(), bounds.width(), bounds.height(), color, chosen ? 2 : 1);
             if (chosen) {
@@ -779,7 +782,8 @@ public final class AnchorHudEditorScreen extends Screen {
                     appendEditableLine(lines, "user offset: " + active.offset().x() + ", " + active.offset().y(), AnchorHudManager.EditableProperty.OFFSET, active);
                     EditorInspectorRows.action(lines, font, panelWidth, inspectorSections, "toggle_visibility", "Visible (user): " + (active.hiddenByUser() ? "[ ]" : "[x]"));
                     if (!active.visible() && !active.hiddenByUser()) {
-                        appendLine(lines, "Hidden by resource or condition", 0xFF96AEBE);
+                        appendLine(lines, "Hidden: source, visibleWhen or parent", 0xFF96AEBE);
+                        appendLine(lines, "See More > SOURCE JSON: hidden / visibleWhen; inspect the parent in Widgets.", 0xFF96AEBE);
                     }
                     if (active.hiddenByUser()) {
                         appendEditableLine(lines, "Reset visibility override", AnchorHudManager.EditableProperty.VISIBILITY, active);
@@ -931,7 +935,7 @@ public final class AnchorHudEditorScreen extends Screen {
     }
 
     private AnchorHudManager.HudHandle clickedHandle(double x, double y) {
-        return EditorSelection.hit(frameHandles, AnchorHudManager.HudHandle::bounds, handle -> true, x, y);
+        return EditorSelection.hit(frameHandles, AnchorHudManager.HudHandle::bounds, AnchorHudManager.HudHandle::visible, x, y);
     }
 
     private AnchorHudManager.HudHandle clickedParentPanel(double x, double y) {

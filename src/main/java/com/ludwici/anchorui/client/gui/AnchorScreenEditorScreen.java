@@ -604,6 +604,11 @@ public final class AnchorScreenEditorScreen extends Screen {
                 graphics.drawString(font, handle.id(), b.x(), b.y() - 10, color, false);
             }
         }
+        if (selected != null && !selected.visible()) {
+            AnchorLayout.Bounds b = selected.bounds();
+            outline(graphics, b.x(), b.y(), Math.max(1, b.width()), Math.max(1, b.height()), SELECTED);
+            graphics.drawString(font, selected.id() + " (hidden)", b.x(), Math.max(0, b.y() - 10), SELECTED, false);
+        }
         renderAnchorGuide(graphics);
         if (dragging && snapped != null) {
             if (snapped.guideX() != null) {
@@ -716,7 +721,8 @@ public final class AnchorScreenEditorScreen extends Screen {
                 appendProperty(lines, "user offset: " + selected.offset().x() + ", " + selected.offset().y(), AnchorHudManager.EditableProperty.OFFSET);
                 EditorInspectorRows.action(lines, font, inspectorWidth, inspectorSections, "toggle_visibility", "Visible (user): " + (selected.hiddenByUser() ? "[ ]" : "[x]"));
                 if (!selected.visible() && !selected.hiddenByUser()) {
-                    appendInspectorLine(lines, "Hidden by resource or condition", 0xFF96AEBE, null, false);
+                    appendInspectorLine(lines, "Hidden: source, visibleWhen or parent", 0xFF96AEBE, null, false);
+                    appendInspectorLine(lines, "See More > SOURCE JSON: hidden / visibleWhen; inspect the parent in Widgets.", 0xFF96AEBE, null, false);
                 }
                 if (selected.hiddenByUser()) {
                     appendProperty(lines, "Reset visibility override", AnchorHudManager.EditableProperty.VISIBILITY);

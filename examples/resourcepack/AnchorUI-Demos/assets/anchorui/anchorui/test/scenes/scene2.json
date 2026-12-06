@@ -9,7 +9,6 @@
         "point": "TOPLEFT",
         "anchor": "BOTTOMLEFT",
         "relativeTo": "right",
-        "x": 0,
         "y": 7
       },
       "size": {
@@ -35,8 +34,7 @@
         "point": "RIGHT",
         "anchor": "LEFT",
         "relativeTo": "panel",
-        "x": -10,
-        "y": 0
+        "x": -10
       },
       "size": {
         "width": 65,
@@ -61,8 +59,7 @@
         "point": "LEFT",
         "anchor": "RIGHT",
         "relativeTo": "panel",
-        "x": 10,
-        "y": 0
+        "x": 10
       },
       "size": {
         "width": 72,
@@ -87,7 +84,6 @@
         "point": "BOTTOM",
         "anchor": "TOP",
         "relativeTo": "panel",
-        "x": 0,
         "y": -9
       },
       "size": {
@@ -110,11 +106,7 @@
       "id": "panel",
       "text": "PARENT",
       "position": {
-        "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
-        "x": 0,
-        "y": 0
+        "point": "CENTER"
       },
       "size": {
         "width": 130,
@@ -139,7 +131,6 @@
         "point": "TOP",
         "anchor": "BOTTOM",
         "relativeTo": "panel",
-        "x": 0,
         "y": 9
       },
       "size": {

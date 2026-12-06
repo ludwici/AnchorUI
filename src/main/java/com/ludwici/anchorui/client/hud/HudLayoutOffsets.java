@@ -193,8 +193,9 @@ public final class HudLayoutOffsets {
         if (!"layout".equals(section) && !"layoutItem".equals(section) && !"appearance".equals(section)) {
             throw new IllegalArgumentException("Unsupported editor override section: " + section);
         }
-        if (value == null || value.isJsonNull() || !value.isJsonPrimitive()) {
-            throw new IllegalArgumentException("Editor component overrides must be primitive values");
+        boolean textObject = "appearance".equals(section) && "text".equals(property) && value != null && value.isJsonObject();
+        if (value == null || value.isJsonNull() || !value.isJsonPrimitive() && !textObject) {
+            throw new IllegalArgumentException("Editor component overrides must be primitive values or a text object");
         }
         if ("appearance".equals(section) && !property.matches("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*){0,5}")) {
             throw new IllegalArgumentException("Invalid appearance property path");
@@ -274,7 +275,7 @@ public final class HudLayoutOffsets {
             }
             JsonElement validated;
             try {
-                validated = AppearanceInspectorControls.parse(field, entry.getValue().getAsString());
+                validated = AppearanceInspectorControls.validateStored(field, entry.getValue());
             } catch (RuntimeException exception) {
                 continue;
             }

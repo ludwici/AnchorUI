@@ -492,9 +492,6 @@ public class AnchorScreen extends Screen implements UiStateHost {
                     return List.of();
                 }
                 JsonObject settings = widgets.sourceSettings(id, placed.style().resolvedSettings).deepCopy();
-                if (definition.settings.has("text") && definition.settings.get("text").isJsonPrimitive()) {
-                    settings.add("text", definition.settings.get("text").deepCopy());
-                }
                 return AppearanceInspectorControls.describe(id, definition.type, settings, offsets);
             }
         }
@@ -561,7 +558,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
         }
         JsonElement parsed;
         try {
-            parsed = AppearanceInspectorControls.parse(control.field(), value);
+            parsed = AppearanceInspectorControls.parseEditorInput(control, value);
             if (control.field().kind() == WidgetEditorRegistry.Kind.TEXTURE
                     && !EditorTextureCatalog.available(Minecraft.getInstance().getResourceManager(), parsed.getAsString())) {
                 throw new IllegalArgumentException("Texture is not available in loaded resource packs: " + parsed.getAsString());
@@ -575,7 +572,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
         }
         HudLayoutOffsets previous = editorSession.editing();
         HudLayoutOffsets candidate = previous.copy();
-        if (AppearanceInspectorControls.sameValue(control.field(), parsed.getAsString(), control.sourceValue())) {
+        if (AppearanceInspectorControls.matchesSource(control, parsed)) {
             candidate.clearSettingOverride(id, "appearance", control.field().path());
         } else {
             candidate.setSettingOverride(id, "appearance", control.field().path(), parsed);

@@ -67,7 +67,11 @@ final class HudWidgetManager {
                 BoundCondition visibleWhen = BoundCondition.parse(element.settings, "visibleWhen", true);
                 BoundCondition enabledWhen = BoundCondition.parse(element.settings, "enabledWhen", true, false);
                 registry.attach(definition.id(), widget);
-                sourceSettingsById.put(definition.id(), sourceStyle.resolvedSettings.deepCopy());
+                JsonObject originalSettings = sourceStyle.resolvedSettings.deepCopy();
+                if (element.settings.has("text")) {
+                    originalSettings.add("text", element.settings.get("text").deepCopy());
+                }
+                sourceSettingsById.put(definition.id(), originalSettings);
                 boolean panel = widget instanceof PanelWidget;
                 created.add(new HudWidget(definition.id(), widget, style, anchored, widget.visible, widget.active, context, visibleWhen, enabledWhen, entity.widgetParents.get(definition.id()), panel && (WidgetContainers.clipChildren(element.settings) || style.scroll.enabled()), panel ? WidgetContainers.group(element.settings) : null, panel ? style.autoSize : ContainerLayout.AutoSize.NONE, panel ? style.scroll : ContainerScroll.Config.NONE, widget.getWidth(), widget.getHeight()));
                 animations.register(definition.id(), widget, style, entity, context, warnings);

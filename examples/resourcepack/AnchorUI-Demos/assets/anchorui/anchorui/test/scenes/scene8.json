@@ -7,10 +7,7 @@
       "text": "A -> B",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "second",
-        "x": 0,
-        "y": 0
+        "relativeTo": "second"
       },
       "size": {
         "width": 80,
@@ -33,10 +30,7 @@
       "text": "B -> A",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "first",
-        "x": 0,
-        "y": 0
+        "relativeTo": "first"
       },
       "size": {
         "width": 80,

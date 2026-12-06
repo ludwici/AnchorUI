@@ -8,9 +8,7 @@
       "position": {
         "point": "TOPLEFT",
         "anchor": "CENTER",
-        "relativeTo": "missing_target",
-        "x": 0,
-        "y": 0
+        "relativeTo": "missing_target"
       },
       "size": {
         "width": 160,

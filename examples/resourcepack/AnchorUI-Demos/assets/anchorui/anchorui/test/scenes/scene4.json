@@ -7,8 +7,6 @@
       "text": "",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
         "x": -99,
         "y": 3
       },

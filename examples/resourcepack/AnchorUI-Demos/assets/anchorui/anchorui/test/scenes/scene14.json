@@ -12,7 +12,6 @@
         "point": "TOP",
         "anchor": "BOTTOM",
         "relativeTo": "anchorui_test:foreign_header",
-        "x": 0,
         "y": 11
       },
       "size": {
@@ -53,7 +52,6 @@
         "point": "TOP",
         "anchor": "BOTTOM",
         "relativeTo": "anchorui:local_counter",
-        "x": 0,
         "y": 10
       },
       "size": {

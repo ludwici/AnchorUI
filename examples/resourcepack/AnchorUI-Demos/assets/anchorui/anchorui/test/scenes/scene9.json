@@ -7,9 +7,6 @@
       "text": "Text alignment: horizontal + vertical",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
-        "x": 0,
         "y": -73
       },
       "size": {
@@ -36,7 +33,6 @@
         "point": "TOP",
         "anchor": "BOTTOM",
         "relativeTo": "header",
-        "x": 0,
         "y": 8
       },
       "size": {
@@ -64,7 +60,6 @@
         "point": "TOP",
         "anchor": "BOTTOM",
         "relativeTo": "left",
-        "x": 0,
         "y": 6
       },
       "size": {
@@ -92,7 +87,6 @@
         "point": "TOP",
         "anchor": "BOTTOM",
         "relativeTo": "center",
-        "x": 0,
         "y": 6
       },
       "size": {
@@ -120,7 +114,6 @@
         "point": "TOP",
         "anchor": "BOTTOM",
         "relativeTo": "right",
-        "x": 0,
         "y": 9
       },
       "size": {

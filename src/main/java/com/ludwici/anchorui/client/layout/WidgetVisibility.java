@@ -30,7 +30,7 @@ public final class WidgetVisibility {
         for (Entry entry : ordered) {
             String parent = offsets.containerParent(entry.id(), entry.containerParent());
             int parentState = parent == null ? VISIBLE | ENABLED : states.getOrDefault(parent, 0);
-            boolean shown = (parentState & VISIBLE) != 0 && entry.baseVisible() && !offsets.isHidden(entry.id()) && entry.visibleWhen().get(entry.context());
+            boolean shown = (parentState & VISIBLE) != 0 && offsets.visibility(entry.id()).resolve(entry.baseVisible()) && entry.visibleWhen().get(entry.context());
             boolean allowed = shown && (parentState & ENABLED) != 0 && entry.enabledWhen().get(entry.context());
             entry.widget().visible = shown;
             entry.widget().active = allowed && entry.baseActive();
@@ -45,7 +45,7 @@ public final class WidgetVisibility {
         if (offsets.isHidden(entry.id())) {
             return "Hidden by user override";
         }
-        if (!entry.baseVisible()) {
+        if (!offsets.visibility(entry.id()).resolve(entry.baseVisible())) {
             return "Hidden by source (hidden: true or widget factory)";
         }
         if (!entry.visibleWhen().get(entry.context())) {

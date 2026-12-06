@@ -48,14 +48,14 @@ public final class AnchorHudManager {
         OFFSET, PARENT, POINT, ANCHOR, VISIBILITY
     }
 
-    public record HudHandle(String id, AnchorLayout.Bounds bounds, String relativeTo, ElementAnchor point, ElementAnchor anchor, HudLayoutOffsets.Offset offset, boolean visible, boolean hiddenByUser, String defaultParent, ElementAnchor defaultPoint, ElementAnchor defaultAnchor, boolean defaultVisible) {
+    public record HudHandle(String id, AnchorLayout.Bounds bounds, String relativeTo, ElementAnchor point, ElementAnchor anchor, HudLayoutOffsets.Offset offset, boolean visible, HudLayoutOffsets.Visibility visibilityOverride, String defaultParent, ElementAnchor defaultPoint, ElementAnchor defaultAnchor, boolean defaultVisible) {
         public boolean isModified(EditableProperty property) {
             return switch (property) {
                 case OFFSET -> !offset.equals(HudLayoutOffsets.Offset.ZERO);
                 case PARENT -> !relativeTo.equals(defaultParent);
                 case POINT -> point != defaultPoint;
                 case ANCHOR -> anchor != defaultAnchor;
-                case VISIBILITY -> hiddenByUser;
+                case VISIBILITY -> visibilityOverride != HudLayoutOffsets.Visibility.DEFAULT;
             };
         }
     }
@@ -149,7 +149,7 @@ public final class AnchorHudManager {
         if (editorSession.editing() == null || !isCustomWidget(id)) {
             return;
         }
-        editorSession.editing().setHidden(id, !editorSession.editing().isHidden(id));
+        editorSession.editing().setVisibility(id, editorSession.editing().visibility(id).next());
         layout.applyVisibility(widgetManager.placed(), currentOffsets());
     }
 
@@ -373,7 +373,7 @@ public final class AnchorHudManager {
                 return true;
             }
             case VISIBILITY -> {
-                editorSession.editing().setHidden(id, false);
+                editorSession.editing().setVisibility(id, HudLayoutOffsets.Visibility.DEFAULT);
                 layout.applyVisibility(widgetManager.placed(), currentOffsets());
                 return true;
             }
@@ -812,7 +812,7 @@ public final class AnchorHudManager {
             if (bounds != null && !renderer.failed(placed.id())) {
                 PositionElement effective = placed.effectivePosition(offsets);
                 WidgetTransforms.Transform transform = layout.transform(placed.id());
-                result.add(new HudHandle(placed.id(), transform.physical(bounds), effective.relativeTo, effective.point, effective.anchor, offsets.get(placed.id()), placed.widget().visible, offsets.isHidden(placed.id()), placed.position().relativeTo, placed.position().point, placed.position().anchor, placed.baseVisible()));
+                result.add(new HudHandle(placed.id(), transform.physical(bounds), effective.relativeTo, effective.point, effective.anchor, offsets.get(placed.id()), placed.widget().visible, offsets.visibility(placed.id()), placed.position().relativeTo, placed.position().point, placed.position().anchor, placed.baseVisible()));
             }
         }
         return List.copyOf(result);

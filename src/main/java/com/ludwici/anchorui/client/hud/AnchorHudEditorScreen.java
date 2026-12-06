@@ -654,7 +654,7 @@ public final class AnchorHudEditorScreen extends Screen {
             deleteWidgetButton.active = selected != null && manager.isCreatedWidget(selected) && !choosingParent;
             hideButton.active = selected != null && !choosingParent;
             parentButton.active = selected != null;
-            hideButton.setMessage(Component.literal(active != null && active.hiddenByUser() ? "Show" : "Hide"));
+            hideButton.setMessage(Component.literal(active != null ? active.visibilityOverride().label() : "Visibility"));
             parentButton.setMessage(Component.literal(choosingParent ? "Cancel" : "Parent"));
             demoButton.setMessage(Component.literal(manager.isTestEnabled() ? "Demo ON" : "Demo"));
             vanillaButton.setMessage(Component.literal(switch (vanillaViewMode) {
@@ -780,12 +780,12 @@ public final class AnchorHudEditorScreen extends Screen {
                     appendLine(lines, "screen: " + bounds.x() + ", " + bounds.y(), 0xFFE5EEF5);
                     appendLine(lines, "size: " + bounds.width() + " x " + bounds.height(), 0xFFE5EEF5);
                     appendEditableLine(lines, "user offset: " + active.offset().x() + ", " + active.offset().y(), AnchorHudManager.EditableProperty.OFFSET, active);
-                    EditorInspectorRows.action(lines, font, panelWidth, inspectorSections, "toggle_visibility", "Visible (user): " + (active.hiddenByUser() ? "[ ]" : "[x]"));
+                    EditorInspectorRows.action(lines, font, panelWidth, inspectorSections, "toggle_visibility", "Visibility: " + active.visibilityOverride().label() + " >");
                     if (!active.visible()) {
                         appendLine(lines, manager.getVisibilityReason(active.id()), 0xFF96AEBE);
                         appendLine(lines, "Details: More > SOURCE JSON; parent in Widgets.", 0xFF96AEBE);
                     }
-                    if (active.hiddenByUser()) {
+                    if (active.visibilityOverride() != HudLayoutOffsets.Visibility.DEFAULT) {
                         appendEditableLine(lines, "Reset visibility override", AnchorHudManager.EditableProperty.VISIBILITY, active);
                     }
                 }

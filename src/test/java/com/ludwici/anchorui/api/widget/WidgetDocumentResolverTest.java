@@ -3,7 +3,6 @@ package com.ludwici.anchorui.api.widget;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.ludwici.anchorui.api.layout.AnchorLayout;
-import com.ludwici.anchorui.api.style.ElementAnchor;
 import com.ludwici.anchorui.api.style.PositionElement;
 import org.junit.jupiter.api.Test;
 
@@ -107,12 +106,7 @@ public class WidgetDocumentResolverTest {
             JsonObject widget = entry.getAsJsonObject();
             JsonObject position = widget.getAsJsonObject("position");
             JsonObject size = widget.getAsJsonObject("size");
-            var point = ElementAnchor.fromString(position.get("point").getAsString());
-            var anchor = ElementAnchor.fromString(position.get("anchor").getAsString());
-            String relativeTo = position.get("relativeTo").getAsString();
-            int x = position.get("x").getAsInt();
-            int y = position.get("y").getAsInt();
-            frames.add(new AnchorLayout.Frame(widget.get("id").getAsString(), new PositionElement(point, anchor, relativeTo, x, y), size.get("width").getAsInt(), size.get("height").getAsInt()));
+            frames.add(new AnchorLayout.Frame(widget.get("id").getAsString(), new PositionElement(position == null ? new JsonObject() : position), size.get("width").getAsInt(), size.get("height").getAsInt()));
         }
         Collections.reverse(frames);
         Map<String, AnchorLayout.Bounds> layout = AnchorLayout.resolve(854, 480, frames);

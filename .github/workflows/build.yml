@@ -49,6 +49,30 @@ jobs:
       - name: Build with Gradle
         run: |
           gradle build --no-daemon --stacktrace
+      - name: Validate NeoForge JAR metadata
+        if: github.ref_name == '1.21.1'
+        run: |
+          JAR=$(find build/libs -maxdepth 1 -name 'anchorui-neoforge-*+*.jar' -print -quit)
+          test -n "$JAR"
+          python3 - "$JAR" <<'PY'
+          import sys
+          import tomllib
+          import zipfile
+
+          with zipfile.ZipFile(sys.argv[1]) as jar:
+              metadata = tomllib.loads(jar.read("META-INF/neoforge.mods.toml").decode("utf-8"))
+              mod = metadata["mods"][0]
+              assert mod["modId"] == "anchorui"
+              assert mod["version"] == "1.0.0" or "${" not in mod["version"]
+              assert metadata["license"] == "MIT"
+              assert mod["authors"] == "ludwici"
+              assert mod["displayURL"] == "https://www.curseforge.com/minecraft/mc-mods/anchorui"
+              assert metadata["issueTrackerURL"] == "https://github.com/ludwici/AnchorUI/issues"
+              assert "https://github.com/ludwici/AnchorUI" in mod["description"]
+              assert mod["logoFile"] == "icon.png"
+              assert jar.read(mod["logoFile"]) == open("src/main/resources/icon.png", "rb").read()
+              assert "LICENSE" in jar.namelist()
+          PY
       - name: Verify example resources are not packaged
         run: python3 tools/check_example_resources.py
       - uses: actions/upload-artifact@v4

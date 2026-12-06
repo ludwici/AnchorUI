@@ -4,7 +4,7 @@ Install the optional [AnchorUI-Demos pack](../examples/resourcepack/README.md) t
 
 The F8 key binding now chooses its editor based on the active UI context:
 
-- **No screen open:** opens the HUD editor. Use its HUD picker to edit one HUD at a time.
+- **No screen open:** opens the HUD editor. All enabled HUDs are available together; no HUD picker is required.
 - **An Anchor UI JSON screen open:** edits that screen's widgets in-place with a live preview.
 - **Other mods' or vanilla screens:** Anchor UI does not modify unregistered widgets in those screens. F8 is not intercepted there.
 
@@ -111,7 +111,7 @@ Opening and exiting F8 is a temporary editor transition, not closing and reopeni
 
 The screen editor deliberately **does not blur the underlying world or interface**. The normal screen is rendered as a live preview, with the editor controls drawn above it at a separate render depth. This is editor-only behavior; ordinary UI screens keep their existing background treatment.
 
-The left **Widgets** panel can be collapsed with **[-]** in its header and reopened with **[+]**. Each namespace section (VANILLA / CURRENT / OTHER MODS) can be collapsed independently by clicking its heading. The right **Inspector** panel has its own **[-] / [+]** toggle. Both panels remain draggable, and **Tab** hides the editor chrome entirely. On narrow GUI scales the inspector starts collapsed when the two expanded panels would overlap; expanding one panel collapses the other as needed.
+The left **Widgets** panel can be collapsed with **[-]** in its header and reopened with **[+]**. In the Screen editor, namespace sections can be collapsed independently. In the HUD editor, all custom widgets share the HUD WIDGETS section; VANILLA contains read-only reference geometry. The right **Inspector** panel has its own **[-] / [+]** toggle. Both panels remain draggable, and **Tab** hides the editor chrome entirely. On narrow GUI scales the inspector starts collapsed when the two expanded panels would overlap; expanding one panel collapses the other as needed.
 
 
 ### Widget properties and per-field reset
@@ -120,7 +120,7 @@ The right-side Inspector shows a single **parent** reference for each widget. Fo
 
 For layout properties overridden from their authored defaults, an active **R** control appears beside the respective `parent`, `point`, `anchor`, `user offset`, or `visible` line. Click it to reset that property without discarding the other overrides. The existing Point, Anchor, Parent, Hide and Reset controls remain available. Scroll the inspector independently with the mouse wheel or drag its scrollbar. The properties and override markers update as widgets are moved.
 
-The **Widgets** list starts collapsed (a short header at the top left); click **[+]** to open it, then **[-]** to collapse it again. Drag the Widgets header freely toward the bottom of the screen: the expanded list automatically reduces its height to fit the remaining space, and grows back when moved upward. Its scrollbar adapts to the visible list height. Its namespace sections retain their individual expanded/collapsed state.
+The **Widgets** list starts collapsed (a short header at the top left); click **[+]** to open it, then **[-]** to collapse it again. Drag the Widgets header freely toward the bottom of the screen: the expanded list automatically reduces its height to fit the remaining space, and grows back when moved upward. Its scrollbar adapts to the visible list height. Its sections retain their individual expanded/collapsed state.
 
 When dragging a widget, its **center** also magnetically aligns to the horizontal and vertical centerlines of the whole screen. Each axis snaps independently within the standard 6-GUI-pixel threshold. The same rule applies to the HUD editor; holding Alt disables all snapping. Alignment guides appear while the magnet is engaged.
 
@@ -228,3 +228,7 @@ In Style, edit the Text field. The dialog offers Literal, Translation (key and o
 ### Current JSON export
 
 More > CURRENT JSON shows the selected widget's current resource definition, including unsaved editor overrides. Copy JSON copies the complete indented object in the normal resource format; offsets are folded into position anchors and static visibility changes into `hidden`. Conditions, bindings and original actions are preserved. Both JSON sections are independently collapsible. SOURCE JSON remains the original declared widget definition. A selected panel includes current structural children; a selected child is copied as a widget object and the inspector identifies its parent for insertion into its `children` array. Runtime-generated template rows are not expanded into a parent export. The copied widget continues to use the existing document style and resources.
+
+### Unified HUD editor
+
+F8 shows all enabled HUD documents simultaneously. Namespace does not determine edit permissions or separate custom widgets in the HUD list. Enable or disable test HUDs using commands rather than the editor. New widgets inherit the selected widget's document (when selected); without a selection they are global unless `/anchorui hud edit <id>` or `/anchorui hud create <id>` provided an explicit creation document. Saving still stores overrides by document owner. Disabled test groups do not load their associated editor-created widgets. Vanilla references remain read-only.

@@ -781,9 +781,9 @@ public final class AnchorHudEditorScreen extends Screen {
                     appendLine(lines, "size: " + bounds.width() + " x " + bounds.height(), 0xFFE5EEF5);
                     appendEditableLine(lines, "user offset: " + active.offset().x() + ", " + active.offset().y(), AnchorHudManager.EditableProperty.OFFSET, active);
                     EditorInspectorRows.action(lines, font, panelWidth, inspectorSections, "toggle_visibility", "Visible (user): " + (active.hiddenByUser() ? "[ ]" : "[x]"));
-                    if (!active.visible() && !active.hiddenByUser()) {
-                        appendLine(lines, "Hidden: source, visibleWhen or parent", 0xFF96AEBE);
-                        appendLine(lines, "See More > SOURCE JSON: hidden / visibleWhen; inspect the parent in Widgets.", 0xFF96AEBE);
+                    if (!active.visible()) {
+                        appendLine(lines, manager.getVisibilityReason(active.id()), 0xFF96AEBE);
+                        appendLine(lines, "Details: More > SOURCE JSON; parent in Widgets.", 0xFF96AEBE);
                     }
                     if (active.hiddenByUser()) {
                         appendEditableLine(lines, "Reset visibility override", AnchorHudManager.EditableProperty.VISIBILITY, active);

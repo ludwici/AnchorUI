@@ -38,6 +38,23 @@ public final class WidgetVisibility {
         }
     }
 
+    public static String reason(Entry entry, HudLayoutOffsets offsets) {
+        if (entry.widget().visible) {
+            return "Visible";
+        }
+        if (offsets.isHidden(entry.id())) {
+            return "Hidden by user override";
+        }
+        if (!entry.baseVisible()) {
+            return "Hidden by source (hidden: true or widget factory)";
+        }
+        if (!entry.visibleWhen().get(entry.context())) {
+            return "Hidden by visibleWhen (condition is false)";
+        }
+        String parent = offsets.containerParent(entry.id(), entry.containerParent());
+        return parent == null ? "Hidden by widget runtime" : "Hidden by parent: " + parent;
+    }
+
     public boolean enabled(String id) {
         return (states.getOrDefault(id, 0) & ENABLED) != 0;
     }

@@ -297,3 +297,5 @@ The current `cases` feature selects **whole widgets**, not individual text fragm
 The example screen displays a live level, a level-gated button, a sneaking/creative-gated button, and a conditional text label. The HUD demo exercises `all`, `any`, `not`, numeric comparisons and list `empty`. Try changing experience level and crouching, then open F8 to inspect the widgets. Inactive widgets remain in the editor's Widgets list.
 
 For registering data sources, see [Typed Data Binding](DATA_BINDINGS.md).
+
+The F8 Place inspector reports a hidden widget's visibility reason. A user override, source/factory visibility, a false `visibleWhen`, or a hidden parent can prevent rendering independently. Select the parent in Widgets to inspect inherited visibility; inspect SOURCE JSON for the authored condition.

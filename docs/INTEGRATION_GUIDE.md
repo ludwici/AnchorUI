@@ -41,6 +41,7 @@ Widget IDs above refer to registered types; `anchorui:cases` is a declarative re
 | Field / context | Omitted value or behavior |
 | --- | --- |
 | Button `text` | Empty string; icon-only buttons need no label |
+| Localized `text` object `fallback` | Empty string if the language key is absent |
 | Text object binding `fallback` | Empty string for text widgets |
 | Other binding `fallback` | The consuming property's typed default, not universally zero; progress `value` defaults to 0, `max` to 100 |
 | Text template expression | Its implicit missing-value marker is `?`, distinct from an object-valued text binding |
@@ -126,3 +127,7 @@ Both branches provide the core system and share the loader-independent scrollbar
 The HUD uses NeoForge's GUI layer event or Fabric's HUD render callback; do not assume identical overlay ordering. API is development-stage: inspect the target branch's actual registries, tests and build metadata when implementing a new integration. Useful source anchors: `Events` (built-in widgets), `WidgetTypeIds`, `MinecraftDataSources`, `ClientUiActions`, `PositionElement`, `UiStyle.Element`, `DataBindingSpec`, `OptionalJsonDefaultsTest`.
 
 For integration work, compile against the target loader and test the actual screen in Minecraft. The framework's unit tests cannot validate the consumer's visual layout, packet authorization or runtime compatibility. For AnchorUI changes verify CI on affected branches and the generated JAR. See [Test scenes](TEST_SCENES.md), [Resource reload](RESOURCE_RELOAD.md) and [Performance](PERFORMANCE.md).
+
+### Localized widget text
+
+Use `"text": "Test"` for literal text or `"text": {"key": "mymod.gui.welcome", "fallback": "Test"}` for a Minecraft language key. Put translations in `assets/mymod/lang/en_us.json`, `ru_ru.json`, etc. An omitted fallback is an empty string; `key` and `bind` are mutually exclusive. Existing text bindings remain supported.

@@ -26,7 +26,7 @@ Third-party callers using the original three-argument constructor can still prev
 
 ## State preview and canvas visibility
 
-The screen editor uses the current effective widget visibility, including inherited visibility from parent panels, without changing JSON conditions. Hidden widgets have no outline, canvas hit target, parent-picking target or snap target. They remain in the Widgets tree with muted text and can still be inspected by selecting their row. Disabled but visible widgets remain editable.
+The screen editor uses the current effective widget visibility, including inherited visibility from parent panels, without changing JSON conditions. Hidden widgets have no canvas hit target, parent-picking target or snap target. Only the selected hidden widget has a selection outline; its own content remains hidden. They remain in the Widgets tree with muted text and can still be inspected by selecting their row. Disabled but visible widgets remain editable.
 
 Screens declaring root `state` show a **State** button in the expanded Inspector header. Choose a state key, then its current/default value or a compatible literal value found in existing `anchorui:set_state` actions. Booleans offer both values. **Edit value...** accepts a manual typed value (plain text for strings, JSON for other types). Preview changes recalculate the existing conditions and template lists without firing UI actions or sending packets; exiting F8 restores the runtime state. Layout edits still save normally, and state changes do not become JSON defaults or count as unsaved layout edits.
 
@@ -216,3 +216,5 @@ within the same editor session.
 See [Declarative animations](ANIMATIONS.md) for the implemented dynamic
 list of named tracks, independent triggers and millisecond delays.
 Each track also has its own collapsible settings section.
+
+In Place, hidden widgets report a visibility reason: user override, source/factory visibility, a false `visibleWhen`, or inherited parent visibility. For the latter, inspect the named parent. See [Conditions](CONDITIONS.md).

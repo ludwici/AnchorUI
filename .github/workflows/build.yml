@@ -65,6 +65,13 @@ jobs:
               assert metadata["id"] == "anchorui"
               assert metadata["version"] != "$" + "{mod_version}"
               assert metadata["entrypoints"]["client"]
+              assert metadata["license"] == "MIT"
+              assert metadata["authors"] == ["ludwici"]
+              assert metadata["contact"]["homepage"] == "https://www.curseforge.com/minecraft/mc-mods/anchorui"
+              assert metadata["contact"]["sources"] == "https://github.com/ludwici/AnchorUI"
+              assert metadata["icon"] == "icon.png"
+              assert jar.read(metadata["icon"]) == open("src/main/resources/icon.png", "rb").read()
+              assert "LICENSE" in jar.namelist()
               assert "anchorui.mixins.json" not in jar.namelist()
               assert "META-INF/neoforge.mods.toml" not in jar.namelist()
           PY

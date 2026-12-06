@@ -3,11 +3,17 @@
   "id": "anchorui",
   "version": "${mod_version}",
   "name": "Anchor UI",
-  "description": "Configurable HUD and screen interface framework",
+  "description": "A data-driven UI framework for Minecraft featuring customizable HUDs, JSON-defined screens, dynamic data bindings, animations, and an in-game visual editor.",
   "authors": [
     "ludwici"
   ],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/anchorui",
+    "sources": "https://github.com/ludwici/AnchorUI",
+    "issues": "https://github.com/ludwici/AnchorUI/issues"
+  },
   "license": "MIT",
+  "icon": "icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [

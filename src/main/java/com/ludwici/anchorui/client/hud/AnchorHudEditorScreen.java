@@ -467,6 +467,9 @@ public final class AnchorHudEditorScreen extends Screen {
     }
 
     private void selectWidget(String id) {
+        if (id != null) {
+            manager.focusWidgetOwner(id);
+        }
         if (id == null || !id.equals(selected)) {
             editorDropdown.close();
             selected = id;

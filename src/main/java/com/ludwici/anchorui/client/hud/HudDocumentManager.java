@@ -47,16 +47,25 @@ final class HudDocumentManager {
     }
 
     void selectDefaultHud() {
-        if (activeUserHud != null) {
+        if (activeUserHud != null && isEnabledHud(activeUserHud)) {
             return;
         }
+        activeUserHud = null;
         for (ResourceLocation id : getAvailableHuds()) {
-            UiResourceManager.HudMetadata hud = UiResourceManager.INSTANCE.getHudMetadata(id);
-            if (hud != null && (!hud.testOnly() || enabledTestGroups.contains(hud.testGroup()))) {
+            if (isEnabledHud(id)) {
                 activeUserHud = id;
                 return;
             }
         }
+    }
+
+    private boolean isEnabledHud(ResourceLocation id) {
+        UiResourceManager.HudMetadata hud = UiResourceManager.INSTANCE.getHudMetadata(id);
+        return hud != null && (!hud.testOnly() || enabledTestGroups.contains(hud.testGroup()));
+    }
+
+    void focusWidgetOwner(String id) {
+        activeUserHud = owner(id);
     }
 
     void setActiveUserHud(ResourceLocation id) {

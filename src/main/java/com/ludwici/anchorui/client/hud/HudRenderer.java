@@ -24,10 +24,10 @@ final class HudRenderer {
         renderFailures.clear();
     }
 
-    void render(GuiGraphics graphics, float partialTick, boolean editorPreview, List<HudWidget> widgets, HudDocumentManager documents, HudLayout layout, HudAnimations animations) {
+    void render(GuiGraphics graphics, float partialTick, boolean editorPreview, List<HudWidget> widgets, HudLayout layout, HudAnimations animations) {
         long now = System.nanoTime();
         for (HudWidget placed : widgets) {
-            if (renderFailures.contains(placed.id()) || (editorPreview && !documents.inActiveHud(placed.id()))) {
+            if (renderFailures.contains(placed.id())) {
                 continue;
             }
             AbstractWidget widget = placed.widget();

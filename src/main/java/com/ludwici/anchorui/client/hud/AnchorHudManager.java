@@ -113,6 +113,12 @@ public final class AnchorHudManager {
         documents.setActiveUserHud(id);
     }
 
+    public void focusWidgetOwner(String id) {
+        if (widgetManager.registry().definition(id).isPresent()) {
+            documents.focusWidgetOwner(id);
+        }
+    }
+
     public ResourceLocation getActiveUserHud() {
         return documents.getActiveUserHud();
     }
@@ -755,9 +761,6 @@ public final class AnchorHudManager {
     public List<WidgetListPanel.Entry> getWidgetEntries() {
         List<WidgetListPanel.Entry> entries = new ArrayList<>();
         for (HudWidget placed : widgetManager.placed()) {
-            if (editorSession.editing() != null && !inActiveHud(placed.id())) {
-                continue;
-            }
             String type = widgetManager.registry().definition(placed.id())
                     .map(definition -> definition.type.toString()).orElse("");
             entries.add(new WidgetListPanel.Entry(placed.id(), placed.widget().visible, false, type, currentOffsets().containerParent(placed.id(), placed.containerParent())));
@@ -816,9 +819,6 @@ public final class AnchorHudManager {
         List<HudHandle> result = new ArrayList<>();
         HudLayoutOffsets offsets = currentOffsets();
         for (HudWidget placed : widgetManager.placed()) {
-            if (editorSession.editing() != null && !inActiveHud(placed.id())) {
-                continue;
-            }
             AnchorLayout.Bounds bounds = layout.bounds().get(placed.id());
             if (bounds != null && !renderer.failed(placed.id())) {
                 PositionElement effective = placed.effectivePosition(offsets);
@@ -871,7 +871,7 @@ public final class AnchorHudManager {
         if (layout.needsVisibilityRelayout(widgetManager.placed(), currentOffsets())) {
             relayout(null);
         }
-        renderer.render(graphics, partialTick, editorPreview, widgetManager.placed(), documents, layout, animations);
+        renderer.render(graphics, partialTick, editorPreview, widgetManager.placed(), layout, animations);
     }
 
     private void rebuild(Minecraft minecraft, int width, int height, long revision) {

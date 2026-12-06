@@ -34,7 +34,7 @@
       }
     },
     {
-      "type": "anchorui:panel",
+      "type": "anchorui:image",
       "id": "anchorui:hud_item",
       "position": {
         "point": "TOPLEFT",
@@ -49,6 +49,15 @@
       },
       "background": {
         "color": "BB375C74"
+      },
+      "texture": "minecraft:textures/item/diamond.png",
+      "textureWidth": 16,
+      "textureHeight": 16,
+      "padding": {
+        "left": 5,
+        "right": 5,
+        "top": 5,
+        "bottom": 5
       }
     }
   ],

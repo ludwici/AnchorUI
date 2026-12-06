@@ -82,6 +82,17 @@ public class HudCompositionTest {
     }
 
     @Test
+    public void hudItemUsesVanillaDiamondTexture() {
+        JsonObject hud = resource("assets/anchorui/anchorui/hud/hud1.json");
+        JsonObject diamond = hud.getAsJsonArray("entities").get(1).getAsJsonObject();
+        assertEquals("anchorui:hud_item", diamond.get("id").getAsString());
+        assertEquals("anchorui:image", diamond.get("type").getAsString());
+        assertEquals("minecraft:textures/item/diamond.png", diamond.get("texture").getAsString());
+        assertEquals(16, diamond.get("textureWidth").getAsInt());
+        assertEquals(16, diamond.get("textureHeight").getAsInt());
+    }
+
+    @Test
     public void bottomRightHudAnchorTracksGuiDimensions() {
         List<AnchorLayout.Frame> frames = composedFrames();
         AnchorLayout.Bounds small = AnchorLayout.resolve(320, 240, frames).get("anchorui_test:hud_corner");

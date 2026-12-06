@@ -1,0 +1,144 @@
+{
+  "style": "anchorui:style/default",
+  "entities": [
+    {
+      "type": "anchorui:text",
+      "id": "header",
+      "text": "Text localization: change Minecraft language",
+      "position": {
+        "point": "CENTER",
+        "y": -83
+      },
+      "size": {
+        "width": 260,
+        "height": 22
+      },
+      "align": "center",
+      "verticalAlign": "middle",
+      "background": {
+        "color": "CC30465A"
+      },
+      "color": "#FFFFFF"
+    },
+    {
+      "type": "anchorui:text",
+      "id": "literal",
+      "text": "Literal: Test",
+      "position": {
+        "point": "CENTER",
+        "y": -55
+      },
+      "size": {
+        "width": 260,
+        "height": 22
+      },
+      "align": "center",
+      "verticalAlign": "middle",
+      "background": {
+        "color": "CC385E81"
+      },
+      "color": "#FFFFFF"
+    },
+    {
+      "type": "anchorui:text",
+      "id": "translated",
+      "text": {
+        "key": "anchorui.demo.localization.welcome",
+        "fallback": "Wrong fallback: key exists"
+      },
+      "position": {
+        "point": "CENTER",
+        "y": -27
+      },
+      "size": {
+        "width": 260,
+        "height": 22
+      },
+      "align": "center",
+      "verticalAlign": "middle",
+      "background": {
+        "color": "CC4B625A"
+      },
+      "color": "#FFFFFF"
+    },
+    {
+      "type": "anchorui:text",
+      "id": "translated_without_fallback",
+      "text": {
+        "key": "anchorui.demo.localization.no_fallback"
+      },
+      "position": {
+        "point": "CENTER",
+        "y": 1
+      },
+      "size": {
+        "width": 260,
+        "height": 22
+      },
+      "align": "center",
+      "verticalAlign": "middle",
+      "background": {
+        "color": "CC4B625A"
+      },
+      "color": "#FFFFFF"
+    },
+    {
+      "type": "anchorui:text",
+      "id": "missing_with_fallback",
+      "text": {
+        "key": "anchorui.demo.localization.missing",
+        "fallback": "Missing key: fallback is shown"
+      },
+      "position": {
+        "point": "CENTER",
+        "y": 29
+      },
+      "size": {
+        "width": 260,
+        "height": 22
+      },
+      "align": "center",
+      "verticalAlign": "middle",
+      "background": {
+        "color": "CC695C4A"
+      },
+      "color": "#FFFFFF"
+    },
+    {
+      "type": "anchorui:text",
+      "id": "missing_without_fallback",
+      "text": {
+        "key": "anchorui.demo.localization.missing_empty"
+      },
+      "position": {
+        "point": "CENTER",
+        "y": 57
+      },
+      "size": {
+        "width": 260,
+        "height": 22
+      },
+      "align": "center",
+      "verticalAlign": "middle",
+      "background": {
+        "color": "CC695C4A"
+      },
+      "color": "#FFFFFF"
+    },
+    {
+      "type": "anchorui:button",
+      "id": "localized_button",
+      "text": {
+        "key": "anchorui.demo.localization.button"
+      },
+      "position": {
+        "point": "CENTER",
+        "y": 85
+      },
+      "size": {
+        "width": 200,
+        "height": 20
+      }
+    }
+  ]
+}

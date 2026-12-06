@@ -83,7 +83,7 @@ JSON-файлы находятся в `examples/resourcepack/AnchorUI-Demos/asse
 
 ## Автоматическая проверка
 
-GitHub Actions запускает `gradle build`, включая JUnit-тесты. Проверяется наличие четырнадцати JSON-сцен, разрешение корректных привязок при разных размерах экрана, обработка неизвестных ссылок и циклов. Внешний вид и интерактивность всё равно необходимо проверять в Minecraft.
+GitHub Actions запускает `gradle build`, включая JUnit-тесты. Проверяется наличие пятнадцати JSON-сцен, разрешение корректных привязок при разных размерах экрана, обработка неизвестных ссылок и циклов. Внешний вид и интерактивность всё равно необходимо проверять в Minecraft.
 
 Собранный JAR должен называться `anchorui-neoforge-1.21.1+<версия_мода>.jar`.
 
@@ -166,3 +166,7 @@ Test a JSON dialogue by entering the unquoted command `/anchorui screen open anc
 ### Recheck after editor feedback
 
 Scene 6: F8, select `dependent`, expand its constraint to show the hidden target's outline and attachment point. Scene 7 wraps warnings. Scene 8 provides selectable recovery handles in F8: set one widget's `Relative to` to `screen`, then Cancel to restore the deliberate cycle. Scene 9 demonstrates `left/top`, `center/middle`, and `right/bottom`; change both independent controls in Style. Scene 12 now shows labeled slots for the two failing factories and working counters before/after them (0/+1 and 10/+5). Scene 12/13 show the warning count in the viewer; full separated diagnostics are available in F8 > More.
+
+### `scene15`: локализация текста
+
+Открой `/anchorui test scene15`. Смена языка Minecraft между English (US), Русский и Українська меняет два блока с существующими ключами и подпись кнопки. Обычная строка не меняется; отсутствующий ключ показывает fallback, а отсутствующий ключ без fallback оставляет цветной блок пустым. Словари находятся в `assets/anchorui/lang/`. В F8 > Style > Text проверь смену режима и предпросмотр, затем More > CURRENT JSON и Copy JSON.

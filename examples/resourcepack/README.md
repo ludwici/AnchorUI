@@ -65,7 +65,7 @@ Example: `/anchorui screen open anchorui:advanced_layout_demo`.
 
 ### Regression scenes
 
-Use `/anchorui test scene1` through `/anchorui test scene14`. The scene viewer provides previous/next buttons; G toggles layout guides. Scenes 7, 8, 12 and 13 deliberately exercise missing anchors, cyclic anchors, broken/unknown factories and invalid Codec values. Their diagnostics are expected, not installation failures.
+Use `/anchorui test scene1` through `/anchorui test scene15`. The scene viewer provides previous/next buttons; G toggles layout guides. Scenes 7, 8, 12 and 13 deliberately exercise missing anchors, cyclic anchors, broken/unknown factories and invalid Codec values. Their diagnostics are expected, not installation failures.
 
 See [test scenes](../../docs/TEST_SCENES.md) for the detailed checklist, and [stage 1/2](../../docs/QA_STAGE_1_2.md), [stage 3](../../docs/QA_STAGE_3.md) and [stage 5](../../docs/QA_STAGE_5.md) for in-game QA. `test/anchors.json` is an additional low-level fixture for layout tests, not a regular screen command target.
 

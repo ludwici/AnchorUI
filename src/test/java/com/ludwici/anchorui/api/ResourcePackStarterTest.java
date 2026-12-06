@@ -7,6 +7,7 @@ import com.ludwici.anchorui.client.UiResourceCompiler;
 import net.minecraft.resources.ResourceLocation;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -66,6 +67,18 @@ public class ResourcePackStarterTest {
     }
 
     @Test
+    public void animationDemoTexturesHaveExpectedDimensions() throws IOException {
+        var vertical = ImageIO.read(DEMOS.resolve("assets/anchorui/textures/gui/animation_vertical.png").toFile());
+        var horizontal = ImageIO.read(DEMOS.resolve("assets/anchorui/textures/gui/animation_horizontal.png").toFile());
+        assertEquals(48, vertical.getWidth());
+        assertEquals(72, vertical.getHeight());
+        assertEquals(288, horizontal.getWidth());
+        assertEquals(12, horizontal.getHeight());
+        assertFalse(vertical.getRGB(30, 5) == vertical.getRGB(30, 65));
+        assertFalse(horizontal.getRGB(30, 5) == horizontal.getRGB(270, 5));
+    }
+
+    @Test
     public void demoPackCompilesAsExternalResources() throws IOException {
         JsonObject metadata = JsonParser.parseString(Files.readString(DEMOS.resolve("pack.mcmeta"), StandardCharsets.UTF_8)).getAsJsonObject();
         assertEquals(34, metadata.getAsJsonObject("pack").get("pack_format").getAsInt());
@@ -89,7 +102,7 @@ public class ResourcePackStarterTest {
             }
         }
         var compiled = UiResourceCompiler.compile(resources);
-        assertEquals(40, compiled.screens().size());
+        assertEquals(41, compiled.screens().size());
         assertEquals(7, compiled.huds().size());
         assertTrue(compiled.issues().isEmpty(), () -> compiled.issues().toString());
     }

@@ -9,15 +9,27 @@ public final class InspectorSections {
     private final Map<String, Boolean> expanded = new LinkedHashMap<>();
     private final Map<String, Integer> headers = new LinkedHashMap<>();
     private final Set<Integer> headerRows = new HashSet<>();
+    private final Set<Integer> plainRows = new HashSet<>();
 
     public void clearHeaders() {
         headers.clear();
         headerRows.clear();
+        plainRows.clear();
     }
 
     public void register(String id, int row) {
         headers.put(id, row);
         headerRows.add(row);
+    }
+
+    public void plain(int from, int to) {
+        for (int row = from; row < to; row++) {
+            plainRows.add(row);
+        }
+    }
+
+    public boolean isPlainRow(int row) {
+        return plainRows.contains(row);
     }
 
     public boolean isHeaderRow(int row) {

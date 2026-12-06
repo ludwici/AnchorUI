@@ -2,49 +2,19 @@
   "style": "anchorui:style/default",
   "entities": [
     {
-      "type": "unregistered:missing_widget",
-      "id": "unknown",
-      "position": {
-        "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
-        "x": 0,
-        "y": 0
-      },
-      "size": {
-        "width": 120,
-        "height": 20
-      }
-    },
-    {
-      "type": "anchorui_test:broken",
-      "id": "broken",
-      "position": {
-        "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
-        "x": 0,
-        "y": 0
-      },
-      "size": {
-        "width": 120,
-        "height": 20
-      }
-    },
-    {
       "type": "anchorui:text",
       "id": "still_alive",
-      "text": "Действующий виджет остаётся на экране",
+      "text": "PASS: before errors",
       "position": {
         "point": "CENTER",
         "anchor": "CENTER",
         "relativeTo": "screen",
-        "x": 0,
-        "y": 0
+        "x": -68,
+        "y": -20
       },
       "size": {
-        "width": 260,
-        "height": 32
+        "width": 126,
+        "height": 20
       },
       "align": "center",
       "padding": {
@@ -59,19 +29,66 @@
       "color": "#FFFFFF"
     },
     {
-      "type": "anchorui:text",
-      "id": "after_unknown",
-      "text": "Нет обрушения и смещения индексов",
+      "type": "anchorui_test:counter",
+      "id": "before_counter",
+      "initial": 0,
+      "step": 1,
       "position": {
-        "point": "TOP",
-        "anchor": "BOTTOM",
-        "relativeTo": "still_alive",
-        "x": 0,
-        "y": 11
+        "point": "CENTER",
+        "anchor": "CENTER",
+        "relativeTo": "screen",
+        "x": 68,
+        "y": -20
       },
       "size": {
-        "width": 260,
-        "height": 32
+        "width": 120,
+        "height": 20
+      }
+    },
+    {
+      "type": "unregistered:missing_widget",
+      "id": "unknown",
+      "position": {
+        "point": "CENTER",
+        "anchor": "CENTER",
+        "relativeTo": "screen",
+        "x": -68,
+        "y": 25
+      },
+      "size": {
+        "width": 120,
+        "height": 20
+      }
+    },
+    {
+      "type": "anchorui_test:broken",
+      "id": "broken",
+      "position": {
+        "point": "CENTER",
+        "anchor": "CENTER",
+        "relativeTo": "screen",
+        "x": 68,
+        "y": 25
+      },
+      "size": {
+        "width": 120,
+        "height": 20
+      }
+    },
+    {
+      "type": "anchorui:text",
+      "id": "after_unknown",
+      "text": "PASS: after errors",
+      "position": {
+        "point": "CENTER",
+        "anchor": "CENTER",
+        "relativeTo": "screen",
+        "x": -68,
+        "y": 65
+      },
+      "size": {
+        "width": 126,
+        "height": 20
       },
       "align": "center",
       "padding": {
@@ -84,6 +101,67 @@
         "color": "CC4D6185"
       },
       "color": "#FFFFFF"
+    },
+    {
+      "type": "anchorui_test:counter",
+      "id": "after_counter",
+      "initial": 10,
+      "step": 5,
+      "position": {
+        "point": "CENTER",
+        "anchor": "CENTER",
+        "relativeTo": "screen",
+        "x": 68,
+        "y": 65
+      },
+      "size": {
+        "width": 120,
+        "height": 20
+      }
+    },
+    {
+      "type": "anchorui:text",
+      "id": "unknown_label",
+      "text": "Unknown type: empty slot",
+      "position": {
+        "point": "CENTER",
+        "anchor": "CENTER",
+        "relativeTo": "screen",
+        "x": -68,
+        "y": 25
+      },
+      "size": {
+        "width": 126,
+        "height": 26
+      },
+      "color": "#FFFFC778",
+      "align": "center",
+      "wrap": true,
+      "background": {
+        "color": "662C3945"
+      }
+    },
+    {
+      "type": "anchorui:text",
+      "id": "broken_label",
+      "text": "Broken factory: empty slot",
+      "position": {
+        "point": "CENTER",
+        "anchor": "CENTER",
+        "relativeTo": "screen",
+        "x": 68,
+        "y": 25
+      },
+      "size": {
+        "width": 126,
+        "height": 26
+      },
+      "color": "#FFFFC778",
+      "align": "center",
+      "wrap": true,
+      "background": {
+        "color": "662C3945"
+      }
     }
   ]
 }

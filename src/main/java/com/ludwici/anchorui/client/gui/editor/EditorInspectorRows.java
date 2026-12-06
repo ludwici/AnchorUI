@@ -1,5 +1,8 @@
 package com.ludwici.anchorui.client.gui.editor;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import com.ludwici.anchorui.client.gui.editor.EditorInspector.AnchorAction;
 import com.ludwici.anchorui.client.gui.editor.EditorInspector.Row;
 import com.ludwici.anchorui.client.hud.AnchorHudManager;
@@ -11,6 +14,44 @@ import java.util.List;
 import java.util.Map;
 
 public final class EditorInspectorRows {
+    private static final Gson PRETTY = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+
+    public static String sourceJson(JsonObject source) {
+        return source == null ? "{}" : PRETTY.toJson(source);
+    }
+
+    public static void action(List<Row> lines, Font font, int width, InspectorSections sections, String id, String label) {
+        sections.register(id, lines.size());
+        String clipped = font.plainSubstrByWidth(label, Math.max(24, (int) ((width - 22) / EditorInspector.SCALE)));
+        lines.add(new Row(Component.literal(clipped).getVisualOrderText(), 0xFF92DFCE, null, false, null));
+    }
+
+    public static void source(List<Row> lines, Font font, int width, InspectorSections sections, String json) {
+        action(lines, font, width, sections, "copy_source", "Copy JSON");
+        int first = lines.size();
+        for (String line : json.split("\\n", -1)) {
+            append(lines, font, width, line, 0xFFB7CEDF, null, false);
+        }
+        sections.plain(first, lines.size());
+    }
+
+    public static void diagnostics(List<Row> lines, Font font, int width, InspectorSections sections, EditorDiagnostics.Summary diagnostics) {
+        int first = lines.size();
+        int number = 0;
+        for (EditorDiagnostics.Entry entry : diagnostics.entries()) {
+            if (number > 0) {
+                lines.add(new Row(Component.empty().getVisualOrderText(), 0xFFFFFFFF, null, false, null));
+            }
+            int color = entry.severity() == EditorDiagnostics.Severity.ERROR ? 0xFFFF968C : 0xFFFFC778;
+            append(lines, font, width, (++number) + ". " + entry.severity().name(), color, null, false);
+            append(lines, font, width, entry.message(), 0xFFE5EEF5, null, false);
+        }
+        if (diagnostics.omitted() > 0) {
+            append(lines, font, width, "... " + diagnostics.omitted() + " more issues (see latest.log)", 0xFF96AEBE, null, false);
+        }
+        sections.plain(first, lines.size());
+    }
+
     private EditorInspectorRows() {
     }
 

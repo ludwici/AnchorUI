@@ -88,10 +88,12 @@ public class TestSceneLayoutTest {
     @Test
     public void unknownAndBrokenFactoriesAreIsolatedFromValidElements() {
         var entries = resource(12).getAsJsonArray("entities");
-        assertEquals("unregistered:missing_widget", entries.get(0).getAsJsonObject().get("type").getAsString());
-        assertEquals("anchorui_test:broken", entries.get(1).getAsJsonObject().get("type").getAsString());
-        assertEquals("anchorui:text", entries.get(2).getAsJsonObject().get("type").getAsString());
-        assertEquals("anchorui:text", entries.get(3).getAsJsonObject().get("type").getAsString());
+        assertEquals("anchorui:text", entries.get(0).getAsJsonObject().get("type").getAsString());
+        assertEquals("anchorui_test:counter", entries.get(1).getAsJsonObject().get("type").getAsString());
+        assertEquals("unregistered:missing_widget", entries.get(2).getAsJsonObject().get("type").getAsString());
+        assertEquals("anchorui_test:broken", entries.get(3).getAsJsonObject().get("type").getAsString());
+        assertEquals("anchorui:text", entries.get(4).getAsJsonObject().get("type").getAsString());
+        assertEquals("anchorui_test:counter", entries.get(5).getAsJsonObject().get("type").getAsString());
     }
 
     @Test
@@ -109,12 +111,17 @@ public class TestSceneLayoutTest {
         JsonObject scene = resource(9);
         var elements = scene.getAsJsonArray("entities");
         List<String> alignments = new ArrayList<>();
+        List<String> verticalAlignments = new ArrayList<>();
         for (var json : elements) {
             JsonObject element = json.getAsJsonObject();
             assertEquals("anchorui:text", element.get("type").getAsString());
             alignments.add(element.get("align").getAsString());
+            if (element.has("verticalAlign")) {
+                verticalAlignments.add(element.get("verticalAlign").getAsString());
+            }
         }
         assertTrue(alignments.containsAll(List.of("left", "center", "right")));
+        assertTrue(verticalAlignments.containsAll(List.of("top", "middle", "bottom")));
         JsonObject ellipsis = elements.get(elements.size() - 1).getAsJsonObject();
         assertTrue(ellipsis.get("text").getAsString().length() > 70);
         assertTrue(ellipsis.getAsJsonObject("size").get("width").getAsInt() < 160);

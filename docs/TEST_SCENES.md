@@ -162,3 +162,7 @@ Test `/anchorui test hud1 on` after removing saved overrides or using **Reset al
 Run `/anchorui test rpg on` to enable the separate health/food bars, and `/anchorui test rpg off` to disable them. `/anchorui test hud1 on/off` should only affect the anchoring/reference demo, not RPG bars. Both bars should have identical one-pixel padding/border, dimensions and background styling (apart from their fill colors). Normal resource-pack HUDs remain unaffected by these test commands.
 
 Test a JSON dialogue by entering the unquoted command `/anchorui screen open anchorui:dialogue_intro`. Autocompletion should suggest `anchorui:dialogue_intro`, without the internal `screens/` prefix. The Continue button should open `anchorui:dialogue_next`.
+
+### Recheck after editor feedback
+
+Scene 6: F8, select `dependent`, expand its constraint to show the hidden target's outline and attachment point. Scene 7 wraps warnings. Scene 8 provides selectable recovery handles in F8: set one widget's `Relative to` to `screen`, then Cancel to restore the deliberate cycle. Scene 9 demonstrates `left/top`, `center/middle`, and `right/bottom`; change both independent controls in Style. Scene 12 now shows labeled slots for the two failing factories and working counters before/after them (0/+1 and 10/+5). Scene 12/13 show the warning count in the viewer; full separated diagnostics are available in F8 > More.

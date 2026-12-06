@@ -332,3 +332,7 @@ Open `/anchorui screen open anchorui:visual_demo` for the existing textured/nest
 ### Responsive container scale and text appearance (Fabric 1.21.1)
 
 Set `"scaleFitScreen": true` on a panel to fit its logical bounds to the available GUI area while preserving aspect ratio. `scaleFitMargin` reserves GUI pixels on each screen edge. The existing `scale` is a multiplier of that fit; for a centered phone use `"scale": 0.9, "scaleOrigin": "center", "scaleFitScreen": true, "scaleFitMargin": 7`. Ordinary fixed scaling is unchanged. Text widgets share the optional `shadow` appearance property (default false). F8 shows the original JSON binding for object-valued text rather than replacing it with a resolved string.
+
+### Text alignment
+
+`anchorui:text` supports independent horizontal `align` (`left`, `center`, `right`) and vertical `verticalAlign` (`top`, `middle`, `bottom`, default `middle`). Both apply within padding, for static, wrapped and data-bound text. Example: `{"align":"right","verticalAlign":"bottom"}`. F8 > Style exposes both controls. Existing documents keep the previous vertically centered default.

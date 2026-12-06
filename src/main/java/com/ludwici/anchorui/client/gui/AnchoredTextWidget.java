@@ -100,7 +100,7 @@ public class AnchoredTextWidget extends AnchoredWidget {
 
     private void renderLines(GuiGraphics graphics, int mouseX, int mouseY, int x, int y, int width, int height) {
         int contentHeight = lines.isEmpty() ? 0 : lines.size() * lineHeight - 2;
-        int startY = y + Math.max(0, (height - contentHeight) / 2);
+        int startY = y + TextAlignment.vertical(style.textVerticalAlign, height, contentHeight);
         Style hovered = null;
         TextClip.enable(graphics, x, y, x + width, y + height);
         for (int index = 0; index < lines.size(); index++) {
@@ -140,7 +140,7 @@ public class AnchoredTextWidget extends AnchoredWidget {
             case "right" -> x + width - textWidth;
             default -> x;
         };
-        int textY = y + Math.max(0, (height - font.lineHeight) / 2);
+        int textY = y + TextAlignment.vertical(style.textVerticalAlign, height, font.lineHeight);
         TextClip.enable(graphics, x, y, x + width, y + height);
         try {
             graphics.drawString(font, rendered, textX, textY, style.textColor, style.textShadow);

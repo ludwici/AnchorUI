@@ -102,7 +102,7 @@ public class AnchoredTextWidget extends AnchoredWidget {
         int contentHeight = lines.isEmpty() ? 0 : lines.size() * lineHeight - 2;
         int startY = y + TextAlignment.vertical(style.textVerticalAlign, height, contentHeight);
         Style hovered = null;
-        graphics.enableScissor(x, y, x + width, y + height);
+        TextClip.enable(graphics, x, y, x + width, y + height);
         for (int index = 0; index < lines.size(); index++) {
             FormattedCharSequence line = lines.get(index);
             int lineWidth = font.width(line);
@@ -141,7 +141,7 @@ public class AnchoredTextWidget extends AnchoredWidget {
             default -> x;
         };
         int textY = y + TextAlignment.vertical(style.textVerticalAlign, height, font.lineHeight);
-        graphics.enableScissor(x, y, x + width, y + height);
+        TextClip.enable(graphics, x, y, x + width, y + height);
         try {
             graphics.drawString(font, rendered, textX, textY, style.textColor, style.textShadow);
         } finally {

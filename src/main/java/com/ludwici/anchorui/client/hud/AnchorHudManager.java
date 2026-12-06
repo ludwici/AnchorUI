@@ -736,10 +736,10 @@ public final class AnchorHudManager {
     }
 
     public double dragScale(String id) {
-        WidgetTransforms.Transform transform = layout.transform(id);
         for (HudWidget placed : widgetManager.placed()) {
             if (placed.id().equals(id)) {
-                return transform.scale() / (placed.group() == null ? 1.0 : placed.group().scale());
+                String parent = layout.parent(id);
+                return parent == null ? 1.0 : layout.transform(parent).scale();
             }
         }
         return 1.0;

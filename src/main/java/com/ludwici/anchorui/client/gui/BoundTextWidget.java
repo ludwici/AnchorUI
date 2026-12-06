@@ -51,7 +51,7 @@ public final class BoundTextWidget extends AnchoredWidget {
         int lineHeight = font.lineHeight + 2;
         int contentHeight = lines.isEmpty() ? 0 : lines.size() * lineHeight - 2;
         int startY = y + TextAlignment.vertical(style.textVerticalAlign, innerHeight, contentHeight);
-        graphics.enableScissor(x, y, x + innerWidth, y + innerHeight);
+        TextClip.enable(graphics, x, y, x + innerWidth, y + innerHeight);
         for (int index = 0; index < lines.size(); index++) {
             FormattedCharSequence line = lines.get(index);
             int lineX = switch (style.textAlign) {
@@ -72,7 +72,7 @@ public final class BoundTextWidget extends AnchoredWidget {
                     } else {
                         graphics.disableScissor();
                         graphics.renderComponentHoverEffect(font, hovered, mouseX, mouseY);
-                        graphics.enableScissor(x, y, x + innerWidth, y + innerHeight);
+                        TextClip.enable(graphics, x, y, x + innerWidth, y + innerHeight);
                     }
                 }
             }

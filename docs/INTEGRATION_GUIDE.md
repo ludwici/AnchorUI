@@ -122,7 +122,7 @@ See [Java extension API](JAVA_EXTENSION_API.md) for the full extension table and
 
 ## 6. Loader differences and validation
 
-Both branches provide the core system and share the loader-independent scrollbar. Fabric additionally has `scaleFitScreen` / `scaleFitMargin` responsive scaling as described in its [Visual widgets](VISUAL_WIDGETS.md) page; verify before relying on it on NeoForge. Text shadow defaults to false on both; text clipping implementation can differ with loader rendering hooks. Do not assume every newer change in one branch already exists in the other.
+Both branches provide the same core JSON/UI API, including `scaleFitScreen` / `scaleFitMargin` responsive scaling as described in [Visual widgets](VISUAL_WIDGETS.md), a loader-independent scrollbar, and transform-aware text clipping. Text shadow defaults to false on both. Loader-specific entrypoints, events, key bindings, and config paths remain separate.
 
 The HUD uses NeoForge's GUI layer event or Fabric's HUD render callback; do not assume identical overlay ordering. API is development-stage: inspect the target branch's actual registries, tests and build metadata when implementing a new integration. Useful source anchors: `Events` (built-in widgets), `WidgetTypeIds`, `MinecraftDataSources`, `ClientUiActions`, `PositionElement`, `UiStyle.Element`, `DataBindingSpec`, `OptionalJsonDefaultsTest`.
 

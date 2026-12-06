@@ -130,7 +130,7 @@ GitHub Actions запускает `gradle build`, включая JUnit-тест�
 Test HUDs render directly on top of the Minecraft world and do not open a `Screen`.
 
 1. Join a world and run `/anchorui test hud1 on` (or `/anchorui test hud1` to toggle).
-2. Close the chat. At the upper left, a header imported from the `anchorui_test` namespace should appear, followed by an Anchor UI text label, a diamond item, a second namespace label and a copied template `ref` below it.
+2. Close the chat. At the upper left, a header imported from the `anchorui_test` namespace should appear, followed by an Anchor UI text label, a diamond texture, a second namespace label and a copied template `ref` below it.
 3. A separate `HUD corner anchor` label should remain 16 GUI pixels from the bottom-right corner when resizing the window or changing GUI Scale.
 4. Press **F1**. The Anchor UI HUD elements should disappear with the rest of the Minecraft GUI. Press F1 again to restore them.
 5. Open inventory or another game screen; the Anchor UI HUD is intentionally hidden until the screen closes.

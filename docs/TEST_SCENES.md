@@ -169,4 +169,4 @@ Scene 6: F8, select `dependent`, expand its constraint to show the hidden target
 
 ### `scene15`: локализация текста
 
-Открой `/anchorui test scene15`. Смена языка Minecraft между English (US), Русский и Українська меняет два блока с существующими ключами и подпись кнопки. Обычная строка не меняется; отсутствующий ключ показывает fallback, а отсутствующий ключ без fallback оставляет цветной блок пустым. Словари находятся в `assets/anchorui/lang/`. В F8 > Style > Text проверь смену режима и предпросмотр, затем More > CURRENT JSON и Copy JSON.
+Открой `/anchorui test scene15`. Смена языка Minecraft между English (US), Русский и Українська меняет два блока с существующими ключами и подпись кнопки. Обычная строка не меняется; отсутствующий ключ показывает fallback, а отсутствующий ключ без fallback оставляет цветной блок пустым. Словари находятся в `assets/anchorui_demo/lang/`. В F8 > Style > Text проверь смену режима и предпросмотр, затем More > CURRENT JSON и Copy JSON.

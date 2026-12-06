@@ -7,16 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class HudVisibilityPolicyTest {
     @Test
-    public void keepsHudVisibleWhenChatIsOpen() {
-        assertTrue(HudVisibilityPolicy.shouldRender(true, false, false, false));
-        assertTrue(HudVisibilityPolicy.shouldRender(true, false, true, true));
+    public void keepsHudVisibleInGameAndOrdinaryMenus() {
+        assertTrue(HudVisibilityPolicy.shouldRender(true, false, false));
     }
 
     @Test
-    public void hidesHudForMenusF1AndMissingWorld() {
-        assertFalse(HudVisibilityPolicy.shouldRender(true, false, true, false));
-        assertFalse(HudVisibilityPolicy.shouldRender(true, true, false, false));
-        assertFalse(HudVisibilityPolicy.shouldRender(true, true, true, true));
-        assertFalse(HudVisibilityPolicy.shouldRender(false, false, true, true));
+    public void hidesRuntimeHudForEditorF1AndMissingWorld() {
+        assertFalse(HudVisibilityPolicy.shouldRender(true, false, true));
+        assertFalse(HudVisibilityPolicy.shouldRender(true, true, false));
+        assertFalse(HudVisibilityPolicy.shouldRender(true, true, true));
+        assertFalse(HudVisibilityPolicy.shouldRender(false, false, false));
     }
 }

@@ -26,7 +26,6 @@ import com.ludwici.anchorui.client.gui.WidgetAnimation;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
 
@@ -824,7 +823,7 @@ public final class AnchorHudManager {
             clear();
             return;
         }
-        if (!HudVisibilityPolicy.shouldRender(true, minecraft.options.hideGui, minecraft.screen != null, minecraft.screen instanceof ChatScreen)) {
+        if (!HudVisibilityPolicy.shouldRender(true, minecraft.options.hideGui, minecraft.screen instanceof AnchorHudEditorScreen)) {
             return;
         }
         prepare(minecraft, graphics.guiWidth(), graphics.guiHeight());

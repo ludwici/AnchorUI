@@ -7,7 +7,7 @@
       "type": "anchorui:text",
       "id": "anchorui:animation_hud_title",
       "text": "<b>ANIMATED HUD</b>",
-      "align": "left",
+      "align": "center",
       "color": "#FFF0D1A5",
       "position": {
         "point": "TOPRIGHT",
@@ -38,12 +38,24 @@
         {
           "id": "custom_pulse",
           "trigger": "anchorui:test_pulse",
-          "preset": "zoom",
-          "duration": 360,
+          "duration": 1250,
           "delay": 120,
-          "easing": "easeOut"
+          "easing": "easeOut",
+          "from": {
+            "scale": 1.4,
+            "opacity": 0.6,
+            "x": -24
+          },
+          "to": {
+            "scale": 1,
+            "opacity": 1,
+            "x": 0
+          }
         }
-      ]
+      ],
+      "background": {
+        "color": "DD304B69"
+      }
     },
     {
       "type": "anchorui:progress",

@@ -4,7 +4,7 @@ public final class HudVisibilityPolicy {
     private HudVisibilityPolicy() {
     }
 
-    public static boolean shouldRender(boolean worldReady, boolean hideGui, boolean screenOpen, boolean chatOpen) {
-        return worldReady && !hideGui && (!screenOpen || chatOpen);
+    public static boolean shouldRender(boolean worldReady, boolean hideGui, boolean hudEditorOpen) {
+        return worldReady && !hideGui && !hudEditorOpen;
     }
 }

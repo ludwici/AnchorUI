@@ -34,6 +34,7 @@ public final class AnchorUICommands {
         UiAnimationTriggerRegistry.register(ResourceLocation.fromNamespaceAndPath("anchorui", "test_pulse"), context -> TEST_PULSE_REVISION.get());
     }
 
+    private static int pendingPulseTicks;
     private static TestScene pending;
     private static boolean pendingHudEditor;
     private static ResourceLocation pendingScreen;
@@ -92,11 +93,9 @@ public final class AnchorUICommands {
     }
 
     private static int testPulse() {
-        TEST_PULSE_REVISION.incrementAndGet();
-        var player = Minecraft.getInstance().player;
-        if (player != null) {
-            player.displayClientMessage(Component.literal("Anchor UI animation trigger: anchorui:test_pulse"), false);
-        }
+        AnchorHudManager.INSTANCE.setTestEnabled("animation", true);
+        pendingPulseTicks = 8;
+        notifyPlayer("Anchor UI: watch the ANIMATED HUD title after closing chat");
         return Command.SINGLE_SUCCESS;
     }
 
@@ -276,6 +275,11 @@ public final class AnchorUICommands {
     }
 
     public static void onClientTick(Minecraft minecraft) {
+        if (minecraft.player == null || !AnchorHudManager.INSTANCE.isTestEnabled("animation")) {
+            pendingPulseTicks = 0;
+        } else if (pendingPulseTicks > 0 && minecraft.screen == null && --pendingPulseTicks == 0) {
+            TEST_PULSE_REVISION.incrementAndGet();
+        }
         if (pendingScreen != null) {
             ResourceLocation id = pendingScreen;
             pendingScreen = null;

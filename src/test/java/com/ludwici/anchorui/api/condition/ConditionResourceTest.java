@@ -54,7 +54,15 @@ public class ConditionResourceTest {
                 hudConditions++;
             }
         }
-        assertEquals(3, hudConditions);
+        assertEquals(6, hudConditions);
+        var entities = hud.getAsJsonArray("entities");
+        assertEquals(7, entities.size());
+        for (int index = 1; index < entities.size(); index += 2) {
+            JsonObject positive = entities.get(index).getAsJsonObject();
+            JsonObject negative = entities.get(index + 1).getAsJsonObject();
+            assertEquals(positive.get("position"), negative.get("position"));
+            assertEquals(positive.get("visibleWhen"), negative.getAsJsonObject("visibleWhen").get("not"));
+        }
     }
 
     @Test

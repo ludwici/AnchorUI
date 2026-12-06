@@ -612,7 +612,15 @@ public final class AnchorHudEditorScreen extends Screen {
             int backgroundMouseY = !valueDialog.active() && !exitConfirmation.isOpen() ? mouseY : Integer.MIN_VALUE;
             super.render(graphics, backgroundMouseX, backgroundMouseY, partialTick);
             if (!compact) {
-                widgetList.render(graphics, font, backgroundMouseX, backgroundMouseY, frameEntries, selected != null ? selected : inspectedVanilla, choosingParent);
+                graphics.flush();
+                graphics.pose().pushPose();
+                try {
+                    graphics.pose().translate(0, 0, 100);
+                    widgetList.render(graphics, font, backgroundMouseX, backgroundMouseY, frameEntries, selected != null ? selected : inspectedVanilla, choosingParent);
+                    graphics.flush();
+                } finally {
+                    graphics.pose().popPose();
+                }
             }
             editorDropdown.render(graphics, font, mouseX, mouseY);
             valueDialog.render(graphics, font, mouseX, mouseY, partialTick, width, height, SELECTED_COLOR);
@@ -936,15 +944,15 @@ public final class AnchorHudEditorScreen extends Screen {
         if (valueDialog.active()) {
             return valueDialog.mouseClicked(mouseX, mouseY, button);
         }
-        if (!compact && !inspectorCollapsed && inspector.mouseClicked(mouseX, mouseY, button)) {
+        if (!compact && !inspectorCollapsed && !widgetList.contains(mouseX, mouseY) && inspector.mouseClicked(mouseX, mouseY, button)) {
             return true;
         }
-        if (!compact && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
+        if (!compact && !widgetList.contains(mouseX, mouseY) && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
                 && EditorInspectorChrome.collapseHit(mouseX, mouseY, visiblePanelX(), panelY, visiblePanelWidth())) {
             toggleInspector();
             return true;
         }
-        if (!compact && !inspectorCollapsed && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
+        if (!compact && !inspectorCollapsed && !widgetList.contains(mouseX, mouseY) && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
                 && EditorInspectorChrome.clickTabs(inspectorTabs, mouseX, mouseY, panelX, panelY, panelWidth)) {
             resetInspectorScroll();
             return true;
@@ -1094,6 +1102,9 @@ public final class AnchorHudEditorScreen extends Screen {
             return true;
         }
         if (widgetList.dragged(mouseX, mouseY, button)) {
+            if (!inspectorCollapsed && widgetList.overlaps(panelX, panelY, panelX + panelWidth, panelY + expandedPanelHeight())) {
+                toggleInspector();
+            }
             return true;
         }
         if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT && draggingPanel) {
@@ -1101,6 +1112,9 @@ public final class AnchorHudEditorScreen extends Screen {
             panelX = position.x();
             panelY = position.y();
             clampPanel();
+            if (!inspectorCollapsed && !widgetList.isCollapsed() && widgetList.overlaps(panelX, panelY, panelX + panelWidth, panelY + expandedPanelHeight())) {
+                widgetList.setCollapsed(true);
+            }
             positionControls();
             rememberPanel();
             return true;

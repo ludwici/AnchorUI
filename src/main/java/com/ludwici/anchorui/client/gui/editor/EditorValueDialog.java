@@ -23,6 +23,7 @@ public final class EditorValueDialog {
     private Button apply;
     private Button cancel;
     private EditorColorPicker colorPicker;
+    private EditorTextDialog textDialog;
     private EditorTextureBrowser textureBrowser;
     private Predicate<String> commit;
     private String title;
@@ -57,6 +58,10 @@ public final class EditorValueDialog {
         return colorPicker != null;
     }
 
+    public boolean textOpen() {
+        return textDialog != null;
+    }
+
     public boolean textureOpen() {
         return textureBrowser != null;
     }
@@ -76,6 +81,12 @@ public final class EditorValueDialog {
     public void openAppearance(Screen owner, Minecraft minecraft, AppearanceInspectorControls.Control control, int width, int height, Predicate<String> commit) {
         title = control.field().label();
         this.commit = commit;
+        if (control.textValue() != null) {
+            textDialog = new EditorTextDialog(minecraft.font, width, height, control, this::submit, this::close);
+            hideInput();
+            changed.run();
+            return;
+        }
         input.setValue(control.value());
         if (control.field().kind() == WidgetEditorRegistry.Kind.COLOR) {
             colorPicker = new EditorColorPicker(owner, title, control.value(), width, height, this::submit, this::close);
@@ -124,6 +135,7 @@ public final class EditorValueDialog {
     public void close() {
         colorPicker = null;
         textureBrowser = null;
+        textDialog = null;
         commit = null;
         title = null;
         hideInput();
@@ -131,7 +143,9 @@ public final class EditorValueDialog {
     }
 
     public void render(GuiGraphics graphics, Font font, int mouseX, int mouseY, float partialTick, int width, int height, int titleColor) {
-        if (textureBrowser != null) {
+        if (textDialog != null) {
+            textDialog.render(graphics, mouseX, mouseY, partialTick, titleColor, status.get());
+        } else if (textureBrowser != null) {
             textureBrowser.render(graphics, font, mouseX, mouseY, partialTick);
         } else if (colorPicker != null) {
             colorPicker.render(graphics, font, mouseX, mouseY, partialTick, width, height, status.get());
@@ -158,6 +172,9 @@ public final class EditorValueDialog {
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (textDialog != null) {
+            return textDialog.mouseClicked(mouseX, mouseY, button);
+        }
         if (textureBrowser != null) {
             return textureBrowser.mouseClicked(mouseX, mouseY, button);
         }
@@ -172,11 +189,17 @@ public final class EditorValueDialog {
     }
 
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
-        return textureBrowser != null ? textureBrowser.mouseDragged(mouseX, mouseY, button) : colorPicker.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        if (textDialog != null) {
+            return textDialog.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+        }
+        return textureBrowser != null ? textureBrowser.mouseDragged(mouseX, mouseY, button) : colorPicker != null && colorPicker.mouseDragged(mouseX, mouseY, button, dragX, dragY);
     }
 
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        return textureBrowser != null ? textureBrowser.mouseReleased(mouseX, mouseY, button) : colorPicker.mouseReleased(mouseX, mouseY, button);
+        if (textDialog != null) {
+            return true;
+        }
+        return textureBrowser != null ? textureBrowser.mouseReleased(mouseX, mouseY, button) : colorPicker != null && colorPicker.mouseReleased(mouseX, mouseY, button);
     }
 
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
@@ -184,6 +207,9 @@ public final class EditorValueDialog {
     }
 
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (textDialog != null) {
+            return textDialog.keyPressed(keyCode, scanCode, modifiers);
+        }
         if (textureBrowser != null) {
             return textureBrowser.keyPressed(keyCode);
         }
@@ -202,6 +228,9 @@ public final class EditorValueDialog {
     }
 
     public boolean charTyped(char codePoint, int modifiers) {
-        return textureBrowser != null || colorPicker.charTyped(codePoint, modifiers);
+        if (textDialog != null) {
+            return textDialog.charTyped(codePoint, modifiers);
+        }
+        return textureBrowser != null || (colorPicker != null ? colorPicker.charTyped(codePoint, modifiers) : input.charTyped(codePoint, modifiers));
     }
 }

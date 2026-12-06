@@ -275,6 +275,9 @@ public final class HudLayoutOffsets {
             }
             JsonElement validated;
             try {
+                if (entry.getValue().isJsonObject() && entry.getValue().getAsJsonObject().has("bind") && !WidgetTypeIds.TEXT.equals(type)) {
+                    continue;
+                }
                 validated = AppearanceInspectorControls.validateStored(field, entry.getValue());
             } catch (RuntimeException exception) {
                 continue;

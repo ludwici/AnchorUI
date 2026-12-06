@@ -392,6 +392,15 @@ public final class AnchorHudManager {
         return false;
     }
 
+    public boolean resetPreviewWidget(String id) {
+        if (editorSession.editing() == null || !isCustomWidget(id)) {
+            return false;
+        }
+        HudLayoutOffsets candidate = editorSession.editing().copy();
+        candidate.reset(id);
+        return previewAppearance(id, candidate);
+    }
+
     public void resetPreviewOffset(String id) {
         if (editorSession.editing() != null && isCustomWidget(id)) {
             editorSession.editing().set(id, 0, 0);

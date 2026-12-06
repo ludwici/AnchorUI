@@ -71,9 +71,7 @@ public class EditorCurrentJsonTest {
 
     @Test
     public void preservesMultiAnchorAndInheritedPosition() {
-        PositionElement stretch = new PositionElement(List.of(
-                new PositionElement.Constraint(ElementAnchor.LEFT, ElementAnchor.LEFT, "anchorui:panel", 0, 0),
-                new PositionElement.Constraint(ElementAnchor.RIGHT, ElementAnchor.RIGHT, "anchorui:panel", -5, 0)));
+        PositionElement stretch = new PositionElement(List.of(new PositionElement.Constraint(ElementAnchor.LEFT, ElementAnchor.LEFT, "anchorui:panel", 0, 0), new PositionElement.Constraint(ElementAnchor.RIGHT, ElementAnchor.RIGHT, "anchorui:panel", -5, 0)));
         JsonObject exported = EditorCurrentJson.position(stretch, "anchorui:panel", false);
         assertEquals(stretch.anchors, new PositionElement(exported).anchors);
         PositionElement root = new PositionElement(ElementAnchor.TOPLEFT, ElementAnchor.TOPLEFT, "screen", 0, 0);

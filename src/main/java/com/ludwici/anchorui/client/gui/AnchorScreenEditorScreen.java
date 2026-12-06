@@ -23,6 +23,7 @@ import com.ludwici.anchorui.client.gui.editor.EditorSelection;
 import com.ludwici.anchorui.client.gui.editor.EditorInspectorRows;
 import com.ludwici.anchorui.client.gui.editor.EditorTarget;
 import com.ludwici.anchorui.client.gui.editor.EditorPanel;
+import com.ludwici.anchorui.client.gui.editor.EditorInspectorChrome;
 import com.ludwici.anchorui.client.gui.editor.EditorAnchorController;
 import com.ludwici.anchorui.client.gui.editor.EditorAnimationController;
 import com.ludwici.anchorui.client.gui.editor.EditorPropertyController;
@@ -58,8 +59,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 public final class AnchorScreenEditorScreen extends Screen {
-    private static final int WIDTH = 234;
-    private static final int BACKGROUND = 0xFF18232F;
+    private static final int WIDTH = EditorInspectorChrome.WIDTH;
     private static final int OUTLINE = 0xFF67D4D8;
     private static final int SELECTED = 0xFFFFD16B;
     private static final int GUIDES = 0xFF8DF0D3;
@@ -243,7 +243,7 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private void clampPanel() {
-        EditorPanel.Position position = EditorPanel.clamp(panelLeft, panelTop, width, height, inspectorWidth, inspectorCollapsed ? 27 : 168, inspectorCollapsed);
+        EditorPanel.Position position = EditorPanel.clamp(panelLeft, panelTop, width, height, inspectorWidth, inspectorCollapsed ? EditorInspectorChrome.HEADER_HEIGHT : EditorInspectorChrome.MIN_HEIGHT, inspectorCollapsed);
         panelLeft = position.x();
         panelTop = position.y();
     }
@@ -253,15 +253,15 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private int expandedPanelHeight() {
-        return Math.max(160, Math.min(440, height - panelTop - 8));
+        return EditorInspectorChrome.expandedHeight(height, panelTop);
     }
 
     private int inspectorTop() {
-        return panelTop + 101;
+        return panelTop + EditorInspectorChrome.CONTENT_TOP;
     }
 
     private int inspectorBottom() {
-        return panelTop + expandedPanelHeight() - 42;
+        return EditorInspectorChrome.contentBottom(panelTop, expandedPanelHeight());
     }
 
     private boolean insideInspector(double x, double y) {
@@ -270,11 +270,11 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private int visiblePanelX() {
-        return inspectorCollapsed ? panelX() + inspectorWidth - 104 : panelX();
+        return EditorInspectorChrome.visibleX(panelX(), inspectorWidth, inspectorCollapsed);
     }
 
     private int visiblePanelWidth() {
-        return inspectorCollapsed ? 104 : inspectorWidth;
+        return EditorInspectorChrome.visibleWidth(inspectorWidth, inspectorCollapsed);
     }
 
     private void toggleInspector() {
@@ -291,24 +291,7 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private void positionControls() {
-        int left = panelX() + 7;
-        int usable = inspectorWidth - 14;
-        int half = (usable - 6) / 2;
-        int third = (usable - 8) / 3;
-        controls.get(0).setWidth(half);
-        controls.get(0).setPosition(left, panelTop + 27);
-        controls.get(1).setWidth(usable - half - 6);
-        controls.get(1).setPosition(left + half + 6, panelTop + 27);
-        for (int index = 0; index < 3; index++) {
-            Button action = controls.get(index + 2);
-            action.setWidth(index == 2 ? usable - (third + 4) * 2 : third);
-            action.setPosition(left + (third + 4) * index, panelTop + 47);
-        }
-        controls.get(5).setWidth(half);
-        controls.get(5).setPosition(left, panelTop + expandedPanelHeight() - 22);
-        controls.get(6).setWidth(usable - half - 6);
-        controls.get(6).setPosition(left + half + 6, panelTop + expandedPanelHeight() - 22);
-        stateButton.setPosition(panelX() + inspectorWidth - 77, panelTop + 5);
+        EditorInspectorChrome.positionControls(controls, stateButton, panelX(), panelTop, inspectorWidth, expandedPanelHeight());
     }
 
     private void updateControls() {
@@ -480,7 +463,7 @@ public final class AnchorScreenEditorScreen extends Screen {
 
     private void openCreateWidgetMenu() {
         String parentId = selected != null && target.editorIsContainer(selected.id()) ? selected.id() : null;
-        editorDropdown.open(panelX() + 7, panelTop + 101, inspectorWidth - 14, 20, width, height,
+        editorDropdown.open(panelX() + 7, panelTop + EditorInspectorChrome.ADD_TOP, inspectorWidth - 14, EditorInspectorChrome.BUTTON_HEIGHT, width, height,
                 EditorWidgetCreation.types(), "", type -> {
                     String id = target.editorCreateWidget(type);
                     if (id == null) {
@@ -632,18 +615,11 @@ public final class AnchorScreenEditorScreen extends Screen {
         try {
             int x = visiblePanelX();
             int y = panelTop;
-            int panelHeight = inspectorCollapsed ? 27 : expandedPanelHeight();
-            graphics.fill(x, y, x + visiblePanelWidth(), y + panelHeight, BACKGROUND);
-            graphics.fill(x, y, x + visiblePanelWidth(), y + 1, OUTLINE);
-            graphics.drawString(font, "Inspector", x + 8, y + 9, 0xFFFFFFFF, false);
-            graphics.drawString(font, inspectorCollapsed ? "[+]" : "[-]", x + visiblePanelWidth() - 27, y + 9, 0xFFFFFFFF, false);
+            EditorInspectorChrome.renderPanel(graphics, font, x, y, visiblePanelWidth(), expandedPanelHeight(), inspectorCollapsed);
             if (!inspectorCollapsed) {
-                inspectorTabs.render(graphics, font, x + 7, y + 77, inspectorWidth - 14);
+                EditorInspectorChrome.renderTabs(inspectorTabs, graphics, font, x, y, inspectorWidth);
                 renderInspector(graphics);
-                if (!status.isEmpty()) {
-                    String message = font.plainSubstrByWidth(status, inspectorWidth - 18);
-                    graphics.drawString(font, message, x + 8, y + expandedPanelHeight() - 35, 0xFFFFD16B, false);
-                }
+                EditorInspectorChrome.renderStatus(graphics, font, status, x, y, inspectorWidth, expandedPanelHeight());
             }
             int backgroundMouseX = !valueDialog.active() && !exitConfirmation.isOpen() ? mouseX : Integer.MIN_VALUE;
             int backgroundMouseY = !valueDialog.active() && !exitConfirmation.isOpen() ? mouseY : Integer.MIN_VALUE;
@@ -898,14 +874,12 @@ public final class AnchorScreenEditorScreen extends Screen {
             return true;
         }
         if (!compact && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
-                && mouseX >= visiblePanelX() + visiblePanelWidth() - 30
-                && mouseX < visiblePanelX() + visiblePanelWidth()
-                && mouseY >= panelTop && mouseY < panelTop + 27) {
+                && EditorInspectorChrome.collapseHit(mouseX, mouseY, visiblePanelX(), panelTop, visiblePanelWidth())) {
             toggleInspector();
             return true;
         }
         if (!compact && !inspectorCollapsed && button == GLFW.GLFW_MOUSE_BUTTON_LEFT
-                && inspectorTabs.click(mouseX, mouseY, panelX() + 7, panelTop + 77, inspectorWidth - 14)) {
+                && EditorInspectorChrome.clickTabs(inspectorTabs, mouseX, mouseY, panelX(), panelTop, inspectorWidth)) {
             resetInspectorScroll();
             return true;
         }
@@ -932,7 +906,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         }
         if (!compact && mouseX >= visiblePanelX()
                 && mouseX < visiblePanelX() + visiblePanelWidth()
-                && mouseY >= panelTop && mouseY < panelTop + (inspectorCollapsed ? 27 : expandedPanelHeight())) {
+                && mouseY >= panelTop && mouseY < panelTop + (inspectorCollapsed ? EditorInspectorChrome.HEADER_HEIGHT : expandedPanelHeight())) {
             if (insideInspector(mouseX, mouseY)) {
                 String section = inspectorSections.headerAt(mouseY, inspectorTop(), inspectorBottom(), inspector.offset(), INSPECTOR_LINE_HEIGHT);
                 if ("copy_current_json".equals(section) && selected != null) {
@@ -981,7 +955,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                         return true;
                     }
                 }
-            } else if (mouseY < panelTop + 27) {
+            } else if (mouseY < panelTop + EditorInspectorChrome.HEADER_HEIGHT) {
                 draggingPanel = true;
                 panelDrag.start(mouseX, mouseY, panelLeft, panelTop);
             }

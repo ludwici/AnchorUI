@@ -1,0 +1,95 @@
+{
+  "style": "anchorui:style/default",
+  "entities": [
+    {
+      "type": "anchorui:text",
+      "id": "heading",
+      "text": "Texture animation | F8 to edit",
+      "position": {
+        "point": "CENTER",
+        "y": -70
+      },
+      "size": {
+        "width": 240,
+        "height": 18
+      },
+      "align": "center",
+      "color": "#FFFFFF"
+    },
+    {
+      "type": "anchorui:text",
+      "id": "vertical_label",
+      "text": "Vertical sheet - looping, 150 ms/frame",
+      "position": {
+        "point": "CENTER",
+        "y": -48
+      },
+      "size": {
+        "width": 240,
+        "height": 14
+      },
+      "align": "center",
+      "color": "#FFFFFF"
+    },
+    {
+      "type": "anchorui:image",
+      "id": "vertical",
+      "texture": "anchorui:textures/gui/animation_vertical.png",
+      "textureWidth": 48,
+      "textureHeight": 72,
+      "regionWidth": 48,
+      "regionHeight": 12,
+      "textureAnimation": {
+        "frameCount": 6,
+        "frameDuration": 150,
+        "loop": true
+      },
+      "position": {
+        "point": "CENTER",
+        "y": -21
+      },
+      "size": {
+        "width": 160,
+        "height": 40
+      }
+    },
+    {
+      "type": "anchorui:text",
+      "id": "horizontal_label",
+      "text": "Horizontal sheet - plays once, 350 ms/frame",
+      "position": {
+        "point": "CENTER",
+        "y": 14
+      },
+      "size": {
+        "width": 240,
+        "height": 14
+      },
+      "align": "center",
+      "color": "#FFFFFF"
+    },
+    {
+      "type": "anchorui:image",
+      "id": "horizontal",
+      "texture": "anchorui:textures/gui/animation_horizontal.png",
+      "textureWidth": 288,
+      "textureHeight": 12,
+      "regionWidth": 48,
+      "regionHeight": 12,
+      "textureAnimation": {
+        "frameCount": 6,
+        "frameDuration": 350,
+        "direction": "horizontal",
+        "loop": false
+      },
+      "position": {
+        "point": "CENTER",
+        "y": 42
+      },
+      "size": {
+        "width": 160,
+        "height": 40
+      }
+    }
+  ]
+}

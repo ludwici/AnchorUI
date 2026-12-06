@@ -25,11 +25,18 @@ public final class TextureRegion {
     private final int sourceHeight;
     private final int tint;
     private final NineSlice.Insets nineSlice;
+    private final TextureAnimation animation;
+    private long animationStart;
+    private boolean animationStarted;
     private int cachedWidth = -1;
     private int cachedHeight = -1;
     private List<NineSlice.Tile> cachedTiles = List.of();
 
     public TextureRegion(WidgetContext context, JsonObject settings) {
+        this(context, settings, false);
+    }
+
+    TextureRegion(WidgetContext context, JsonObject settings, boolean image) {
         String path = GsonHelper.getAsString(settings, "texture", "");
         if (path.isBlank()) {
             throw new IllegalArgumentException("A textured widget requires texture");
@@ -56,8 +63,9 @@ public final class TextureRegion {
         textureHeight = GsonHelper.getAsInt(settings, "textureHeight", 256);
         u = GsonHelper.getAsInt(settings, "u", 0);
         v = GsonHelper.getAsInt(settings, "v", 0);
-        sourceWidth = GsonHelper.getAsInt(settings, "regionWidth", textureWidth - u);
-        sourceHeight = GsonHelper.getAsInt(settings, "regionHeight", textureHeight - v);
+        animation = image ? TextureAnimation.parse(settings, textureWidth, textureHeight, u, v) : null;
+        sourceWidth = image ? animation.width() : GsonHelper.getAsInt(settings, "regionWidth", textureWidth - u);
+        sourceHeight = image ? animation.height() : GsonHelper.getAsInt(settings, "regionHeight", textureHeight - v);
         if (textureWidth <= 0 || textureHeight <= 0 || u < 0 || v < 0 || sourceWidth <= 0 || sourceHeight <= 0
                 || (long) u + sourceWidth > textureWidth || (long) v + sourceHeight > textureHeight) {
             throw new IllegalArgumentException("Invalid texture region for '" + texture + "' (textureWidth=" + textureWidth + ", textureHeight=" + textureHeight + ", u=" + u + ", v=" + v + ", regionWidth=" + sourceWidth + ", regionHeight=" + sourceHeight + ")");
@@ -76,10 +84,25 @@ public final class TextureRegion {
         MISSING_WARNED.clear();
     }
 
+    private int currentFrame() {
+        if (animation == null || animation.frameCount() == 1) {
+            return 0;
+        }
+        long now = System.nanoTime();
+        if (!animationStarted) {
+            animationStart = now;
+            animationStarted = true;
+        }
+        return animation.frameIndex((now - animationStart) / 1_000_000L);
+    }
+
     public void render(GuiGraphics graphics, int x, int y, int width, int height) {
         if (width <= 0 || height <= 0) {
             return;
         }
+        int frame = currentFrame();
+        int frameU = animation == null ? u : animation.frameU(frame);
+        int frameV = animation == null ? v : animation.frameV(frame);
         float alpha = (tint >>> 24 & 0xFF) / 255f;
         float red = (tint >>> 16 & 0xFF) / 255f;
         float green = (tint >>> 8 & 0xFF) / 255f;
@@ -89,10 +112,10 @@ public final class TextureRegion {
         RenderSystem.setShaderColor(red, green, blue, alpha);
         try {
             if (nineSlice == null) {
-                graphics.blit(texture, x, y, width, height, (float) u, (float) v, sourceWidth, sourceHeight, textureWidth, textureHeight);
+                graphics.blit(texture, x, y, width, height, (float) frameU, (float) frameV, sourceWidth, sourceHeight, textureWidth, textureHeight);
             } else {
                 for (NineSlice.Tile tile : tiles(width, height)) {
-                    graphics.blit(texture, x + tile.x(), y + tile.y(), tile.width(), tile.height(), (float) (u + tile.u()), (float) (v + tile.v()), tile.sourceWidth(), tile.sourceHeight(), textureWidth, textureHeight);
+                    graphics.blit(texture, x + tile.x(), y + tile.y(), tile.width(), tile.height(), (float) (frameU + tile.u()), (float) (frameV + tile.v()), tile.sourceWidth(), tile.sourceHeight(), textureWidth, textureHeight);
                 }
             }
         } finally {
@@ -109,6 +132,9 @@ public final class TextureRegion {
             render(graphics, x, y, width, height);
             return;
         }
+        int frame = currentFrame();
+        int frameU = animation == null ? u : animation.frameU(frame);
+        int frameV = animation == null ? v : animation.frameV(frame);
         float alpha = (tint >>> 24 & 0xFF) / 255f;
         float red = (tint >>> 16 & 0xFF) / 255f;
         float green = (tint >>> 8 & 0xFF) / 255f;
@@ -119,7 +145,7 @@ public final class TextureRegion {
         try {
             if (nineSlice == null) {
                 int croppedSource = Math.max(1, Math.min(sourceWidth, (int) Math.round(sourceWidth * drawn / (double) width)));
-                graphics.blit(texture, x, y, drawn, height, (float) u, (float) v, croppedSource, sourceHeight, textureWidth, textureHeight);
+                graphics.blit(texture, x, y, drawn, height, (float) frameU, (float) frameV, croppedSource, sourceHeight, textureWidth, textureHeight);
             } else {
                 for (NineSlice.Tile tile : tiles(width, height)) {
                     int tileVisible = Math.max(0, Math.min(tile.width(), drawn - tile.x()));
@@ -127,7 +153,7 @@ public final class TextureRegion {
                         continue;
                     }
                     int croppedSource = Math.max(1, Math.min(tile.sourceWidth(), (int) Math.round(tile.sourceWidth() * tileVisible / (double) tile.width())));
-                    graphics.blit(texture, x + tile.x(), y + tile.y(), tileVisible, tile.height(), (float) (u + tile.u()), (float) (v + tile.v()), croppedSource, tile.sourceHeight(), textureWidth, textureHeight);
+                    graphics.blit(texture, x + tile.x(), y + tile.y(), tileVisible, tile.height(), (float) (frameU + tile.u()), (float) (frameV + tile.v()), croppedSource, tile.sourceHeight(), textureWidth, textureHeight);
                 }
             }
         } finally {

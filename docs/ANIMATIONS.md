@@ -303,3 +303,7 @@ For a wholly custom bar look, use separate background and fill widgets
 with `sizeTransition` on the fill element. No built-in progress artwork
 is required. An independent `animations` array can still fade/slide/scale
 the widget as usual.
+
+## Animated image textures
+
+For spritesheet playback in `anchorui:image` using `textureAnimation`, see [Frame-by-frame texture animation](VISUAL_WIDGETS.md#frame-by-frame-texture-animation-101). Unlike widget transforms, it selects UV frames using elapsed real time.

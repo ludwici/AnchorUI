@@ -1,8 +1,5 @@
-# AnchorUI 1.0.0
+# AnchorUI 1.0.1
 
-Initial release for Minecraft 1.21.1.
-
-- JSON-defined HUDs and screens with anchor-based positioning, layouts and responsive container scaling.
-- Visual F8 editor with live preview and copyable widget JSON.
-- Dynamic data bindings, conditions, states, animations, reusable styles and templates, and localization.
-- Extensible client-side Java API for custom widgets, actions, conditions and data sources.
+- Added frame-by-frame spritesheet animations for image widgets, with vertical and horizontal layouts, configurable frame count and duration, and optional looping.
+- Added live F8 editing of texture animation settings and frame dimensions.
+- Added a texture animation demo and automated regression tests.

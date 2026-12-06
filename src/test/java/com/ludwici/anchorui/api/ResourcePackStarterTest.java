@@ -58,6 +58,9 @@ public class ResourcePackStarterTest {
         assertTrue(Files.isRegularFile(DEMOS.resolve("assets/anchorui/anchorui/hud/hud1.json")));
         assertFalse(Files.exists(Path.of("src/main/resources/assets/anchorui/anchorui/hud")));
         assertTrue(Files.isRegularFile(DEMOS.resolve("assets/anchorui/anchorui/test/scenes/scene15.json")));
+        assertTrue(Files.isRegularFile(DEMOS.resolve("assets/anchorui/anchorui/test/scenes/scene16.json")));
+        assertTrue(Files.isRegularFile(DEMOS.resolve("assets/anchorui/textures/gui/animation_vertical.png")));
+        assertTrue(Files.isRegularFile(DEMOS.resolve("assets/anchorui/textures/gui/animation_horizontal.png")));
         assertFalse(Files.exists(Path.of("src/main/resources/assets/anchorui/anchorui/test")));
         assertFalse(Files.exists(Path.of("src/main/resources/assets/anchorui/anchorui/screens")));
     }

@@ -135,6 +135,12 @@ public final class WidgetEditorRegistry {
                 Field.integer("textureHeight", "Texture H", 256, 1, 16384, 10),
                 Field.integer("u", "Texture U", 0, 0, 16384, 1),
                 Field.integer("v", "Texture V", 0, 0, 16384, 1),
+                Field.integer("regionWidth", "Frame W (0 auto)", 0, 0, 16384, 1),
+                Field.integer("regionHeight", "Frame H (0 auto)", 0, 0, 16384, 1),
+                Field.integer("textureAnimation.frameCount", "Frame count", 1, 1, 16384, 1),
+                Field.integer("textureAnimation.frameDuration", "Frame time (ms)", 100, 1, Integer.MAX_VALUE, 10),
+                Field.choice("textureAnimation.direction", "Frame direction", "vertical", "vertical", "horizontal"),
+                Field.bool("textureAnimation.loop", "Loop frames", true),
                 Field.integer("size.width", "Width", 64, 1, 16384, 10),
                 Field.integer("size.height", "Height", 64, 1, 16384, 10)));
         List<Field> stateFields = new ArrayList<>();

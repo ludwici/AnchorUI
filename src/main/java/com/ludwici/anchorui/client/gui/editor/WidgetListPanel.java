@@ -405,7 +405,7 @@ public final class WidgetListPanel {
             if (group != previousGroup) {
                 String heading = switch (group) {
                     case 0 -> "VANILLA";
-                    case 1 -> "CURRENT: " + currentNamespace;
+                    case 1 -> currentNamespace == null ? "HUD WIDGETS" : "CURRENT: " + currentNamespace;
                     default -> "OTHER MODS";
                 };
                 result.add(new Row(null, group, heading, 0, false));

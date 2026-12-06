@@ -19,7 +19,7 @@ public final class EditorWidgetOrder {
         if ("minecraft".equals(namespace)) {
             return 0;
         }
-        if (namespace.equals(currentNamespace)) {
+        if (currentNamespace == null || namespace.equals(currentNamespace)) {
             return 1;
         }
         return 2;

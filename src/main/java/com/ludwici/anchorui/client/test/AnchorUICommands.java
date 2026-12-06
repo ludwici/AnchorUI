@@ -139,8 +139,7 @@ public final class AnchorUICommands {
     }
 
     private static int queueHudEditor() {
-        AnchorHudManager.INSTANCE.setActiveUserHud(null);
-        AnchorHudManager.INSTANCE.selectDefaultHud();
+        AnchorHudManager.INSTANCE.setCreationHud(null);
         pendingHudEditor = true;
         return Command.SINGLE_SUCCESS;
     }
@@ -151,7 +150,7 @@ public final class AnchorUICommands {
             notifyPlayer("Anchor UI: HUD '" + rawId + "' was not found");
             return 0;
         }
-        AnchorHudManager.INSTANCE.setActiveUserHud(id);
+        AnchorHudManager.INSTANCE.setCreationHud(id);
         pendingHudEditor = true;
         return Command.SINGLE_SUCCESS;
     }
@@ -196,7 +195,7 @@ public final class AnchorUICommands {
                 return 0;
             }
             if (kind == UserUiStorage.Kind.HUD) {
-                AnchorHudManager.INSTANCE.setActiveUserHud(id);
+                AnchorHudManager.INSTANCE.setCreationHud(id);
                 pendingHudEditor = true;
             } else {
                 pendingScreen = id;
@@ -298,6 +297,7 @@ public final class AnchorUICommands {
         }
         while (KeyRegistry.EDIT_HUD.consumeClick()) {
             if (minecraft.screen == null) {
+                AnchorHudManager.INSTANCE.setCreationHud(null);
                 openHudEditor();
             }
         }

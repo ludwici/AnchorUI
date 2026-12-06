@@ -105,28 +105,9 @@ public final class AnchorHudManager {
         return documents.getAvailableHuds();
     }
 
-    public void selectDefaultHud() {
-        documents.selectDefaultHud();
+    public void setCreationHud(ResourceLocation id) {
+        documents.setCreationHud(id);
     }
-
-    public void setActiveUserHud(ResourceLocation id) {
-        documents.setActiveUserHud(id);
-    }
-
-    public void focusWidgetOwner(String id) {
-        if (widgetManager.registry().definition(id).isPresent()) {
-            documents.focusWidgetOwner(id);
-        }
-    }
-
-    public ResourceLocation getActiveUserHud() {
-        return documents.getActiveUserHud();
-    }
-
-    private boolean inActiveHud(String widgetId) {
-        return documents.inActiveHud(widgetId);
-    }
-
 
     public void removeUserHudWidgets(ResourceLocation hudId) throws IOException {
         editorSession.removeUserHudWidgets(hudId, documents);
@@ -311,7 +292,7 @@ public final class AnchorHudManager {
     }
 
     private boolean isCustomWidget(String id) {
-        return widgetManager.registry().definition(id).isPresent() && (editorSession.editing() == null || inActiveHud(id));
+        return widgetManager.registry().definition(id).isPresent();
     }
 
     public List<VanillaHudGeometry.Reference> getVanillaHandles() {
@@ -421,10 +402,8 @@ public final class AnchorHudManager {
     public void resetAllPreviewOffsets() {
         if (editorSession.editing() != null) {
             HudLayoutOffsets candidate = editorSession.editing().copy();
-            for (String id : documents.ownedWidgetIds()) {
-                if (inActiveHud(id)) {
-                    candidate.reset(id);
-                }
+            for (String id : widgetManager.registry().ids()) {
+                candidate.reset(id);
             }
             editorSession.setEditing(candidate);
             relayout(null);
@@ -439,17 +418,18 @@ public final class AnchorHudManager {
         return currentOffsets().isCreatedWidget(id);
     }
 
-    public String createPreviewWidget(String type) {
+    public String createPreviewWidget(String type, String selectedId) {
         if (editorSession.editing() == null || builtWidth <= 0 || builtHeight <= 0) {
             editorSession.error("HUD editor is not initialized");
             return null;
         }
-        if (documents.getActiveUserHud() != null && !UiResourceManager.INSTANCE.hasHud(documents.getActiveUserHud())) {
-            editorSession.error("The selected HUD is no longer available");
+        ResourceLocation owner = selectedId == null ? documents.creationHud() : documents.owner(selectedId);
+        if (owner != null && !UiResourceManager.INSTANCE.hasHud(owner)) {
+            editorSession.error("The target HUD is no longer available");
             return null;
         }
-        String namespace = documents.getActiveUserHud() == null ? "anchorui" : documents.getActiveUserHud().getNamespace();
-        String documentPart = documents.getActiveUserHud() == null ? "" : documents.getActiveUserHud().getPath()
+        String namespace = owner == null ? "anchorui" : owner.getNamespace();
+        String documentPart = owner == null ? "" : owner.getPath()
                 .substring(UserUiStorage.Kind.HUD.prefix().length()).replace('/', '_') + "_";
         for (int index = 1; index <= 10000; index++) {
             String id = namespace + ":editor_" + documentPart
@@ -460,8 +440,8 @@ public final class AnchorHudManager {
             HudLayoutOffsets candidate = editorSession.editing().copy();
             int delta = ((index - 1) % 7) * 12;
             JsonObject definition = EditorWidgetCreation.newWidget(type, id, delta, delta);
-            if (documents.getActiveUserHud() != null) {
-                definition.addProperty("anchorui:hud", documents.getActiveUserHud().toString());
+            if (owner != null) {
+                definition.addProperty("anchorui:hud", owner.toString());
             }
             candidate.addCreatedWidget(id, definition);
             return applyCreatedWidgets(candidate, id) ? id : null;
@@ -471,7 +451,7 @@ public final class AnchorHudManager {
     }
 
     public boolean removePreviewCreatedWidget(String id) {
-        if (editorSession.editing() == null || !editorSession.editing().isCreatedWidget(id) || !inActiveHud(id)) {
+        if (editorSession.editing() == null || !editorSession.editing().isCreatedWidget(id) || !isCustomWidget(id)) {
             return false;
         }
         HudLayoutOffsets candidate = editorSession.editing().copy();

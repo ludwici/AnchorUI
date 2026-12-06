@@ -336,3 +336,40 @@ Set `"scaleFitScreen": true` on a panel to fit its logical bounds to the availab
 ### Text alignment
 
 `anchorui:text` supports independent horizontal `align` (`left`, `center`, `right`) and vertical `verticalAlign` (`top`, `middle`, `bottom`, default `middle`). Both apply within padding, for static, wrapped and data-bound text. Example: `{"align":"right","verticalAlign":"bottom"}`. F8 > Style exposes both controls. Existing documents keep the previous vertically centered default.
+
+## Frame-by-frame texture animation (1.0.1)
+
+An `anchorui:image` can play a contiguous horizontal or vertical spritesheet. The texture dimensions describe the entire PNG; the region dimensions describe **one frame**, not the rendered widget. For example, a 450 × 920 PNG containing 46 vertical frames of 450 × 20 pixels:
+
+```json
+{
+  "type": "anchorui:image",
+  "id": "example:animated_strip",
+  "texture": "example:textures/gui/strip.png",
+  "textureWidth": 450,
+  "textureHeight": 920,
+  "regionWidth": 450,
+  "regionHeight": 20,
+  "size": {
+    "width": 450,
+    "height": 20
+  },
+  "textureAnimation": {
+    "frameCount": 46,
+    "frameDuration": 60,
+    "direction": "vertical",
+    "loop": true
+  }
+}
+```
+
+- `frameCount`: positive integer, default 1 (static).
+- `frameDuration`: milliseconds per frame, positive integer, default 100.
+- `direction`: `vertical` (default, top to bottom) or `horizontal` (left to right).
+- `loop`: default true. With false, playback stays on the last frame.
+- `u` and `v` select the first frame origin. Frames must fit within the specified atlas dimensions. No gutters between frames.
+- On images, omitted or zero region dimensions are inferred from the available atlas area and frame count (integer division along the animation axis); supply explicit dimensions for subregions of a larger atlas.
+- Playback starts at frame zero on first render, uses elapsed monotonic real time, skips expired frames at low FPS, and is independent of game ticks. After the first render, hiding the widget does not pause its clock. Recreating the widget restarts playback.
+- A single frame is sampled at a time, including when tint, scaling and nine-slice are used. This is separate from the `animations` property for transforms; both can be combined.
+- The F8 Style inspector exposes frame count, duration, direction, loop, and region dimensions with a live widget preview. Set the atlas and region dimensions before increasing frame count. Invalid geometry is rejected by the widget factory.
+- Try `/anchorui test scene16` with the updated AnchorUI-Demos resource pack.

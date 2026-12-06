@@ -44,7 +44,7 @@ public class TestSceneLayoutTest {
 
     @Test
     public void eachScenarioIsIncludedInResources() {
-        for (int i = 1; i <= 15; i++) {
+        for (int i = 1; i <= 16; i++) {
             assertTrue(resource(i).getAsJsonArray("entities").size() > 0);
         }
     }

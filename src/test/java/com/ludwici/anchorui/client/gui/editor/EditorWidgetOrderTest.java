@@ -23,6 +23,17 @@ public class EditorWidgetOrderTest {
     }
 
     @Test
+    public void hudListDoesNotSeparateNamespacesAndKeepsForeignChildren() {
+        List<String> ids = List.of("anchorui:hud_item", "anchorui_test:hud_copy", "minecraft:hotbar", "anothermod:child");
+        assertEquals(1, EditorWidgetOrder.group("anchorui:hud_item", null));
+        assertEquals(1, EditorWidgetOrder.group("anchorui_test:hud_copy", null));
+        assertEquals(0, EditorWidgetOrder.group("minecraft:hotbar", null));
+        var nodes = EditorWidgetOrder.hierarchy(ids, null, Map.of("anothermod:child", "anchorui:hud_item"), Set.of());
+        assertEquals(List.of("minecraft:hotbar", "anchorui:hud_item", "anothermod:child", "anchorui_test:hud_copy"), nodes.stream().map(EditorWidgetOrder.Node::id).toList());
+        assertEquals(List.of(0, 0, 1, 0), nodes.stream().map(EditorWidgetOrder.Node::depth).toList());
+    }
+
+    @Test
     public void screenListIncludesOnlyIdsSuppliedByThatScreen() {
         assertEquals(List.of("mypack:alpha", "mypack:beta", "xmod:component"), EditorWidgetOrder.sorted(List.of("xmod:component", "mypack:beta", "mypack:alpha"), "mypack"));
     }

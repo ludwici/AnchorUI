@@ -789,7 +789,7 @@ public final class AnchorHudEditorScreen extends Screen {
                     if (inspectorSections.expanded("layout")) {
                         for (LayoutInspectorControls.Control control : layoutControls) {
                             String label = control.booleanField() ? control.label() : control.label() + ": " + control.value();
-                            int available = Math.max(38, (int) ((panelWidth - 98) / INSPECTOR_SCALE));
+                            int available = Math.max(38, (int) ((panelWidth - 144) / INSPECTOR_SCALE));
                             String clipped = font.plainSubstrByWidth(label, available);
                             lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, control));
                         }
@@ -803,7 +803,7 @@ public final class AnchorHudEditorScreen extends Screen {
                     if (inspectorSections.expanded("visual")) {
                         for (AppearanceInspectorControls.Control control : appearanceControls) {
                             String label = control.booleanField() ? control.field().label() : control.field().label() + ": " + control.value();
-                            int available = Math.max(38, (int) ((panelWidth - 98) / INSPECTOR_SCALE));
+                            int available = Math.max(38, (int) ((panelWidth - 144) / INSPECTOR_SCALE));
                             String clipped = font.plainSubstrByWidth(label, available);
                             lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, null, control));
                         }
@@ -829,7 +829,7 @@ public final class AnchorHudEditorScreen extends Screen {
                         for (AppearanceInspectorControls.Control control : controls) {
                             if (control.field().path().startsWith(prefix)) {
                                 String label = control.booleanField() ? control.field().label() : control.field().label() + ": " + control.value();
-                                int available = Math.max(38, (int) ((panelWidth - 98) / INSPECTOR_SCALE));
+                                int available = Math.max(38, (int) ((panelWidth - 144) / INSPECTOR_SCALE));
                                 String clipped = font.plainSubstrByWidth(label, available);
                                 lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, null, control));
                             }

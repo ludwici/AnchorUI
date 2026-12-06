@@ -27,7 +27,7 @@ Run after all six client refactoring stages, on Minecraft 1.21.1 **NeoForge and 
 - [ ] /anchorui test vanilla on: check hotbar, health and effect references at different GUI scales, with extra hearts/effects and after resizing.
 - [ ] /anchorui test animation on and /anchorui test pulse: animation and size transitions. Check ordinary HUD doesn't consume scroll/clicks outside editor.
 - [ ] Hide GUI (F1), open chat and normal screens; compare HUD visibility with the intended policy. Leave and rejoin world; change dimension and reload resources.
-- [ ] Enable several HUDs and open F8: all loaded HUD widgets are rendered and listed, including cross-document anchors. Select a widget from a different HUD by clicking it or using the widget list; its owning document becomes the active edit scope. Verify that edits and Reset all apply only to the intended document. Disable the selected test group and reopen F8; the default selection must not stay on a disabled HUD.
+- [ ] Enable several HUDs and open F8: all loaded HUD widgets are rendered and listed in the same custom-widget section; no document picker or Demo toggle. Select widgets from different namespaces and edit them without switching modes. Verify Place, Layout, Style, Anims and More receive clicks at different GUI scales. Save and reload to verify per-document persistence, and disable a test group to verify its widgets disappear.
 
 ## F8 editor (stage 1, screen and HUD)
 

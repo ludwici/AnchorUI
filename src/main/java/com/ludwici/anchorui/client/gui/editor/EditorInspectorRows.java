@@ -27,7 +27,11 @@ public final class EditorInspectorRows {
     }
 
     public static void source(List<Row> lines, Font font, int width, InspectorSections sections, String json) {
-        action(lines, font, width, sections, "copy_source", "Copy JSON");
+        json(lines, font, width, sections, "copy_source", json);
+    }
+
+    public static void json(List<Row> lines, Font font, int width, InspectorSections sections, String copyAction, String json) {
+        action(lines, font, width, sections, copyAction, "Copy JSON");
         int first = lines.size();
         for (String line : json.split("\\n", -1)) {
             append(lines, font, width, line, 0xFFB7CEDF, null, false);

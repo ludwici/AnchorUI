@@ -1,6 +1,7 @@
 package com.ludwici.anchorui.client.hud;
 
 import com.google.gson.JsonObject;
+import com.ludwici.anchorui.client.gui.editor.EditorCurrentJson;
 import com.google.gson.JsonArray;
 import com.ludwici.anchorui.client.gui.editor.AnimationInspectorControls;
 import com.ludwici.anchorui.AnchorUI;
@@ -519,6 +520,15 @@ public final class AnchorHudManager {
                 relayout(null);
             }
         }
+    }
+
+    public JsonObject getCurrentWidgetSettings(String id) {
+        for (HudWidget placed : widgetManager.placed()) {
+            if (placed.id().equals(id)) {
+                return EditorCurrentJson.export(placed, widgetManager.placed(), widgetManager.registry(), currentOffsets());
+            }
+        }
+        return getWidgetSettings(id);
     }
 
     public JsonObject getWidgetSettings(String id) {

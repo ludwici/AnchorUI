@@ -7,9 +7,6 @@
       "text": "Обычный <b>жирный</b>, <i>курсив</i>, <u>подчёркнутый</u>",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
-        "x": 0,
         "y": -79
       },
       "size": {
@@ -36,7 +33,6 @@
         "point": "TOP",
         "anchor": "BOTTOM",
         "relativeTo": "tags",
-        "x": 0,
         "y": 9
       },
       "size": {
@@ -63,7 +59,6 @@
         "point": "TOP",
         "anchor": "BOTTOM",
         "relativeTo": "tooltip",
-        "x": 0,
         "y": 9
       },
       "size": {
@@ -91,7 +86,6 @@
         "point": "TOP",
         "anchor": "BOTTOM",
         "relativeTo": "wrapped",
-        "x": 0,
         "y": 9
       },
       "size": {

@@ -7,8 +7,6 @@
       "text": "PASS: before errors",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
         "x": -68,
         "y": -20
       },
@@ -35,8 +33,6 @@
       "step": 1,
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
         "x": 68,
         "y": -20
       },
@@ -50,8 +46,6 @@
       "id": "unknown",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
         "x": -68,
         "y": 25
       },
@@ -65,8 +59,6 @@
       "id": "broken",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
         "x": 68,
         "y": 25
       },
@@ -81,8 +73,6 @@
       "text": "PASS: after errors",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
         "x": -68,
         "y": 65
       },
@@ -109,8 +99,6 @@
       "step": 5,
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
         "x": 68,
         "y": 65
       },
@@ -125,8 +113,6 @@
       "text": "Unknown type: empty slot",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
         "x": -68,
         "y": 25
       },
@@ -147,8 +133,6 @@
       "text": "Broken factory: empty slot",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
         "x": 68,
         "y": 25
       },

@@ -7,9 +7,6 @@
       "text": "Запись record и проверка Codec",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
-        "x": 0,
         "y": -70
       },
       "size": {
@@ -53,8 +50,7 @@
         "point": "LEFT",
         "anchor": "RIGHT",
         "relativeTo": "default",
-        "x": 14,
-        "y": 0
+        "x": 14
       },
       "size": {
         "width": 120,
@@ -73,7 +69,6 @@
         "point": "TOP",
         "anchor": "BOTTOM",
         "relativeTo": "configured",
-        "x": 0,
         "y": 15
       },
       "size": {
@@ -89,7 +84,6 @@
         "point": "TOP",
         "anchor": "BOTTOM",
         "relativeTo": "default",
-        "x": 0,
         "y": 15
       },
       "size": {

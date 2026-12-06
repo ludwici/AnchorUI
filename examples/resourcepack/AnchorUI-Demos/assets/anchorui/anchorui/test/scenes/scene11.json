@@ -7,9 +7,6 @@
       "text": "Регистрация через WidgetFactory",
       "position": {
         "point": "CENTER",
-        "anchor": "CENTER",
-        "relativeTo": "screen",
-        "x": 0,
         "y": -60
       },
       "size": {
@@ -55,8 +52,7 @@
         "point": "LEFT",
         "anchor": "RIGHT",
         "relativeTo": "counter_a",
-        "x": 13,
-        "y": 0
+        "x": 13
       },
       "size": {
         "width": 112,

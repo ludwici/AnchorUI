@@ -6,6 +6,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.ludwici.anchorui.api.binding.DataValuePaths;
+import com.ludwici.anchorui.client.hud.HudLayoutOffsets;
 
 import java.util.HashMap;
 import java.util.List;
@@ -43,7 +44,30 @@ public final class EditorListPreview {
     }
 
     public boolean generatedRow(String id) {
-        return previews.keySet().stream().anyMatch(listId -> id.startsWith(listId + "/entry_"));
+        return previews.keySet().stream().anyMatch(listId -> id.startsWith(listId + "/preview_entry_"));
+    }
+
+    public static boolean isPreviewWidget(String id) {
+        return id != null && id.contains("/preview_entry_");
+    }
+
+    public static boolean referenceAllowed(String source, String target) {
+        if (!isPreviewWidget(target)) {
+            return true;
+        }
+        return isPreviewWidget(source) && previewRoot(source).equals(previewRoot(target));
+    }
+
+    private static String previewRoot(String id) {
+        int start = id.indexOf("/preview_entry_") + "/preview_entry_".length();
+        int end = id.indexOf('/', start);
+        return end < 0 ? id : id.substring(0, end);
+    }
+
+    public static HudLayoutOffsets permanentOffsets(HudLayoutOffsets offsets) {
+        Set<String> ids = new HashSet<>(offsets.allWidgetIds());
+        ids.removeIf(EditorListPreview::isPreviewWidget);
+        return offsets.onlyIds(ids);
     }
 
     public static JsonArray snapshot(JsonArray source) {

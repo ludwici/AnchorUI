@@ -48,7 +48,7 @@ final class TemplateListController {
                 if (resourceTemplates == null) {
                     resourceTemplates = UiResourceManager.INSTANCE.getDefinitions().exportForResolution();
                 }
-                for (TemplateListExpander.Entry row : TemplateListExpander.expand(element.settings, rows, listId, resourceTemplates)) {
+                for (TemplateListExpander.Entry row : TemplateListExpander.expand(element.settings, rows, listId, resourceTemplates, preview != null)) {
                     JsonObject settings = row.settings();
                     if (preview != null) {
                         for (String event : List.of("onClick", "onChange", "onHoverEnter", "onHoverLeave")) {

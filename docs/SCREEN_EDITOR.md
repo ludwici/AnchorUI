@@ -236,3 +236,7 @@ F8 shows all enabled HUD documents simultaneously. Namespace does not determine 
 ### Shared inspector layout
 
 Screen and HUD use the same `EditorInspectorChrome`: header, Add/Delete, Visibility/Parent/Reset, tabs, inspector content, status, and Save/Cancel. The optional header action is State for screens that declare state, or IDs for the HUD vanilla reference overlay. Reset restores the selected widget's overrides in either editor.
+
+## Preview list data
+
+Select a list in the Style tab and use **PREVIEW DATA (editor only)** to create and edit temporary sample rows. See [Template List preview](TEMPLATE_LIST.md#preview-test-data-in-f8). Saving layout changes never saves the sample data.

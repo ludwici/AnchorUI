@@ -3,6 +3,8 @@ package com.ludwici.anchorui.client.hud;
 import com.google.gson.JsonObject;
 import com.ludwici.anchorui.client.gui.editor.EditorCurrentJson;
 import com.google.gson.JsonArray;
+import com.ludwici.anchorui.client.gui.DataListWidget;
+import com.ludwici.anchorui.client.gui.editor.EditorListPreview;
 import com.ludwici.anchorui.client.gui.editor.AnimationInspectorControls;
 import com.ludwici.anchorui.AnchorUI;
 import com.ludwici.anchorui.api.UiDocument;
@@ -66,6 +68,7 @@ public final class AnchorHudManager {
     private final HudAnimations animations = new HudAnimations();
     private final HudRenderer renderer = new HudRenderer();
     private final HudEditorSession editorSession = new HudEditorSession(HudScopeStorage::root);
+    private final EditorListPreview listPreview = new EditorListPreview();
     private String previewLayoutFailure;
     private String layoutError;
     private List<String> layoutWarnings = List.of();
@@ -487,7 +490,63 @@ public final class AnchorHudManager {
     }
 
     public boolean saveEditing() {
-        return editorSession.editing() == null || editorSession.save(documents::owner, documents.getAvailableHuds());
+        boolean saved = editorSession.editing() == null || editorSession.save(documents::owner, documents.getAvailableHuds());
+        if (saved) {
+            clearListPreview();
+        }
+        return saved;
+    }
+
+    public JsonObject editorListConfig(String id) {
+        for (HudWidget placed : widgetManager.placed()) {
+            if (placed.id().equals(id) && placed.widget() instanceof DataListWidget) {
+                return widgetManager.registry().definition(id).map(definition -> definition.settings.deepCopy()).orElse(null);
+            }
+        }
+        return null;
+    }
+
+    public JsonArray editorListPreview(String id) {
+        return isEditing() ? listPreview.get(id) : null;
+    }
+
+    public JsonArray editorLiveListRows(String id) {
+        for (HudWidget placed : widgetManager.placed()) {
+            if (placed.id().equals(id) && placed.widget() instanceof DataListWidget list) {
+                return list.liveItems();
+            }
+        }
+        return new JsonArray();
+    }
+
+    public boolean editorSetListPreview(String id, JsonArray rows) {
+        if (!isEditing() || editorListConfig(id) == null) {
+            editorSession.error("Select a data list widget");
+            return false;
+        }
+        try {
+            listPreview.set(id, rows);
+            applyListPreviews();
+            editorSession.error(null);
+            return true;
+        } catch (RuntimeException exception) {
+            editorSession.error(exception.getMessage());
+            return false;
+        }
+    }
+
+    private void applyListPreviews() {
+        for (HudWidget placed : widgetManager.placed()) {
+            if (placed.widget() instanceof DataListWidget list) {
+                list.setPreviewItems(editorListPreview(placed.id()));
+            }
+        }
+    }
+
+    private void clearListPreview() {
+        if (listPreview.clear()) {
+            applyListPreviews();
+        }
     }
 
     public String getLastSaveError() {
@@ -507,6 +566,7 @@ public final class AnchorHudManager {
     }
 
     public void cancelEditing() {
+        clearListPreview();
         if (editorSession.editing() != null) {
             if (editorSession.cancel()) {
                 rebuild(Minecraft.getInstance(), builtWidth, builtHeight, builtRevision);
@@ -872,6 +932,7 @@ public final class AnchorHudManager {
         animations.clear();
         List<String> warnings = new ArrayList<>();
         widgetManager.rebuild(minecraft, documents, currentOffsets(), animations, warnings);
+        applyListPreviews();
         relayout(warnings);
         layoutWarnings = List.copyOf(warnings);
         for (String warning : warnings) {
@@ -898,6 +959,7 @@ public final class AnchorHudManager {
     }
 
     private void clear() {
+        listPreview.clear();
         builtRevision = -1;
         builtLevel = null;
         builtWidth = -1;

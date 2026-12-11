@@ -182,6 +182,11 @@ final class ScreenWidgetManager {
             }
         }
 
+        for (ScreenWidget placed : created) {
+            if (placed.widget() instanceof DataListWidget list) {
+                list.setPreviewItems(screen.editorListPreview(placed.id()));
+            }
+        }
         placedWidgets = List.copyOf(created);
         return new BuildResult(screenEventBindings, warnings, null);
     }

@@ -36,16 +36,26 @@ final class TemplateListController {
             declare.accept(element, id);
             if (element.type.equals(WidgetTypeIds.TEMPLATE_LIST)) {
                 String listId = WidgetIds.id(id, document.namespace);
-                BoundData items = BoundData.parse(element.settings, "items", new JsonArray(), DataBindingSpec.Kind.LIST);
-                JsonArray rows = items.get(context).getAsJsonArray();
-                if (items.isBound()) {
-                    listStates.add(new State(items, context, rows.deepCopy()));
+                JsonArray preview = context.screen() instanceof AnchorScreen screen ? screen.editorListPreview(listId) : null;
+                JsonArray rows = preview;
+                if (rows == null) {
+                    BoundData items = BoundData.parse(element.settings, "items", new JsonArray(), DataBindingSpec.Kind.LIST);
+                    rows = items.get(context).getAsJsonArray();
+                    if (items.isBound()) {
+                        listStates.add(new State(items, context, rows.deepCopy()));
+                    }
                 }
                 if (resourceTemplates == null) {
                     resourceTemplates = UiResourceManager.INSTANCE.getDefinitions().exportForResolution();
                 }
                 for (TemplateListExpander.Entry row : TemplateListExpander.expand(element.settings, rows, listId, resourceTemplates)) {
-                    UiDocument.WidgetDefinition rowElement = new UiDocument.WidgetDefinition(row.settings());
+                    JsonObject settings = row.settings();
+                    if (preview != null) {
+                        for (String event : List.of("onClick", "onChange", "onHoverEnter", "onHoverLeave")) {
+                            settings.remove(event);
+                        }
+                    }
+                    UiDocument.WidgetDefinition rowElement = new UiDocument.WidgetDefinition(settings);
                     String rowId = WidgetIds.id(rowElement.id, document.namespace);
                     widgetItemContexts.put(rowId, row.itemContext());
                     if (row.parentId() != null) {

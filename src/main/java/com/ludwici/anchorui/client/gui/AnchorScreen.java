@@ -4,6 +4,10 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import com.ludwici.anchorui.client.gui.editor.EditorCurrentJson;
 import com.google.gson.JsonArray;
+import com.ludwici.anchorui.api.WidgetTypeIds;
+import com.ludwici.anchorui.api.binding.BoundData;
+import com.ludwici.anchorui.api.binding.DataBindingSpec;
+import com.ludwici.anchorui.client.gui.editor.EditorListPreview;
 import com.ludwici.anchorui.client.gui.editor.AnimationInspectorControls;
 import com.ludwici.anchorui.api.action.UiEventBindings;
 import com.ludwici.anchorui.api.animation.UiAnimationSpec;
@@ -57,6 +61,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
     private final ScreenRenderer renderer = new ScreenRenderer(widgets, layout, animations, hitTesting);
     private final ScreenInputHandler input = new ScreenInputHandler(this, widgets, layout, animations, hitTesting);
     private final ScreenEditorSession editorSession;
+    private final EditorListPreview listPreview = new EditorListPreview();
     private final Screen previous;
     private UiDocument document;
     private final ResourceLocation documentId;
@@ -114,6 +119,64 @@ public class AnchorScreen extends Screen implements UiStateHost {
 
     void endEditorStatePreview() {
         uiState = editorSession.endPreview(uiState);
+        if (listPreview.clear()) {
+            buildWidgets(true);
+        }
+    }
+
+    JsonArray editorListPreview(String id) {
+        return isScreenEditing() ? listPreview.get(id) : null;
+    }
+
+    JsonObject editorListConfig(String id) {
+        var definition = widgets.registry().definition(id).orElse(null);
+        if (definition == null || (!WidgetTypeIds.DATA_LIST.equals(definition.type) && !WidgetTypeIds.TEMPLATE_LIST.equals(definition.type))) {
+            return null;
+        }
+        return definition.settings.deepCopy();
+    }
+
+    JsonArray editorLiveListRows(String id) {
+        JsonObject config = editorListConfig(id);
+        if (config == null) {
+            return new JsonArray();
+        }
+        for (ScreenWidget placed : widgets.placed()) {
+            if (placed.id().equals(id)) {
+                if (placed.widget() instanceof DataListWidget list) {
+                    return list.liveItems();
+                }
+                return BoundData.parse(config, "items", new JsonArray(), DataBindingSpec.Kind.LIST).get(placed.context()).getAsJsonArray();
+            }
+        }
+        return new JsonArray();
+    }
+
+    boolean editorSetListPreview(String id, JsonArray rows) {
+        if (!isScreenEditing() || editorListConfig(id) == null) {
+            editorSession.error("Select a list widget");
+            return false;
+        }
+        JsonArray previous = listPreview.get(id);
+        Map<String, ContainerScroll.Offset> scroll = layout.scroll().snapshot();
+        try {
+            listPreview.set(id, rows);
+            buildWidgets(true);
+            if (layoutError != null) {
+                throw new IllegalArgumentException(layoutError);
+            }
+            layout.scroll().restore(scroll);
+            updateScrolledTransforms();
+            editorSession.error("");
+            return true;
+        } catch (RuntimeException exception) {
+            listPreview.set(id, previous);
+            buildWidgets(true);
+            layout.scroll().restore(scroll);
+            updateScrolledTransforms();
+            editorSession.error(exception.getMessage());
+            return false;
+        }
     }
 
     List<String> editorStateChoices(String key) {
@@ -274,6 +337,9 @@ public class AnchorScreen extends Screen implements UiStateHost {
         List<EditorHandle> handles = new ArrayList<>();
         HudLayoutOffsets offsets = currentScreenOffsets();
         for (ScreenWidget placed : widgets.placed()) {
+            if (listPreview.generatedRow(placed.id())) {
+                continue;
+            }
             AnchorLayout.Bounds bounds = layout.bounds().get(placed.id());
             if (bounds == null) {
                 if (layoutError == null || editorSession.editing() == null) {
@@ -295,6 +361,9 @@ public class AnchorScreen extends Screen implements UiStateHost {
     public List<WidgetListPanel.Entry> editorWidgetEntries() {
         List<WidgetListPanel.Entry> entries = new ArrayList<>();
         for (ScreenWidget placed : widgets.placed()) {
+            if (listPreview.generatedRow(placed.id())) {
+                continue;
+            }
             String type = widgets.registry().definition(placed.id())
                     .map(definition -> definition.type.toString()).orElse("");
             entries.add(new WidgetListPanel.Entry(placed.id(), placed.widget().visible, false, type, currentScreenOffsets().containerParent(placed.id(), placed.containerParent())));

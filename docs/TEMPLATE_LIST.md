@@ -316,3 +316,16 @@ The networking helper is an example you implement in your mod. All quest updates
     /anchorui screen open anchorui:template_list_demo
 
 The first screen uses a file-backed template ID and the second uses a Java-registered template ID. Both contain quest buttons and a **Reorder / add quest** button that updates the registered mutable data source. Clicking a generated button prints the selected quest in chat; the dragon quest is disabled by a row condition. Add, remove and reorder rows without closing the screen. Ordinary HUD overlays remain noninteractive; the interactive template-list implementation currently targets **screens**.
+
+## Preview test data in F8
+
+Select a template_list or data_list widget in the Screen Editor and open **Style → PREVIEW DATA (editor only)**. Ordinary data_list widgets are also supported in the HUD Editor.
+
+- **Use test data (copy live rows)** copies the current bound or literal array, up to 256 entries. **Use test data (start empty)** starts with an empty array without changing the actual source.
+- **Add row** creates an example based on an existing row or, for an empty template list, suggests fields from item references in inline, resource-pack and Java-registered templates. The generated values are suggestions, not a schema; adjust them to the types expected by the template. Unique key paths are filled automatically.
+- Select any row to change its fields, add or remove a field, duplicate or delete the row. String values have a plain text input; other values and complete rows can be edited as JSON (including nested arrays and objects).
+- **Return to live data** restores the original items immediately. Empty test arrays deliberately render an empty list.
+- Rendering uses the normal list expansion, conditions, styles, grid layout and scroll handling. The list's maxEntries still applies. Generated test widgets are not selectable/editable as permanent widgets and their normal UI action bindings are removed for preview.
+- All test arrays are local to the editor session. Saving or cancelling the editor discards them; they are never written to the resource pack, persisted editor offsets, SOURCE JSON or CURRENT JSON. Test values do not modify the registered data source.
+
+Try the existing template_list_demo and template_grid_demo screens, select the list in F8, and switch between live and sample rows.

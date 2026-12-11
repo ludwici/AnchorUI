@@ -38,6 +38,7 @@ import com.ludwici.anchorui.client.UiResourceManager;
 import com.ludwici.anchorui.client.gui.editor.EditorInspectorButton;
 import com.ludwici.anchorui.client.gui.editor.EditorExitConfirmation;
 import com.ludwici.anchorui.client.gui.editor.EditorValueDialog;
+import com.ludwici.anchorui.client.gui.editor.EditorListPreviewControls;
 import com.ludwici.anchorui.client.gui.editor.EditorWidgetCreation;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphics;
@@ -148,6 +149,7 @@ public final class AnchorHudEditorScreen extends Screen {
     private final EditorPanel panelDrag = new EditorPanel();
     private final EditorValueDialog valueDialog = new EditorValueDialog(() -> {}, () -> this.status, value -> this.status = value);
     private final InspectorSections inspectorSections = new InspectorSections();
+    private final EditorListPreviewControls listPreviewControls = new EditorListPreviewControls();
     private final EditorInspectorTabs inspectorTabs = new EditorInspectorTabs();
     private int vanillaViewMode = 1;
     private String inspectedVanilla;
@@ -683,6 +685,7 @@ public final class AnchorHudEditorScreen extends Screen {
     private List<Row> inspectorLines(AnchorHudManager.HudHandle active) {
         List<Row> lines = new ArrayList<>();
         inspectorSections.clearHeaders();
+        listPreviewControls.clearActions();
         animationActions.clear();
         anchorActions.clear();
         if (choosingParent) {
@@ -779,6 +782,12 @@ public final class AnchorHudEditorScreen extends Screen {
                 }
             }
             if (inspectorTabs.active(EditorInspectorTabs.Page.STYLE)) {
+                String listId = active.id();
+                listPreviewControls.append(lines, font, panelWidth, inspectorSections, listId, manager.editorListConfig(listId), manager.editorListPreview(listId), () -> manager.editorLiveListRows(listId), rows -> {
+                    boolean changed = manager.editorSetListPreview(listId, rows);
+                    status = changed ? "" : manager.getLastSaveError();
+                    return changed;
+                }, valueDialog, value -> status = value);
                 List<AppearanceInspectorControls.Control> appearanceControls = manager.getAppearanceControls(active.id());
                 if (!appearanceControls.isEmpty()) {
                     appendSection(lines, "visual", "VISUAL / CONTENT");
@@ -995,6 +1004,9 @@ public final class AnchorHudEditorScreen extends Screen {
             }
             if (selected != null && insideInspector(mouseX, mouseY)) {
                 String section = inspectorSections.headerAt(mouseY, inspectorTop(), inspectorBottom(), inspector.offset(), INSPECTOR_LINE_HEIGHT);
+                if (listPreviewControls.click(section)) {
+                    return true;
+                }
                 if ("copy_current_json".equals(section) && selected != null) {
                     minecraft.keyboardHandler.setClipboard(EditorInspectorRows.sourceJson(manager.getCurrentWidgetSettings(selected)));
                     status = "Current JSON copied";
@@ -1270,7 +1282,7 @@ public final class AnchorHudEditorScreen extends Screen {
         if (exitConfirmation.isOpen()) {
             return true;
         }
-        if (valueDialog.colorOpen() || valueDialog.textOpen()) {
+        if (valueDialog.active()) {
             return valueDialog.charTyped(codePoint, modifiers);
         }
         return super.charTyped(codePoint, modifiers);

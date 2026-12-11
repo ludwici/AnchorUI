@@ -29,6 +29,7 @@ public final class DataListWidget extends AnchoredWidget {
     private final int maxEntries;
     private final Font font;
     private JsonArray lastItems;
+    private JsonArray previewItems;
     private int lastWidth = -1;
     private List<FormattedCharSequence> lines = List.of();
 
@@ -47,6 +48,14 @@ public final class DataListWidget extends AnchoredWidget {
         active = false;
     }
 
+    public JsonArray liveItems() {
+        return items.get(context).getAsJsonArray();
+    }
+
+    public void setPreviewItems(JsonArray rows) {
+        previewItems = rows == null ? null : rows.deepCopy();
+    }
+
     @Override
     protected void renderWidget(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
@@ -55,7 +64,7 @@ public final class DataListWidget extends AnchoredWidget {
         if (innerWidth <= 0 || innerHeight <= 0) {
             return;
         }
-        JsonArray current = items.get(context).getAsJsonArray();
+        JsonArray current = previewItems == null ? liveItems() : previewItems;
         if (!current.equals(lastItems) || lastWidth != innerWidth) {
             lastItems = current;
             lastWidth = innerWidth;

@@ -37,7 +37,7 @@ public final class InspectorSections {
     }
 
     public boolean expanded(String id) {
-        return expanded.getOrDefault(id, !id.equals("source") && !id.equals("current_json") && !id.equals("diagnostics") && !id.startsWith("track:") && !id.startsWith("constraint:"));
+        return expanded.getOrDefault(id, !id.equals("source") && !id.equals("current_json") && !id.equals("diagnostics") && !id.startsWith("track:") && !id.startsWith("constraint:") && !id.startsWith("preview_structure:") && !id.startsWith("preview_schema:"));
     }
 
     public void collapse(String id) {

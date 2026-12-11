@@ -119,12 +119,32 @@ public class AnchorScreen extends Screen implements UiStateHost {
     void endEditorStatePreview() {
         uiState = editorSession.endPreview(uiState);
         if (listPreview.clear()) {
-            buildWidgets(true);
+            if (isScreenEditing()) {
+                editorSession.setEditing(EditorListPreview.permanentOffsets(editorSession.editing()));
+            }
+            buildWidgets(false);
         }
     }
 
     JsonArray editorListPreview(String id) {
         return isScreenEditing() ? listPreview.get(id) : null;
+    }
+
+    boolean editorIsPreviewWidget(String id) {
+        return listPreview.generatedRow(id);
+    }
+
+    String editorPreviewListId(String id) {
+        return editorIsPreviewWidget(id) ? id.substring(0, id.indexOf("/preview_entry_")) : null;
+    }
+
+    String editorPreviewRowWidget(String listId, int index) {
+        for (ScreenWidget placed : widgets.placed()) {
+            if (placed.id().startsWith(listId + "/preview_entry_") && listId.equals(placed.containerParent()) && placed.context().itemContext() != null && placed.context().itemContext().index() == index) {
+                return placed.id();
+            }
+        }
+        return null;
     }
 
     JsonObject editorListConfig(String id) {
@@ -157,19 +177,37 @@ public class AnchorScreen extends Screen implements UiStateHost {
             return false;
         }
         JsonArray previous = listPreview.get(id);
+        HudLayoutOffsets previousOffsets = editorSession.editing();
         Map<String, ContainerScroll.Offset> scroll = layout.scroll().snapshot();
         try {
             listPreview.set(id, rows);
+            if (rows == null) {
+                HudLayoutOffsets candidate = previousOffsets.copy();
+                for (String widgetId : previousOffsets.allWidgetIds()) {
+                    if (widgetId.startsWith(id + "/preview_entry_")) {
+                        candidate.reset(widgetId);
+                    }
+                }
+                editorSession.setEditing(candidate);
+            }
             buildWidgets(true);
             if (layoutError != null) {
                 throw new IllegalArgumentException(layoutError);
             }
+            HudLayoutOffsets candidate = editorSession.editing().copy();
+            for (String widgetId : candidate.allWidgetIds()) {
+                if (widgetId.startsWith(id + "/preview_entry_") && widgets.registry().definition(widgetId).isEmpty()) {
+                    candidate.reset(widgetId);
+                }
+            }
+            editorSession.setEditing(candidate);
             layout.scroll().restore(scroll);
             updateScrolledTransforms();
             editorSession.error("");
             return true;
         } catch (RuntimeException exception) {
             listPreview.set(id, previous);
+            editorSession.setEditing(previousOffsets);
             buildWidgets(true);
             layout.scroll().restore(scroll);
             updateScrolledTransforms();
@@ -286,7 +324,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
     }
 
     public boolean editorSetAnchorConstraints(String id, List<PositionElement.Constraint> anchors) {
-        if (editorSession.editing() == null || widgets.registry().widget(id).isEmpty()) {
+        if (editorSession.editing() == null || widgets.registry().widget(id).isEmpty() || anchors.stream().anyMatch(anchor -> !EditorListPreview.referenceAllowed(id, anchor.relativeTo()))) {
             return false;
         }
         try {
@@ -336,9 +374,6 @@ public class AnchorScreen extends Screen implements UiStateHost {
         List<EditorHandle> handles = new ArrayList<>();
         HudLayoutOffsets offsets = currentScreenOffsets();
         for (ScreenWidget placed : widgets.placed()) {
-            if (listPreview.generatedRow(placed.id())) {
-                continue;
-            }
             AnchorLayout.Bounds bounds = layout.bounds().get(placed.id());
             if (bounds == null) {
                 if (layoutError == null || editorSession.editing() == null) {
@@ -360,12 +395,13 @@ public class AnchorScreen extends Screen implements UiStateHost {
     public List<WidgetListPanel.Entry> editorWidgetEntries() {
         List<WidgetListPanel.Entry> entries = new ArrayList<>();
         for (ScreenWidget placed : widgets.placed()) {
-            if (listPreview.generatedRow(placed.id())) {
-                continue;
-            }
             String type = widgets.registry().definition(placed.id())
                     .map(definition -> definition.type.toString()).orElse("");
-            entries.add(new WidgetListPanel.Entry(placed.id(), placed.widget().visible, false, type, currentScreenOffsets().containerParent(placed.id(), placed.containerParent())));
+            String displayName = null;
+            if (editorIsPreviewWidget(placed.id()) && editorPreviewListId(placed.id()).equals(placed.containerParent()) && placed.context().itemContext() != null) {
+                displayName = "Row " + (placed.context().itemContext().index() + 1) + " (preview)";
+            }
+            entries.add(new WidgetListPanel.Entry(placed.id(), placed.widget().visible, false, type, currentScreenOffsets().containerParent(placed.id(), placed.containerParent()), displayName));
         }
         return List.copyOf(entries);
     }
@@ -400,7 +436,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
 
     public boolean editorAnchor(String id, String parent, ElementAnchor point, ElementAnchor anchor) {
         if (editorSession.editing() == null || widgets.registry().widget(id).isEmpty() || id.equals(parent)
-                || (!"screen".equals(parent) && widgets.registry().widget(parent).isEmpty())) {
+                || !EditorListPreview.referenceAllowed(id, parent) || (!"screen".equals(parent) && widgets.registry().widget(parent).isEmpty())) {
             return false;
         }
         HudLayoutOffsets candidate = editorSession.editing().copy();
@@ -434,6 +470,15 @@ public class AnchorScreen extends Screen implements UiStateHost {
         return "(none)";
     }
 
+    boolean editorHitInsideClip(String id, double x, double y) {
+        for (ScreenWidget placed : widgets.placed()) {
+            if (placed.id().equals(id)) {
+                return hitTesting.insideClip(placed, x, y);
+            }
+        }
+        return false;
+    }
+
     public boolean editorIsContainer(String id) {
         for (ScreenWidget placed : widgets.placed()) {
             if (placed.id().equals(id)) {
@@ -444,7 +489,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
     }
 
     public boolean editorMoveIntoContainer(String id, String containerId) {
-        if (editorSession.editing() == null || id.equals(containerId) || !editorIsContainer(containerId)) {
+        if (editorSession.editing() == null || id.equals(containerId) || !editorIsContainer(containerId) || !EditorListPreview.referenceAllowed(id, containerId)) {
             return false;
         }
         ScreenWidget widget = null;
@@ -735,7 +780,7 @@ public class AnchorScreen extends Screen implements UiStateHost {
         }
         HudLayoutOffsets candidate = editorSession.editing().copy();
         candidate.reset(id);
-        return useCandidate(candidate);
+        return applyCreatedWidgets(candidate, id);
     }
 
     public boolean resetAllEditorWidgets() {

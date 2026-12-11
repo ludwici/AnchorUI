@@ -16,7 +16,11 @@ import java.util.HashSet;
 import java.util.Set;
 
 public final class WidgetListPanel {
-    public record Entry(String id, boolean visible, boolean readOnly, String type, String containerParent) {
+    public record Entry(String id, boolean visible, boolean readOnly, String type, String containerParent, String displayName) {
+        public Entry(String id, boolean visible, boolean readOnly, String type, String containerParent) {
+            this(id, visible, readOnly, type, containerParent, null);
+        }
+
         public Entry(String id, boolean visible, boolean readOnly) {
             this(id, visible, readOnly, "", null);
         }
@@ -303,7 +307,7 @@ public final class WidgetListPanel {
                         }
                         graphics.fill(textX - 3, lineY + 5, textX, lineY + 12, tint);
                         String local = entry.id().substring(entry.id().indexOf(':') + 1);
-                        String label = local.substring(local.lastIndexOf('/') + 1);
+                        String label = entry.displayName() == null ? local.substring(local.lastIndexOf('/') + 1) : entry.displayName();
                         String prefix = widgetPrefix(entry.type());
                         label = font.plainSubstrByWidth(prefix + label, width - (textX - x) - 16);
                         graphics.drawString(font, label, textX + 4, lineY + 4, tint, false);

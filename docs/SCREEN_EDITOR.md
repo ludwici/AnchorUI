@@ -239,4 +239,4 @@ Screen and HUD use the same `EditorInspectorChrome`: header, Add/Delete, Visibil
 
 ## Preview list data
 
-Select a list in the Style tab and use **PREVIEW DATA (editor only)** to create and edit temporary sample rows. See [Template List preview](TEMPLATE_LIST.md#preview-test-data-in-f8). Saving layout changes never saves the sample data.
+Select a list in Style → PREVIEW DATA. Edit typed values and optionally expand Data Structure to manage typed fields. For a template_list, choose Edit row widget or select a generated test widget in Widgets; use the normal inspector tabs. Changes to test widgets and values never persist. See [Template List preview](TEMPLATE_LIST.md#preview-test-data-in-f8).

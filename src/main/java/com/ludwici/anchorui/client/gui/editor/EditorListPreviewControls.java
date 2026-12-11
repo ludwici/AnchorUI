@@ -2,18 +2,22 @@ package com.ludwici.anchorui.client.gui.editor;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
-import com.google.gson.JsonParser;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import com.ludwici.anchorui.client.gui.editor.EditorInspector.Row;
+import com.ludwici.anchorui.api.binding.DataValuePaths;
 import com.ludwici.anchorui.api.widget.WidgetTemplateRegistry;
 import com.ludwici.anchorui.client.UiResourceManager;
+import com.ludwici.anchorui.client.gui.editor.EditorInspector.Row;
+import com.ludwici.anchorui.client.gui.editor.EditorListPreviewData.Type;
 import net.minecraft.client.gui.Font;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -34,7 +38,7 @@ public final class EditorListPreviewControls {
         return true;
     }
 
-    public void append(List<Row> lines, Font font, int width, InspectorSections sections, String id, JsonObject config, JsonArray rows, Supplier<JsonArray> live, Predicate<JsonArray> apply, EditorValueDialog dialog, Consumer<String> status) {
+    public void append(List<Row> lines, Font font, int width, InspectorSections sections, String id, JsonObject config, JsonArray rows, Supplier<JsonArray> live, Predicate<JsonArray> apply, EditorValueDialog dialog, Consumer<String> status, BiConsumer<List<String>, Consumer<String>> choose, IntConsumer selectWidget) {
         if (config == null) {
             return;
         }
@@ -43,13 +47,7 @@ public final class EditorListPreviewControls {
             return;
         }
         if (rows == null) {
-            action(lines, font, width, sections, "copy_live", "Use test data (copy live rows)", () -> {
-                try {
-                    apply.test(EditorListPreview.snapshot(live.get()));
-                } catch (RuntimeException exception) {
-                    status.accept(exception.getMessage());
-                }
-            });
+            action(lines, font, width, sections, "copy_live", "Use test data (copy live rows)", () -> attempt(status, () -> apply.test(EditorListPreview.snapshot(live.get()))));
             action(lines, font, width, sections, "empty", "Use test data (start empty)", () -> apply.test(new JsonArray()));
             return;
         }
@@ -57,85 +55,160 @@ public final class EditorListPreviewControls {
         action(lines, font, width, sections, "live", "Return to live data", () -> apply.test(null));
         action(lines, font, width, sections, "clear", "Clear test rows", () -> apply.test(new JsonArray()));
         if (rows.size() < EditorListPreview.MAX_ROWS) {
-            action(lines, font, width, sections, "add", "[+] Add row", () -> {
-                try {
-                    JsonElement prototype = rows.isEmpty() ? null : rows.get(0);
-                    JsonArray next = rows.deepCopy();
-                    Map<String, JsonObject> templates = new HashMap<>(WidgetTemplateRegistry.definitions());
-                    templates.putAll(UiResourceManager.INSTANCE.getDefinitions().exportForResolution());
-                    next.add(EditorListPreview.newRow(config, rows, prototype, templates));
-                    if (apply.test(next)) {
-                        selectedRows.put(id, next.size() - 1);
-                    }
-                } catch (RuntimeException exception) {
-                    status.accept(exception.getMessage());
+            action(lines, font, width, sections, "add", "[+] Add row", () -> attempt(status, () -> {
+                JsonElement prototype = rows.isEmpty() ? null : rows.get(0);
+                JsonArray next = rows.deepCopy();
+                Map<String, JsonObject> templates = new HashMap<>(WidgetTemplateRegistry.definitions());
+                templates.putAll(UiResourceManager.INSTANCE.getDefinitions().exportForResolution());
+                next.add(EditorListPreview.newRow(config, rows, prototype, templates));
+                if (apply.test(next)) {
+                    selectedRows.put(id, next.size() - 1);
                 }
-            });
+            }));
         }
         int selected = Math.min(selectedRows.getOrDefault(id, 0), rows.size() - 1);
         if (selected >= 0) {
+            String key = config.has("key") ? config.get("key").getAsString() : "";
+            List<String> keyPath = DataValuePaths.tokens(key);
             JsonElement row = rows.get(selected);
-            EditorInspectorRows.append(lines, font, width, "ROW " + (selected + 1) + " / " + rows.size(), 0xFFFFD16B, null, false);
-            action(lines, font, width, sections, "edit", "Edit row value (JSON)", () -> dialog.openText("Row value (JSON)", row.toString(), value -> replace(rows, selected, JsonParser.parseString(value), apply)));
-            if (row.isJsonObject()) {
-                int fieldIndex = 0;
-                for (var field : row.getAsJsonObject().entrySet()) {
-                    String key = field.getKey();
-                    JsonElement value = field.getValue();
-                    String index = Integer.toString(fieldIndex++);
-                    action(lines, font, width, sections, "field_" + index, key + ": " + value, () -> dialog.openText(key + (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString() ? " (text)" : " (JSON value)"), value.isJsonPrimitive() && value.getAsJsonPrimitive().isString() ? value.getAsString() : value.toString(), input -> {
-                        JsonObject changed = row.getAsJsonObject().deepCopy();
-                        changed.add(key, value.isJsonPrimitive() && value.getAsJsonPrimitive().isString() ? new JsonPrimitive(input) : JsonParser.parseString(input));
-                        return replace(rows, selected, changed, apply);
-                    }));
-                    action(lines, font, width, sections, "remove_" + index, "    Remove " + key, () -> {
-                        JsonObject changed = row.getAsJsonObject().deepCopy();
-                        changed.remove(key);
-                        replace(rows, selected, changed, apply);
-                    });
+            String selectedSection = "preview_values:" + id;
+            EditorInspectorRows.section(lines, font, width, sections, selectedSection, "ROW " + (selected + 1) + " / " + rows.size(), 0xFFFFD16B);
+            if (sections.expanded(selectedSection)) {
+                if (selectWidget != null) {
+                    action(lines, font, width, sections, "inspect_widget", "Edit row widget >", () -> selectWidget.accept(selected));
                 }
-                action(lines, font, width, sections, "add_field", "[+] Add field", () -> dialog.openText("New field name", "", input -> {
-                    String key = input.trim();
-                    if (key.isEmpty() || row.getAsJsonObject().has(key)) {
-                        throw new IllegalArgumentException("Enter a new, non-empty field name");
-                    }
-                    JsonObject changed = row.getAsJsonObject().deepCopy();
-                    changed.add(key, new JsonPrimitive(""));
-                    return replace(rows, selected, changed, apply);
-                }));
-            }
-            if (rows.size() < EditorListPreview.MAX_ROWS) {
-                action(lines, font, width, sections, "duplicate", "Duplicate row", () -> {
-                    try {
+                if (rows.size() < EditorListPreview.MAX_ROWS) {
+                    action(lines, font, width, sections, "duplicate", "Duplicate row", () -> attempt(status, () -> {
                         JsonArray next = rows.deepCopy();
                         next.add(EditorListPreview.newRow(config, rows, row));
                         if (apply.test(next)) {
                             selectedRows.put(id, next.size() - 1);
                         }
-                    } catch (RuntimeException exception) {
-                        status.accept(exception.getMessage());
+                    }));
+                }
+                action(lines, font, width, sections, "delete", "Delete row", () -> {
+                    JsonArray next = rows.deepCopy();
+                    next.remove(selected);
+                    if (apply.test(next)) {
+                        selectedRows.put(id, Math.max(0, selected - 1));
                     }
                 });
-            }
-            action(lines, font, width, sections, "delete", "Delete row", () -> {
-                JsonArray next = rows.deepCopy();
-                next.remove(selected);
-                if (apply.test(next)) {
-                    selectedRows.put(id, Math.max(0, selected - 1));
+                EditorInspectorRows.append(lines, font, width, "VALUES", 0xFFB7CEDF, null, false);
+                values(lines, font, width, sections, rows, selected, row, List.of(), "Value", keyPath, apply, dialog, 0);
+                String schemaSection = "preview_structure:" + id;
+                EditorInspectorRows.section(lines, font, width, sections, schemaSection, "DATA STRUCTURE", 0xFFB7CEDF);
+                if (sections.expanded(schemaSection)) {
+                    EditorInspectorRows.append(lines, font, width, "Object fields apply to matching rows.", 0xFF96AEBE, null, false);
+                    structure(lines, font, width, sections, rows, selected, row, List.of(), "Row", keyPath, apply, dialog, choose, status, 0);
                 }
-            });
+            }
         }
         for (int index = 0; index < rows.size(); index++) {
             int rowIndex = index;
-            String label = (index == selected ? "> " : "  ") + (index + 1) + ": " + rows.get(index);
+            String label = (index == selected ? "> " : "  ") + "Row " + (index + 1) + " - " + summary(rows.get(index));
             action(lines, font, width, sections, "select_" + index, label, () -> selectedRows.put(id, rowIndex));
         }
     }
 
-    private static boolean replace(JsonArray rows, int index, JsonElement value, Predicate<JsonArray> apply) {
-        JsonArray next = rows.deepCopy();
-        next.set(index, value);
-        return apply.test(next);
+    private void values(List<Row> lines, Font font, int width, InspectorSections sections, JsonArray rows, int row, JsonElement value, List<String> path, String label, List<String> key, Predicate<JsonArray> apply, EditorValueDialog dialog, int depth) {
+        if (depth > 16) {
+            return;
+        }
+        Type type = Type.of(value);
+        if (type == Type.OBJECT || type == Type.LIST) {
+            if (!path.isEmpty()) {
+                String section = "preview_value:" + path;
+                EditorInspectorRows.section(lines, font, width, sections, section, label + " (" + type.label() + ")", 0xFFB7CEDF);
+                if (!sections.expanded(section)) {
+                    return;
+                }
+            }
+            children(value, path, (child, childPath, name) -> values(lines, font, width, sections, rows, row, child, childPath, name, key, apply, dialog, depth + 1));
+            return;
+        }
+        String title = label + ": " + summary(value);
+        if (EditorListPreviewData.protectsKey(path, key) || type == Type.NULL) {
+            EditorInspectorRows.append(lines, font, width, title + (type == Type.NULL ? "" : " (key)"), 0xFF96AEBE, null, false);
+        } else if (type == Type.BOOLEAN) {
+            action(lines, font, width, sections, "value_" + path, (value.getAsBoolean() ? "[x] " : "[ ] ") + label, () -> apply.test(EditorListPreviewData.replace(rows, row, path, new JsonPrimitive(!value.getAsBoolean()))));
+        } else {
+            action(lines, font, width, sections, "value_" + path, title, () -> dialog.openText(label + " (" + type.label() + ")", value.getAsString(), input -> apply.test(EditorListPreviewData.replace(rows, row, path, type == Type.NUMBER ? EditorListPreviewData.number(input) : new JsonPrimitive(input)))));
+        }
+    }
+
+    private void structure(List<Row> lines, Font font, int width, InspectorSections sections, JsonArray rows, int row, JsonElement value, List<String> path, String label, List<String> key, Predicate<JsonArray> apply, EditorValueDialog dialog, BiConsumer<List<String>, Consumer<String>> choose, Consumer<String> status, int depth) {
+        if (depth > 16) {
+            return;
+        }
+        Type type = Type.of(value);
+        boolean protectedPath = EditorListPreviewData.protectsKey(path, key);
+        String section = "preview_schema:" + path;
+        if (!path.isEmpty()) {
+            EditorInspectorRows.section(lines, font, width, sections, section, label + " : " + type.label(), 0xFFB7CEDF);
+            if (!sections.expanded(section)) {
+                return;
+            }
+        }
+        if (!protectedPath) {
+            action(lines, font, width, sections, "type_" + path, "Type: " + type.label() + " >", () -> choose.accept(Type.labels(), choice -> attempt(status, () -> {
+                Type next = Type.fromLabel(choice);
+                if (next != type) {
+                    apply.test(EditorListPreviewData.changeType(rows, row, path, next));
+                }
+            })));
+            if (!path.isEmpty()) {
+                action(lines, font, width, sections, "remove_" + path, "Remove field / item: " + label, () -> apply.test(EditorListPreviewData.removeField(rows, row, path)));
+            }
+        } else if (!path.isEmpty()) {
+            EditorInspectorRows.append(lines, font, width, "Required key path", 0xFF96AEBE, null, false);
+        }
+        if (type == Type.OBJECT) {
+            action(lines, font, width, sections, "add_field_" + path, "[+] Add field >", () -> choose.accept(Type.labels(), choice -> dialog.openText("New " + choice.toLowerCase(Locale.ROOT) + " field name", "", name -> apply.test(EditorListPreviewData.addField(rows, row, path, name, Type.fromLabel(choice))))));
+        } else if (type == Type.LIST && !protectedPath) {
+            action(lines, font, width, sections, "add_item_" + path, "[+] Add item >", () -> choose.accept(Type.labels(), choice -> attempt(status, () -> apply.test(EditorListPreviewData.appendItem(rows, row, path, Type.fromLabel(choice))))));
+        }
+        children(value, path, (child, childPath, name) -> structure(lines, font, width, sections, rows, row, child, childPath, name, key, apply, dialog, choose, status, depth + 1));
+    }
+
+    private interface Child {
+        void accept(JsonElement value, List<String> path, String label);
+    }
+
+    private static void children(JsonElement value, List<String> path, Child consumer) {
+        if (value.isJsonObject()) {
+            for (var field : value.getAsJsonObject().entrySet()) {
+                consumer.accept(field.getValue(), EditorListPreviewData.child(path, field.getKey()), field.getKey());
+            }
+        } else if (value.isJsonArray()) {
+            for (int index = 0; index < value.getAsJsonArray().size(); index++) {
+                String token = "[" + index + "]";
+                consumer.accept(value.getAsJsonArray().get(index), EditorListPreviewData.child(path, token), token);
+            }
+        }
+    }
+
+    private static String summary(JsonElement value) {
+        if (value.isJsonObject()) {
+            for (String field : List.of("name", "title", "text", "label")) {
+                JsonElement label = value.getAsJsonObject().get(field);
+                if (label != null && label.isJsonPrimitive() && label.getAsJsonPrimitive().isString()) {
+                    return label.getAsString();
+                }
+            }
+            return "Object (" + value.getAsJsonObject().size() + " fields)";
+        }
+        if (value.isJsonArray()) {
+            return "List (" + value.getAsJsonArray().size() + " items)";
+        }
+        return value.isJsonNull() ? "Null" : value.getAsString();
+    }
+
+    private static void attempt(Consumer<String> status, Runnable operation) {
+        try {
+            operation.run();
+        } catch (RuntimeException exception) {
+            status.accept(exception.getMessage());
+        }
     }
 
     private void action(List<Row> lines, Font font, int width, InspectorSections sections, String key, String label, Runnable handler) {

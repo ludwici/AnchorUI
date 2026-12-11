@@ -8,6 +8,8 @@ import com.ludwici.anchorui.api.widget.TemplateListExpander;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
+import java.util.List;
+import com.ludwici.anchorui.client.hud.HudLayoutOffsets;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -31,13 +33,13 @@ class EditorListPreviewTest {
         assertEquals("Live", preview.get("example:list").get(0).getAsJsonObject().get("name").getAsString());
         assertEquals("Live", live.get(0).getAsJsonObject().get("name").getAsString());
         assertNull(preview.get("example:other"));
-        assertTrue(preview.generatedRow("example:list/entry_abc/text"));
+        assertTrue(preview.generatedRow("example:list/preview_entry_abc/text"));
         assertFalse(preview.generatedRow("example:list"));
         preview.set("example:list", new JsonArray());
         assertTrue(preview.get("example:list").isEmpty());
         assertTrue(preview.clear());
         assertNull(preview.get("example:list"));
-        assertFalse(preview.generatedRow("example:list/entry_abc/text"));
+        assertFalse(preview.generatedRow("example:list/preview_entry_abc/text"));
     }
 
     @Test
@@ -76,6 +78,55 @@ class EditorListPreviewTest {
         assertEquals(new JsonPrimitive("Sample 1"), EditorListPreview.newRow(new JsonObject(), new JsonArray(), null));
         var plain = EditorListPreview.newRow(object("{\"itemPath\":\"stats.title\"}"), new JsonArray(), null).getAsJsonObject();
         assertEquals("Sample 1", plain.getAsJsonObject("stats").get("title").getAsString());
+    }
+
+    @Test
+    void previewWidgetsUseSeparateIdsAndTemporaryOverrides() {
+        var config = object("""
+                {"key":"id","template":{"type":"anchorui:text","text":{"item":"title"}}}
+                """);
+        var rows = JsonParser.parseString("[{\"id\":\"one\",\"title\":\"Sample\"}]").getAsJsonArray();
+        var normal = TemplateListExpander.expand(config, rows, "example:list", Map.of()).getFirst().settings().get("id").getAsString();
+        var preview = TemplateListExpander.expand(config, rows, "example:list", Map.of(), true).getFirst().settings().get("id").getAsString();
+        assertFalse(normal.equals(preview));
+        assertTrue(EditorListPreview.isPreviewWidget(preview));
+        assertFalse(EditorListPreview.isPreviewWidget(normal));
+        var offsets = new HudLayoutOffsets();
+        offsets.setSettingOverride(preview, "appearance", "text", new JsonPrimitive("Preview only"));
+        offsets.set(preview + "/child", 10, 20);
+        offsets.set(normal, 1, 2);
+        var permanent = EditorListPreview.permanentOffsets(offsets);
+        assertEquals(1, permanent.allWidgetIds().size());
+        assertTrue(permanent.allWidgetIds().contains(normal));
+        assertEquals(3, offsets.allWidgetIds().size());
+        assertFalse(EditorListPreview.referenceAllowed(normal, preview));
+        assertTrue(EditorListPreview.referenceAllowed(preview + "/child", preview));
+        assertFalse(EditorListPreview.referenceAllowed(preview, "example:list/preview_entry_other"));
+        assertTrue(EditorListPreview.referenceAllowed(preview, "example:list"));
+    }
+
+    @Test
+    void visualSchemaOperationsPreserveTypesAndProtectKeyPaths() {
+        var source = JsonParser.parseString("[{\"id\":\"one\",\"stats\":{\"level\":1}},{\"id\":\"two\",\"stats\":{\"level\":2}}]").getAsJsonArray();
+        var added = EditorListPreviewData.addField(source, 0, List.of("stats"), "enabled", EditorListPreviewData.Type.BOOLEAN);
+        assertFalse(added.get(1).getAsJsonObject().getAsJsonObject("stats").get("enabled").getAsBoolean());
+        var edited = EditorListPreviewData.replace(added, 0, List.of("stats", "enabled"), new JsonPrimitive(true));
+        assertTrue(edited.get(0).getAsJsonObject().getAsJsonObject("stats").get("enabled").getAsBoolean());
+        assertFalse(edited.get(1).getAsJsonObject().getAsJsonObject("stats").get("enabled").getAsBoolean());
+        var typed = EditorListPreviewData.changeType(edited, 0, List.of("stats", "level"), EditorListPreviewData.Type.TEXT);
+        assertTrue(typed.get(1).getAsJsonObject().getAsJsonObject("stats").get("level").getAsJsonPrimitive().isString());
+        var removed = EditorListPreviewData.removeField(typed, 0, List.of("stats", "enabled"));
+        assertFalse(removed.get(1).getAsJsonObject().getAsJsonObject("stats").has("enabled"));
+        assertFalse(source.get(0).getAsJsonObject().getAsJsonObject("stats").has("enabled"));
+        assertTrue(EditorListPreviewData.protectsKey(List.of("stats"), List.of("stats", "id")));
+        assertTrue(EditorListPreviewData.protectsKey(List.of("id"), List.of("id")));
+        assertFalse(EditorListPreviewData.protectsKey(List.of("stats", "level"), List.of("stats", "id")));
+        assertEquals(2.5, EditorListPreviewData.number("2.5").getAsDouble());
+        assertThrows(IllegalArgumentException.class, () -> EditorListPreviewData.number("no"));
+        var withList = EditorListPreviewData.addField(source, 0, List.of(), "rewards", EditorListPreviewData.Type.LIST);
+        var appended = EditorListPreviewData.appendItem(withList, 0, List.of("rewards"), EditorListPreviewData.Type.NUMBER);
+        assertEquals(0, appended.get(0).getAsJsonObject().getAsJsonArray("rewards").get(0).getAsInt());
+        assertTrue(appended.get(1).getAsJsonObject().getAsJsonArray("rewards").isEmpty());
     }
 
     @Test

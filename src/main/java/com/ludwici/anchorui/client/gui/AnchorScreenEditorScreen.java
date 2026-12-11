@@ -407,11 +407,11 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private AnchorScreen.EditorHandle hit(double x, double y) {
-        return EditorSelection.hit(frameHandles, AnchorScreen.EditorHandle::bounds, handle -> true, x, y);
+        return EditorSelection.hit(frameHandles, AnchorScreen.EditorHandle::bounds, handle -> target.editorHitInsideClip(handle.id(), x, y), x, y);
     }
 
     private AnchorScreen.EditorHandle hitParentPanel(double x, double y) {
-        return EditorSelection.hit(frameHandles, AnchorScreen.EditorHandle::bounds, handle -> target.editorIsContainer(handle.id()) && (selected == null || !selected.id().equals(handle.id())), x, y);
+        return EditorSelection.hit(frameHandles, AnchorScreen.EditorHandle::bounds, handle -> target.editorIsContainer(handle.id()) && target.editorHitInsideClip(handle.id(), x, y) && (selected == null || !selected.id().equals(handle.id())), x, y);
     }
 
     private void refreshSelection() {
@@ -464,6 +464,10 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private void openCreateWidgetMenu() {
+        if (selected != null && target.editorIsPreviewWidget(selected.id())) {
+            status = "Edit the template to add permanent children";
+            return;
+        }
         String parentId = selected != null && target.editorIsContainer(selected.id()) ? selected.id() : null;
         editorDropdown.open(panelX() + 7, panelTop + EditorInspectorChrome.ADD_TOP, inspectorWidth - 14, EditorInspectorChrome.BUTTON_HEIGHT, width, height,
                 EditorWidgetCreation.types(), "", type -> {
@@ -701,6 +705,10 @@ public final class AnchorScreenEditorScreen extends Screen {
             return lines;
         }
 
+        if (target.editorIsPreviewWidget(selected.id())) {
+            EditorInspectorRows.append(lines, font, inspectorWidth, "PREVIEW WIDGET - changes are temporary", 0xFFFFD16B, null, false);
+            EditorInspectorRows.action(lines, font, inspectorWidth, inspectorSections, "preview_parent_list", "< Return to list");
+        }
         if (inspectorTabs.active(EditorInspectorTabs.Page.POSITION)) {
             appendSection(lines, "widget", "POSITION & VISIBILITY");
             if (inspectorSections.expanded("widget")) {
@@ -766,7 +774,17 @@ public final class AnchorScreenEditorScreen extends Screen {
                 boolean changed = target.editorSetListPreview(listId, rows);
                 status = changed ? "" : target.screenSaveError();
                 return changed;
-            }, valueDialog, value -> status = value);
+            }, valueDialog, value -> status = value,
+            (choices, choice) -> editorDropdown.open(panelX() + 7, inspectorTop(), inspectorWidth - 14, INSPECTOR_LINE_HEIGHT, width, height, choices, "", choice), index -> {
+                String widgetId = target.editorPreviewRowWidget(listId, index);
+                if (widgetId == null) {
+                    status = "Row is outside maxEntries or could not be rendered";
+                } else {
+                    select(widgetId);
+                    inspectorTabs.select(EditorInspectorTabs.Page.STYLE);
+                    status = "Preview widget (not saved)";
+                }
+            });
             List<AppearanceInspectorControls.Control> appearanceControls = target.editorAppearanceControls(selected.id());
             if (!appearanceControls.isEmpty()) {
                 appendSection(lines, "visual", "VISUAL / CONTENT");
@@ -926,6 +944,12 @@ public final class AnchorScreenEditorScreen extends Screen {
                 && mouseY >= panelTop && mouseY < panelTop + (inspectorCollapsed ? EditorInspectorChrome.HEADER_HEIGHT : expandedPanelHeight())) {
             if (insideInspector(mouseX, mouseY)) {
                 String section = inspectorSections.headerAt(mouseY, inspectorTop(), inspectorBottom(), inspector.offset(), INSPECTOR_LINE_HEIGHT);
+                if ("preview_parent_list".equals(section) && selected != null) {
+                    select(target.editorPreviewListId(selected.id()));
+                    inspectorTabs.select(EditorInspectorTabs.Page.STYLE);
+                    status = "";
+                    return true;
+                }
                 if (listPreviewControls.click(section)) {
                     return true;
                 }

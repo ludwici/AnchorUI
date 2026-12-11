@@ -787,7 +787,8 @@ public final class AnchorHudEditorScreen extends Screen {
                     boolean changed = manager.editorSetListPreview(listId, rows);
                     status = changed ? "" : manager.getLastSaveError();
                     return changed;
-                }, valueDialog, value -> status = value);
+                }, valueDialog, value -> status = value,
+                    (choices, choice) -> editorDropdown.open(panelX + 7, inspectorTop(), panelWidth - 14, INSPECTOR_LINE_HEIGHT, width, height, choices, "", choice), null);
                 List<AppearanceInspectorControls.Control> appearanceControls = manager.getAppearanceControls(active.id());
                 if (!appearanceControls.isEmpty()) {
                     appendSection(lines, "visual", "VISUAL / CONTENT");

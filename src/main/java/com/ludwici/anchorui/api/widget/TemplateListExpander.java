@@ -50,6 +50,10 @@ public final class TemplateListExpander {
     }
 
     public static List<Entry> expand(JsonObject config, JsonArray items, String listId, Map<String, JsonObject> templates) {
+        return expand(config, items, listId, templates, false);
+    }
+
+    public static List<Entry> expand(JsonObject config, JsonArray items, String listId, Map<String, JsonObject> templates, boolean preview) {
         JsonElement rawTemplate = config.get("template");
         JsonObject rowTemplate;
         if (rawTemplate != null && rawTemplate.isJsonObject()) {
@@ -94,7 +98,7 @@ public final class TemplateListExpander {
             }
 
             ItemContext context = new ItemContext(item, key, index);
-            String rowId = listId + "/entry_" + digest(key);
+            String rowId = listId + (preview ? "/preview_entry_" : "/entry_") + digest(key);
             JsonElement substituted = substitute(rowTemplate, context);
             JsonObject document = new JsonObject();
             JsonArray entities = new JsonArray();

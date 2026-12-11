@@ -319,13 +319,14 @@ The first screen uses a file-backed template ID and the second uses a Java-regis
 
 ## Preview test data in F8
 
-Select a template_list or data_list widget in the Screen Editor and open **Style → PREVIEW DATA (editor only)**. Ordinary data_list widgets are also supported in the HUD Editor.
+Select a template_list or data_list in the Screen Editor and open **Style → PREVIEW DATA (editor only)**. Ordinary data_list widgets also support this in the HUD Editor.
 
-- **Use test data (copy live rows)** copies the current bound or literal array, up to 256 entries. **Use test data (start empty)** starts with an empty array without changing the actual source.
-- **Add row** creates an example based on an existing row or, for an empty template list, suggests fields from item references in inline, resource-pack and Java-registered templates. The generated values are suggestions, not a schema; adjust them to the types expected by the template. Unique key paths are filled automatically.
-- Select any row to change its fields, add or remove a field, duplicate or delete the row. String values have a plain text input; other values and complete rows can be edited as JSON (including nested arrays and objects).
-- **Return to live data** restores the original items immediately. Empty test arrays deliberately render an empty list.
-- Rendering uses the normal list expansion, conditions, styles, grid layout and scroll handling. The list's maxEntries still applies. Generated test widgets are not selectable/editable as permanent widgets and their normal UI action bindings are removed for preview.
-- All test arrays are local to the editor session. Saving or cancelling the editor discards them; they are never written to the resource pack, persisted editor offsets, SOURCE JSON or CURRENT JSON. Test values do not modify the registered data source.
+- Copy live rows or start empty. Add, duplicate or delete whole rows. The first example suggests fields from the actual template, and stable keys are generated automatically.
+- Select a row to edit its **Values**: plain text, numeric inputs and boolean toggles. Nested objects and lists can be expanded.
+- Expand **Data Structure** to add a field with a selected type (Text, Number, Boolean, Object, List or Null), change a field type or remove it. Object field changes apply to matching objects across test rows. Array entries are edited in the selected row. The configured unique key and its containing path are protected.
+- With a template_list, select **Edit row widget** or select a generated widget or its children in the Widgets tree or on the canvas. The normal Place, Layout, Style and Anims inspectors apply to that specific test widget. Generated preview IDs are distinct from live row IDs. Permanent widgets cannot anchor to or be parented to preview widgets.
+- A data_list is a text-rendering widget, not a collection of independent child widgets; its row values can be edited, while visual settings apply to the list itself.
+- All test values and generated widget overrides are temporary. Returning to live data or leaving F8 discards them. Saving permanent layout changes does not save preview widgets or their settings. Test widget events are disabled; the original template and actual bound source remain unchanged.
+- maxEntries, real list layouts, clipping and conditions still apply. Edit the actual template definition for permanent shared changes to every generated item.
 
-Try the existing template_list_demo and template_grid_demo screens, select the list in F8, and switch between live and sample rows.
+Try the existing template_list_demo and template_grid_demo screens.

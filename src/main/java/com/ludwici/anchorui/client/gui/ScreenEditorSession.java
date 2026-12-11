@@ -3,6 +3,7 @@ package com.ludwici.anchorui.client.gui;
 import com.ludwici.anchorui.api.state.UiLocalState;
 import com.ludwici.anchorui.AnchorUI;
 import com.ludwici.anchorui.client.hud.HudLayoutOffsets;
+import com.ludwici.anchorui.client.gui.editor.EditorListPreview;
 import com.ludwici.anchorui.client.hud.HudLayoutStorage;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.screens.Screen;
@@ -64,7 +65,7 @@ final class ScreenEditorSession {
     }
 
     boolean dirty() {
-        return editingScreenOffsets != null && !editingScreenOffsets.sameAs(savedScreenOffsets);
+        return editingScreenOffsets != null && !EditorListPreview.permanentOffsets(editingScreenOffsets).sameAs(savedScreenOffsets);
     }
 
     UiLocalState begin(UiLocalState state) {
@@ -110,8 +111,9 @@ final class ScreenEditorSession {
             return false;
         }
         try {
-            HudLayoutStorage.save(path, editingScreenOffsets);
-            savedScreenOffsets = editingScreenOffsets.copy();
+            HudLayoutOffsets permanent = EditorListPreview.permanentOffsets(editingScreenOffsets);
+            HudLayoutStorage.save(path, permanent);
+            savedScreenOffsets = permanent;
             editingScreenOffsets = null;
             screenSaveError = "";
             return true;

@@ -35,7 +35,7 @@ version = modVersion
 
 publishMods {
     file = jarFile
-    changelog = providers.fileContents(layout.projectDirectory.file('../CHANGELOG.md')).asText
+    changelog = providers.gradleProperty('publishWithoutChangelog').map { it.toBoolean() }.orElse(false).flatMap { skip -> skip ? providers.provider { '' } : providers.fileContents(layout.projectDirectory.file('../CHANGELOG.md')).asText }
     version = "${minecraftVersion}-${modVersion}"
     displayName = jarFile.asFile.name
     type = STABLE

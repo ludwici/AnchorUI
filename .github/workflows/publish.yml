@@ -42,6 +42,7 @@ jobs:
       PUBLISH_LOADER: ${{ github.ref_name == '1.21.1-fabric' && 'fabric' || 'neoforge' }}
       PUBLISH_TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || (contains(github.event.head_commit.message, '[publish-both]') && 'both' || (contains(github.event.head_commit.message, '[publish-modrinth]') && 'modrinth' || 'curseforge')) }}
       PUBLISH_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+      PUBLISH_WITHOUT_CHANGELOG: ${{ contains(github.event.head_commit.message, '[no-changelog]') && 'true' || 'false' }}
       MODRINTH_PROJECT_ID: ${{ inputs.modrinth_project_id || vars.MODRINTH_PROJECT_ID }}
     steps:
       - uses: actions/checkout@v4
@@ -61,4 +62,4 @@ jobs:
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
         run: |
-          gradle -p publishing publishMods --no-daemon --stacktrace -PpublishLoader="$PUBLISH_LOADER" -PpublishTarget="$PUBLISH_TARGET" -PpublishDryRun="$PUBLISH_DRY_RUN"
+          gradle -p publishing publishMods --no-daemon --stacktrace -PpublishLoader="$PUBLISH_LOADER" -PpublishTarget="$PUBLISH_TARGET" -PpublishDryRun="$PUBLISH_DRY_RUN" -PpublishWithoutChangelog="$PUBLISH_WITHOUT_CHANGELOG"

@@ -42,8 +42,8 @@ public final class EditorValueDialog {
         int y = Math.max(24, height / 2 - 38);
         input = new EditBox(font, x + 8, y + 23, w - 16, 19, Component.literal("Appearance value"));
         input.setMaxLength(4096);
-        apply = Button.builder(Component.literal("Apply"), button -> submit(input.getValue())).bounds(x + 8, y + 48, (w - 24) / 2, 20).build();
-        cancel = Button.builder(Component.literal("Cancel"), button -> close()).bounds(x + 16 + (w - 24) / 2, y + 48, (w - 24) / 2, 20).build();
+        apply = EditorButton.control(Component.literal("Apply"), button -> submit(input.getValue())).role(EditorButton.Role.PRIMARY).bounds(x + 8, y + 48, (w - 24) / 2, 20).build();
+        cancel = EditorButton.control(Component.literal("Cancel"), button -> close()).bounds(x + 16 + (w - 24) / 2, y + 48, (w - 24) / 2, 20).build();
         register.accept(input);
         register.accept(apply);
         register.accept(cancel);
@@ -153,14 +153,15 @@ public final class EditorValueDialog {
             int modalX = input.getX() - 8;
             int modalY = input.getY() - 23;
             graphics.pose().pushPose();
-            graphics.pose().translate(0, 0, 100);
+            graphics.pose().translate(0, 0, 500);
             try {
-                graphics.fill(modalX - 1, modalY - 1, modalX + input.getWidth() + 17, modalY + 86, 0xFF718699);
-                graphics.fill(modalX, modalY, modalX + input.getWidth() + 16, modalY + 85, 0xFF162332);
+                graphics.fill(0, 0, width, height, EditorTheme.SCRIM);
+                graphics.fill(modalX - 1, modalY - 1, modalX + input.getWidth() + 17, modalY + 86, EditorTheme.BORDER);
+                graphics.fill(modalX, modalY, modalX + input.getWidth() + 16, modalY + 85, EditorTheme.PANEL);
                 graphics.drawString(font, font.plainSubstrByWidth(title, input.getWidth()), modalX + 8, modalY + 8, titleColor, false);
                 String error = status.get();
                 if (!error.isEmpty()) {
-                    graphics.drawString(font, font.plainSubstrByWidth(error, input.getWidth()), modalX + 8, modalY + 74, 0xFFFFA68A, false);
+                    graphics.drawString(font, font.plainSubstrByWidth(error, input.getWidth()), modalX + 8, modalY + 74, EditorTheme.ERROR, false);
                 }
                 input.render(graphics, mouseX, mouseY, partialTick);
                 apply.render(graphics, mouseX, mouseY, partialTick);

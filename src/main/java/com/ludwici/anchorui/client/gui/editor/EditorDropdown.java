@@ -10,12 +10,12 @@ import java.util.function.Consumer;
 
 public final class EditorDropdown {
     private static final int ROW_HEIGHT = 18;
-    private static final int BORDER = 0xFF718699;
-    private static final int BACKGROUND = 0xFF192736;
-    private static final int HOVER = 0xFF324E66;
-    private static final int SELECTED = 0xFF386A86;
-    private static final int TEXT = 0xFFE6F0F5;
-    private static final int MUTED = 0xFF9EB6C5;
+    private static final int BORDER = EditorTheme.BORDER;
+    private static final int BACKGROUND = EditorTheme.PANEL;
+    private static final int HOVER = EditorTheme.HOVER;
+    private static final int SELECTED = EditorTheme.SELECTED;
+    private static final int TEXT = EditorTheme.TEXT;
+    private static final int MUTED = EditorTheme.MUTED;
 
     private List<String> options = List.of();
     private Consumer<String> listener;
@@ -112,10 +112,10 @@ public final class EditorDropdown {
                 boolean hovering = mouseX >= x && mouseX < x + width
                         && mouseY >= rowY && mouseY < rowY + ROW_HEIGHT;
                 if (index == highlighted || hovering) {
-                    graphics.fill(x + 1, rowY, x + width - 1, rowY + ROW_HEIGHT, hovering ? HOVER : SELECTED);
+                    EditorTheme.frame(graphics, x + 1, rowY, width - 2, ROW_HEIGHT, index == highlighted ? SELECTED : HOVER, index == highlighted ? EditorTheme.ACCENT : EditorTheme.BORDER);
                 }
                 String text = font.plainSubstrByWidth(options.get(index), width - 18);
-                graphics.drawString(font, text, x + 7, rowY + (ROW_HEIGHT - font.lineHeight) / 2, index == highlighted ? TEXT : MUTED, false);
+                graphics.drawString(font, text, x + 7, rowY + (ROW_HEIGHT - font.lineHeight) / 2, index == highlighted ? EditorTheme.ACCENT_TEXT : hovering ? TEXT : MUTED, false);
             }
         } finally {
             graphics.pose().popPose();

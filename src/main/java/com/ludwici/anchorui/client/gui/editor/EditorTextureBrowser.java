@@ -26,10 +26,10 @@ public final class EditorTextureBrowser {
     private static final int TRACK_WIDTH = 8;
     private static final int PREVIEW_WIDTH = 184;
     private static final int PREVIEW_HEIGHT = 174;
-    private static final int BACKGROUND = 0xFF162332;
-    private static final int BORDER = 0xFF718699;
-    private static final int TEXT = 0xFFE4F0F5;
-    private static final int MUTED = 0xFFA6BCC9;
+    private static final int BACKGROUND = EditorTheme.PANEL;
+    private static final int BORDER = EditorTheme.BORDER;
+    private static final int TEXT = EditorTheme.TEXT;
+    private static final int MUTED = EditorTheme.MUTED;
     private final ResourceManager resources;
     private final EditorTextureCatalog catalog;
     private final Set<EditorTextureCatalog.PathKey> expanded = new HashSet<>();
@@ -68,8 +68,8 @@ public final class EditorTextureBrowser {
         bodyTop = y + 53;
         bodyBottom = Math.max(bodyTop + 1, y + height - 58);
         int buttonWidth = Math.max(1, (width - 22) / 2);
-        apply = Button.builder(Component.literal("Use texture"), button -> applySelection()).bounds(x + 6, y + height - 25, buttonWidth, 20).build();
-        cancel = Button.builder(Component.literal("Cancel"), button -> onCancel.run()).bounds(x + 16 + buttonWidth, y + height - 25, buttonWidth, 20).build();
+        apply = EditorButton.control(Component.literal("Use texture"), button -> applySelection()).role(EditorButton.Role.PRIMARY).bounds(x + 6, y + height - 25, buttonWidth, 20).build();
+        cancel = EditorButton.control(Component.literal("Cancel"), button -> onCancel.run()).bounds(x + 16 + buttonWidth, y + height - 25, buttonWidth, 20).build();
         ResourceLocation initialId = ResourceLocation.tryParse(initial);
         if (initialId != null && catalog.contains(initialId)) {
             selected = initialId;
@@ -123,16 +123,16 @@ public final class EditorTextureBrowser {
         graphics.pose().pushPose();
         graphics.pose().translate(0.0F, 0.0F, 650.0F);
         try {
-            graphics.fill(0, 0, screenWidth, screenHeight, 0xC8000000);
+            graphics.fill(0, 0, screenWidth, screenHeight, EditorTheme.SCRIM);
             graphics.fill(x - 1, y - 1, x + width + 1, y + height + 1, BORDER);
             graphics.fill(x, y, x + width, y + height, BACKGROUND);
-            graphics.drawString(font, "SELECT TEXTURE FROM RESOURCE PACK", x + 8, y + 8, 0xFFFFD16B, false);
+            graphics.drawString(font, "SELECT TEXTURE FROM RESOURCE PACK", x + 8, y + 8, EditorTheme.ACCENT_TEXT, false);
             String details = catalog.textureCount() + " image resources  |  Click folders to expand";
             graphics.drawString(font, font.plainSubstrByWidth(details, width - 16), x + 8, y + 23, MUTED, false);
             String current = selected == null ? "Select an image" : selected.toString();
             graphics.drawString(font, font.plainSubstrByWidth(current, width - 18), x + 8, y + 37, selected == null ? MUTED : TEXT, false);
-            graphics.fill(x + 6, bodyTop - 1, x + width - 6, bodyBottom + 1, 0xFF30465A);
-            graphics.fill(x + 7, bodyTop, x + width - 7, bodyBottom, 0xFF101D2A);
+            graphics.fill(x + 6, bodyTop - 1, x + width - 6, bodyBottom + 1, EditorTheme.DIVIDER);
+            graphics.fill(x + 7, bodyTop, x + width - 7, bodyBottom, EditorTheme.INSET);
             graphics.enableScissor(x + 8, bodyTop, x + width - 8, bodyBottom);
             try {
                 int count = Math.min(visibleRows(), rows.size() - firstRow);
@@ -142,13 +142,13 @@ public final class EditorTextureBrowser {
                     boolean hovered = mouseX >= x + 8 && mouseX < x + width - 16 && mouseY >= rowY && mouseY < rowY + ROW_HEIGHT;
                     boolean active = row.texture() != null && row.texture().equals(selected);
                     if (hovered || active) {
-                        graphics.fill(x + 8, rowY, x + width - 17, rowY + ROW_HEIGHT, hovered ? 0xFF314D65 : 0xFF244859);
+                        graphics.fill(x + 8, rowY, x + width - 17, rowY + ROW_HEIGHT, active ? EditorTheme.SELECTED : EditorTheme.HOVER);
                     }
                     int rowX = x + 12 + row.depth() * 13;
                     String prefix = row.directory() ? expanded.contains(row.folder()) ? "[-] " : "[+] " : "    ";
                     String label = prefix + row.label();
                     int available = Math.max(12, x + width - 20 - rowX);
-                    graphics.drawString(font, font.plainSubstrByWidth(label, available), rowX, rowY + 4, active ? 0xFFFFD16B : row.directory() ? 0xFF9ADFD8 : TEXT, false);
+                    graphics.drawString(font, font.plainSubstrByWidth(label, available), rowX, rowY + 4, active ? EditorTheme.ACCENT_TEXT : row.directory() ? EditorTheme.ACCENT : TEXT, false);
                 }
             } finally {
                 graphics.disableScissor();
@@ -156,7 +156,7 @@ public final class EditorTextureBrowser {
             drawScrollbar(graphics);
             renderHoverPreview(graphics, font, mouseX, mouseY);
             if (!error.isEmpty()) {
-                graphics.drawString(font, font.plainSubstrByWidth(error, width - 16), x + 8, bodyBottom + 7, 0xFFFF9887, false);
+                graphics.drawString(font, font.plainSubstrByWidth(error, width - 16), x + 8, bodyBottom + 7, EditorTheme.ERROR, false);
             } else {
                 graphics.drawString(font, "Only loaded, decodable image resources can be applied", x + 8, bodyBottom + 7, MUTED, false);
             }
@@ -211,7 +211,7 @@ public final class EditorTextureBrowser {
         int previewY = Math.max(4, Math.min(mouseY - previewHeight / 2, screenHeight - previewHeight - 4));
         graphics.fill(previewX - 1, previewY - 1, previewX + previewWidth + 1, previewY + previewHeight + 1, BORDER);
         graphics.fill(previewX, previewY, previewX + previewWidth, previewY + previewHeight, BACKGROUND);
-        graphics.drawString(font, "TEXTURE PREVIEW", previewX + 6, previewY + 6, 0xFFFFD16B, false);
+        graphics.drawString(font, "TEXTURE PREVIEW", previewX + 6, previewY + 6, EditorTheme.ACCENT_TEXT, false);
         int imageTop = previewY + 20;
         int imageBottom = previewY + previewHeight - 27;
         int imageLeft = previewX + 7;
@@ -219,7 +219,7 @@ public final class EditorTextureBrowser {
         if (hoveredInfo != null && imageBottom > imageTop && imageRight > imageLeft) {
             for (int rowY = imageTop; rowY < imageBottom; rowY += 8) {
                 for (int rowX = imageLeft; rowX < imageRight; rowX += 8) {
-                    int color = (((rowX - imageLeft) / 8 + (rowY - imageTop) / 8) & 1) == 0 ? 0xFF506273 : 0xFF2D3D4A;
+                    int color = (((rowX - imageLeft) / 8 + (rowY - imageTop) / 8) & 1) == 0 ? EditorTheme.BORDER : EditorTheme.ROW;
                     graphics.fill(rowX, rowY, Math.min(rowX + 8, imageRight), Math.min(rowY + 8, imageBottom), color);
                 }
             }
@@ -237,21 +237,21 @@ public final class EditorTextureBrowser {
             }
             graphics.drawString(font, hoveredInfo.width() + " x " + hoveredInfo.height(), previewX + 7, previewY + previewHeight - 23, TEXT, false);
         } else {
-            graphics.drawString(font, "Could not decode image", previewX + 7, imageTop + 8, 0xFFFF9887, false);
+            graphics.drawString(font, "Could not decode image", previewX + 7, imageTop + 8, EditorTheme.ERROR, false);
         }
         graphics.drawString(font, font.plainSubstrByWidth(hovered.toString(), previewWidth - 14), previewX + 7, previewY + previewHeight - 12, MUTED, false);
     }
 
     private void drawScrollbar(GuiGraphics graphics) {
         int trackX = x + width - 16;
-        graphics.fill(trackX, bodyTop, trackX + TRACK_WIDTH, bodyBottom, 0xFF203345);
+        graphics.fill(trackX, bodyTop, trackX + TRACK_WIDTH, bodyBottom, EditorTheme.INSET);
         if (maxFirstRow() == 0) {
             return;
         }
         int length = bodyBottom - bodyTop;
         int thumb = Math.max(14, length * visibleRows() / rows.size());
         int thumbY = bodyTop + (length - thumb) * firstRow / maxFirstRow();
-        graphics.fill(trackX + 1, thumbY, trackX + TRACK_WIDTH - 1, thumbY + thumb, draggingScroll ? 0xFF9BE3DC : 0xFF668DA5);
+        graphics.fill(trackX + 1, thumbY, trackX + TRACK_WIDTH - 1, thumbY + thumb, draggingScroll ? EditorTheme.ACCENT_TEXT : EditorTheme.ACCENT);
     }
 
     public boolean mouseClicked(double mouseX, double mouseY, int button) {

@@ -68,10 +68,10 @@ public final class EditorTextDialog {
             mode = Mode.LITERAL;
             literalDraft = initial.getAsString();
         }
-        modeButton = Button.builder(Component.literal(""), button -> nextMode()).bounds(x + 8, y + 17, width - 16, 18).build();
+        modeButton = EditorButton.control(Component.literal(""), button -> nextMode()).bounds(x + 8, y + 17, width - 16, 18).build();
         int half = (width - 22) / 2;
-        apply = Button.builder(Component.literal("Apply"), button -> apply()).bounds(x + 8, y + 130, half, 18).build();
-        cancel = Button.builder(Component.literal("Cancel"), button -> close.run()).bounds(x + 14 + half, y + 130, half, 18).build();
+        apply = EditorButton.control(Component.literal("Apply"), button -> apply()).role(EditorButton.Role.PRIMARY).bounds(x + 8, y + 130, half, 18).build();
+        cancel = EditorButton.control(Component.literal("Cancel"), button -> close.run()).bounds(x + 14 + half, y + 130, half, 18).build();
         loadMode();
     }
 
@@ -123,10 +123,11 @@ public final class EditorTextDialog {
 
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, int titleColor, String error) {
         graphics.pose().pushPose();
-        graphics.pose().translate(0, 0, 100);
+        graphics.pose().translate(0, 0, 500);
         try {
-            graphics.fill(x - 1, y - 1, x + width + 1, y + 155, 0xFF718699);
-            graphics.fill(x, y, x + width, y + 154, 0xFF162332);
+            graphics.fill(0, 0, graphics.guiWidth(), graphics.guiHeight(), EditorTheme.SCRIM);
+            graphics.fill(x - 1, y - 1, x + width + 1, y + 155, EditorTheme.BORDER);
+            graphics.fill(x, y, x + width, y + 154, EditorTheme.PANEL);
             graphics.drawString(font, "Text", x + 8, y + 5, titleColor, false);
             modeButton.render(graphics, mouseX, mouseY, partialTick);
             String label = switch (mode) {
@@ -134,18 +135,18 @@ public final class EditorTextDialog {
                 case TRANSLATION -> "Translation key";
                 case BINDING -> "Binding JSON";
             };
-            graphics.drawString(font, label, x + 8, y + 39, 0xFFE5EEF5, false);
+            graphics.drawString(font, label, x + 8, y + 39, EditorTheme.TEXT, false);
             value.render(graphics, mouseX, mouseY, partialTick);
             if (mode == Mode.TRANSLATION) {
-                graphics.drawString(font, "Fallback (optional)", x + 8, y + 73, 0xFFE5EEF5, false);
+                graphics.drawString(font, "Fallback (optional)", x + 8, y + 73, EditorTheme.TEXT, false);
                 fallback.render(graphics, mouseX, mouseY, partialTick);
                 String preview = Language.getInstance().getOrDefault(value.getValue(), fallback.getValue());
-                graphics.drawString(font, font.plainSubstrByWidth("Preview: " + preview, width - 16), x + 8, y + 107, 0xFF92DFCE, false);
+                graphics.drawString(font, font.plainSubstrByWidth("Preview: " + preview, width - 16), x + 8, y + 107, EditorTheme.ACCENT_TEXT, false);
             } else if (mode == Mode.BINDING) {
-                graphics.drawString(font, font.plainSubstrByWidth("Object with bind, optional path and fallback", width - 16), x + 8, y + 76, 0xFF96AEBE, false);
+                graphics.drawString(font, font.plainSubstrByWidth("Object with bind, optional path and fallback", width - 16), x + 8, y + 76, EditorTheme.MUTED, false);
             }
             if (!error.isEmpty()) {
-                graphics.drawString(font, font.plainSubstrByWidth(error, width - 16), x + 8, y + 119, 0xFFFFA68A, false);
+                graphics.drawString(font, font.plainSubstrByWidth(error, width - 16), x + 8, y + 119, EditorTheme.ERROR, false);
             }
             apply.render(graphics, mouseX, mouseY, partialTick);
             cancel.render(graphics, mouseX, mouseY, partialTick);

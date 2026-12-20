@@ -1,8 +1,10 @@
 package com.ludwici.anchorui.client.gui.editor;
 
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
@@ -60,16 +62,21 @@ public final class EditorInspectorChrome {
         button.setPosition(x, y);
     }
 
-    public static void renderPanel(GuiGraphics graphics, Font font, int x, int y, int width, int expandedHeight, boolean collapsed) {
+    public static void renderPanel(GuiGraphics graphics, Font font, int x, int y, int width, int expandedHeight, boolean collapsed, int mouseX, int mouseY) {
         int height = collapsed ? HEADER_HEIGHT : expandedHeight;
-        graphics.fill(x, y, x + width, y + height, 0xFF18232F);
-        graphics.fill(x, y, x + width, y + 1, 0xFF67D4D8);
-        graphics.drawString(font, "Inspector", x + 8, y + 9, 0xFFFFFFFF, false);
-        graphics.drawString(font, collapsed ? "[+]" : "[-]", x + width - 27, y + 9, 0xFFFFFFFF, false);
+        EditorTheme.panel(graphics, x, y, width, height, HEADER_HEIGHT);
+        if (!collapsed) {
+            graphics.fill(x + 1, y + height - 42, x + width - 1, y + height - 1, EditorTheme.HEADER);
+            graphics.fill(x + 1, y + height - 42, x + width - 1, y + height - 41, EditorTheme.DIVIDER);
+        }
+        graphics.drawString(font, Component.literal("Inspector").withStyle(ChatFormatting.BOLD), x + 8, y + 9, EditorTheme.TEXT, false);
+        boolean collapseHovered = collapseHit(mouseX, mouseY, x, y, width);
+        EditorTheme.frame(graphics, x + width - 25, y + 5, 19, 17, collapseHovered ? EditorTheme.HOVER : EditorTheme.CONTROL, collapseHovered ? EditorTheme.ACCENT : EditorTheme.BORDER);
+        EditorTheme.centered(graphics, font, collapsed ? "+" : "-", x + width - 25, y + 5, 19, 17, EditorTheme.MUTED);
     }
 
-    public static void renderTabs(EditorInspectorTabs tabs, GuiGraphics graphics, Font font, int x, int y, int width) {
-        tabs.render(graphics, font, x + 7, y + TABS_TOP, width - 14);
+    public static void renderTabs(EditorInspectorTabs tabs, GuiGraphics graphics, Font font, int x, int y, int width, int mouseX, int mouseY) {
+        tabs.render(graphics, font, x + 7, y + TABS_TOP, width - 14, mouseX, mouseY);
     }
 
     public static boolean clickTabs(EditorInspectorTabs tabs, double mouseX, double mouseY, int x, int y, int width) {
@@ -78,7 +85,7 @@ public final class EditorInspectorChrome {
 
     public static void renderStatus(GuiGraphics graphics, Font font, String status, int x, int y, int width, int height) {
         if (!status.isEmpty()) {
-            graphics.drawString(font, font.plainSubstrByWidth(status, width - 18), x + 8, y + height - 35, 0xFFFFD16B, false);
+            graphics.drawString(font, font.plainSubstrByWidth(status, width - 18), x + 8, y + height - 35, EditorTheme.ACCENT_TEXT, false);
         }
     }
 }

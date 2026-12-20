@@ -32,6 +32,8 @@ Screens declaring root `state` show a **State** button in the expanded Inspector
 
 ## Inspector layout
 
+The HUD and Screen editors use one compact graphite-and-violet visual theme. Violet denotes the selected tab, selected widget, primary actions and modified values; destructive actions and diagnostics retain distinct error and warning colors. The inspector, widget tree, dialogs, dropdowns and editor scrollbars share this theme. It applies only to F8 editor chrome and does not change the styles of HUDs or screens authored in JSON.
+
 The screen inspector keeps **Add widget**, **Delete**, **Hide**, **Parent** and **Reset** as compact actions near the top, with **Save** and **Cancel** anchored to the bottom. The property area is organized into five tabs: **Place** (position/anchors), **Layout** (containers and auto-layout), **Style** (text, colors and textures), **Anims** (animations), and **More** (source JSON and diagnostics). All existing editor controls still work; changing tabs clears the inspector's scroll offset without changing any widget values. More no longer contains Reset all. The inspector shows no prompts without a selected widget, and changed values are highlighted by text color.
 
 ## Creating widgets in F8

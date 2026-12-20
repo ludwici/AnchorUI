@@ -23,7 +23,7 @@ public final class EditorInspectorRows {
     public static void action(List<Row> lines, Font font, int width, InspectorSections sections, String id, String label) {
         sections.register(id, lines.size());
         String clipped = font.plainSubstrByWidth(label, Math.max(24, (int) ((width - 22) / EditorInspector.SCALE)));
-        lines.add(new Row(Component.literal(clipped).getVisualOrderText(), 0xFF92DFCE, null, false, null));
+        lines.add(new Row(Component.literal(clipped).getVisualOrderText(), EditorTheme.ACCENT, null, false, null));
     }
 
     public static void source(List<Row> lines, Font font, int width, InspectorSections sections, String json) {
@@ -34,7 +34,7 @@ public final class EditorInspectorRows {
         action(lines, font, width, sections, copyAction, "Copy JSON");
         int first = lines.size();
         for (String line : json.split("\\n", -1)) {
-            append(lines, font, width, line, 0xFFB7CEDF, null, false);
+            append(lines, font, width, line, EditorTheme.MUTED, null, false);
         }
         sections.plain(first, lines.size());
     }
@@ -44,14 +44,14 @@ public final class EditorInspectorRows {
         int number = 0;
         for (EditorDiagnostics.Entry entry : diagnostics.entries()) {
             if (number > 0) {
-                lines.add(new Row(Component.empty().getVisualOrderText(), 0xFFFFFFFF, null, false, null));
+                lines.add(new Row(Component.empty().getVisualOrderText(), EditorTheme.TEXT, null, false, null));
             }
-            int color = entry.severity() == EditorDiagnostics.Severity.ERROR ? 0xFFFF968C : 0xFFFFC778;
+            int color = entry.severity() == EditorDiagnostics.Severity.ERROR ? EditorTheme.ERROR : EditorTheme.WARNING;
             append(lines, font, width, (++number) + ". " + entry.severity().name(), color, null, false);
-            append(lines, font, width, entry.message(), 0xFFE5EEF5, null, false);
+            append(lines, font, width, entry.message(), EditorTheme.TEXT, null, false);
         }
         if (diagnostics.omitted() > 0) {
-            append(lines, font, width, "... " + diagnostics.omitted() + " more issues (see latest.log)", 0xFF96AEBE, null, false);
+            append(lines, font, width, "... " + diagnostics.omitted() + " more issues (see latest.log)", EditorTheme.MUTED, null, false);
         }
         sections.plain(first, lines.size());
     }
@@ -78,6 +78,6 @@ public final class EditorInspectorRows {
     public static void anchor(List<Row> lines, Font font, int width, Map<Integer, AnchorAction> actions, String text, int index, String field) {
         actions.put(lines.size(), new AnchorAction(index, field));
         String label = font.plainSubstrByWidth(text, Math.max(24, (int) ((width - 28) / EditorInspector.SCALE)));
-        lines.add(new Row(Component.literal(label).getVisualOrderText(), "delete".equals(field) ? 0xFFFF9887 : 0xFF92DFCE, null, false, null));
+        lines.add(new Row(Component.literal(label).getVisualOrderText(), "delete".equals(field) ? EditorTheme.ERROR : EditorTheme.ACCENT, null, false, null));
     }
 }

@@ -2,6 +2,7 @@ package com.ludwici.anchorui.client.gui.editor;
 
 import com.ludwici.anchorui.api.layout.AnchorLayout;
 import com.ludwici.anchorui.client.gui.NativeContainerScrollPanel;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -40,7 +41,7 @@ public final class WidgetListPanel {
     private static final int ROW_HEIGHT = 17;
     private static final int GROUP_HEIGHT = ROW_HEIGHT;
     private static final int TREE_STEP = 24;
-    private static final int TREE_GUIDE_COLOR = 0xFF57758A;
+    private static final int TREE_GUIDE_COLOR = EditorTheme.BORDER;
     private record PanelPlacement(int x, int y, boolean collapsed) {
     }
     private static PanelPlacement savedPlacement;
@@ -48,12 +49,10 @@ public final class WidgetListPanel {
     static void resetSessionPlacementForTests() {
         savedPlacement = null;
     }
-    private static final int PANEL_BACKGROUND = 0xFF121D2B;
-    private static final int HEADER_BACKGROUND = 0xFF29445B;
-    private static final int SELECTED_COLOR = 0xFFFFD37A;
-    private static final int VANILLA_COLOR = 0xFFB5A5EF;
-    private static final int OWN_COLOR = 0xFF75DCDB;
-    private static final int OTHER_COLOR = 0xFFD4E3F1;
+    private static final int SELECTED_COLOR = EditorTheme.ACCENT_TEXT;
+    private static final int VANILLA_COLOR = EditorTheme.ACCENT;
+    private static final int OWN_COLOR = EditorTheme.TEXT;
+    private static final int OTHER_COLOR = EditorTheme.MUTED;
 
     private final String currentNamespace;
     private int x = 8;
@@ -267,11 +266,13 @@ public final class WidgetListPanel {
     public void render(GuiGraphics graphics, Font font, int mouseX, int mouseY, List<Entry> entries, String selected, boolean choosingParent) {
         List<Row> rows = rows(entries);
         ensureScrollBar(rows);
-        graphics.fill(x, y, x + visibleWidth(), y + visibleHeight(), PANEL_BACKGROUND);
-        graphics.fill(x, y, x + visibleWidth(), y + HEADER_HEIGHT, HEADER_BACKGROUND);
+        EditorTheme.panel(graphics, x, y, visibleWidth(), visibleHeight(), HEADER_HEIGHT);
         String title = collapsed ? "Widgets" : "Widgets (" + entries.size() + ")";
-        graphics.drawString(font, title, x + 7, y + 7, 0xFFFFFFFF, false);
-        graphics.drawString(font, collapsed ? "[+]" : "[-]", x + visibleWidth() - 26, y + 7, 0xFFFFFFFF, false);
+        graphics.drawString(font, Component.literal(title).withStyle(ChatFormatting.BOLD), x + 7, y + 7, EditorTheme.TEXT, false);
+        int collapseX = x + visibleWidth() - 25;
+        boolean collapseHover = mouseX >= collapseX && mouseX < x + visibleWidth() && mouseY >= y && mouseY < y + HEADER_HEIGHT;
+        EditorTheme.frame(graphics, collapseX, y + 3, 19, 15, collapseHover ? EditorTheme.HOVER : EditorTheme.CONTROL, collapseHover ? EditorTheme.ACCENT : EditorTheme.BORDER);
+        EditorTheme.centered(graphics, font, collapsed ? "+" : "-", collapseX, y + 3, 19, 15, EditorTheme.MUTED);
         if (collapsed) {
             return;
         }
@@ -287,7 +288,8 @@ public final class WidgetListPanel {
                 int lineY = top + index * ROW_HEIGHT - scroll;
                 if (lineY + ROW_HEIGHT > top && lineY < bottom) {
                     if (row.heading()) {
-                        graphics.fill(x + 3, lineY, x + width - 4, lineY + ROW_HEIGHT, 0xFF223244);
+                        boolean groupHovered = mouseX >= x + 3 && mouseX < x + width - 4 && mouseY >= Math.max(top, lineY) && mouseY < Math.min(bottom, lineY + ROW_HEIGHT);
+                        graphics.fill(x + 3, lineY, x + width - 4, lineY + ROW_HEIGHT - 1, groupHovered ? EditorTheme.HOVER : EditorTheme.SECTION);
                         String groupTitle = (collapsedGroups.contains(row.group()) ? "[+] " : "[-] ") + row.header();
                         graphics.drawString(font, font.plainSubstrByWidth(groupTitle, width - 18), x + 8, lineY + 4, color(row.group()), false);
                     } else {
@@ -296,9 +298,13 @@ public final class WidgetListPanel {
                         boolean hovering = mouseX >= x + 3 && mouseX < x + width - 4
                                 && mouseY >= Math.max(top, lineY) && mouseY < Math.min(bottom, lineY + ROW_HEIGHT);
                         if (chosen || hovering) {
-                            graphics.fill(x + 3, lineY, x + width - 5, lineY + ROW_HEIGHT, chosen ? 0xB04A4435 : 0x88405062);
+                            if (chosen) {
+                                EditorTheme.frame(graphics, x + 3, lineY, width - 8, ROW_HEIGHT - 1, EditorTheme.SELECTED, EditorTheme.ACCENT);
+                            } else {
+                                graphics.fill(x + 3, lineY, x + width - 5, lineY + ROW_HEIGHT - 1, EditorTheme.HOVER);
+                            }
                         }
-                        int tint = chosen ? SELECTED_COLOR : entry.visible() ? color(row.group()) : 0xFF8993A1;
+                        int tint = chosen ? SELECTED_COLOR : entry.visible() ? color(row.group()) : EditorTheme.DISABLED;
                         renderHierarchyGuides(graphics, rows, index, lineY);
                         int indentation = hierarchyIndent(row.depth());
                         int textX = x + 15 + indentation + (row.hasChildren() ? 10 : 0);
@@ -317,8 +323,9 @@ public final class WidgetListPanel {
         } finally {
             graphics.disableScissor();
         }
-        graphics.fill(x + 3, bottom, x + width - 3, bottom + 1, 0xFF50647A);
-        graphics.drawString(font, choosingParent ? "Click a parent ID" : "Click to select | Scroll", x + 6, bottom + 5, 0xFFB7C8D6, false);
+        graphics.fill(x + 1, bottom, x + width - 1, y + height - 1, EditorTheme.HEADER);
+        graphics.fill(x + 1, bottom, x + width - 1, bottom + 1, EditorTheme.DIVIDER);
+        graphics.drawString(font, choosingParent ? "Click a parent ID" : "Click to select | Scroll", x + 6, bottom + 5, EditorTheme.MUTED, false);
 
         if (scrollBar != null) {
             scrollBar.render(graphics, mouseX, mouseY, 0);

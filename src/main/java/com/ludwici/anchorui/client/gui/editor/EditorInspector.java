@@ -166,7 +166,9 @@ public final class EditorInspector {
                 if (y + LINE_HEIGHT > top && y < bottom) {
                     boolean header = sections.isHeaderRow(index);
                     if (!sections.isPlainRow(index)) {
-                        graphics.fill(panelX + 5, y, panelRight - 7, y + LINE_HEIGHT - 1, header ? 0xFF284457 : index % 2 == 0 ? 0xFF1A2A37 : 0xFF1D2E3B);
+                        boolean hovered = mouseX >= panelX + 5 && mouseX < panelRight - 7 && mouseY >= Math.max(y, top) && mouseY < Math.min(y + LINE_HEIGHT, bottom);
+                        int background = header ? EditorTheme.SECTION : index % 2 == 0 ? EditorTheme.ROW : EditorTheme.ROW_ALT;
+                        graphics.fill(panelX + 5, y, panelRight - 7, y + LINE_HEIGHT - 1, hovered && (header || line.property() != null || line.layoutControl() != null || line.appearanceControl() != null || anchors.containsKey(index)) ? EditorTheme.HOVER : background);
                     }
                     graphics.pose().pushPose();
                     graphics.pose().translate(panelX + 7, EditorInspectorButton.centeredTextInRow(y, LINE_HEIGHT, font.lineHeight, SCALE), 0);
@@ -176,8 +178,8 @@ public final class EditorInspector {
                     int controlY = EditorInspectorButton.centeredInRow(y, LINE_HEIGHT);
                     AnchorAction anchor = anchors.get(index);
                     if (anchor != null && ("x".equals(anchor.field()) || "y".equals(anchor.field())) && fullyVisible(controlY, EditorInspectorButton.SIZE, top, bottom)) {
-                        EditorInspectorButton.draw(graphics, font, "-", EditorInspectorButton.anchorMinusX(panelRight), controlY, 0xFF40566A, 0xFFE5EEF5, mouseX, mouseY);
-                        EditorInspectorButton.draw(graphics, font, "+", EditorInspectorButton.anchorPlusX(panelRight), controlY, 0xFF40566A, 0xFFE5EEF5, mouseX, mouseY);
+                        EditorInspectorButton.draw(graphics, font, "-", EditorInspectorButton.anchorMinusX(panelRight), controlY, EditorTheme.CONTROL, EditorTheme.TEXT, mouseX, mouseY);
+                        EditorInspectorButton.draw(graphics, font, "+", EditorInspectorButton.anchorPlusX(panelRight), controlY, EditorTheme.CONTROL, EditorTheme.TEXT, mouseX, mouseY);
                     }
                     if (line.vanillaParent() != null && fullyVisible(y, LINE_HEIGHT, top, bottom)) {
                         vanillaParentHitboxes.add(new VanillaParentHitbox(line.vanillaParent(), panelX + 4, y, panelWidth - 8, LINE_HEIGHT));
@@ -190,8 +192,8 @@ public final class EditorInspector {
                     }
                     if (line.property() != null) {
                         int x = panelRight - 21;
-                        int background = line.modified() ? (hud ? 0xCC3D6273 : 0xFF3D6273) : (hud ? 0x8840505D : 0xFF40505D);
-                        int foreground = line.modified() ? 0xFFECF8FF : 0xFF80919E;
+                        int background = line.modified() ? EditorTheme.SELECTED : EditorTheme.ROW;
+                        int foreground = line.modified() ? EditorTheme.ACCENT_TEXT : EditorTheme.DISABLED;
                         EditorInspectorButton.drawSquare(graphics, font, "R", x, controlY, background, foreground, mouseX, mouseY, line.modified());
                         if (line.modified() && fullyVisible(controlY, EditorInspectorButton.SIZE, top, bottom)) {
                             resetHitboxes.add(new ResetHitbox(line.property(), x, controlY));
@@ -232,12 +234,12 @@ public final class EditorInspector {
         if (checkbox) {
             EditorInspectorCheckbox.render(graphics, next, controlY, Boolean.parseBoolean(control.value()), inspectorMouseX, inspectorMouseY);
         } else if (choice) {
-            EditorInspectorButton.draw(graphics, font, "▼", next, controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
+            EditorInspectorButton.draw(graphics, font, "▼", next, controlY, EditorTheme.CONTROL, EditorTheme.TEXT, inspectorMouseX, inspectorMouseY);
         } else {
-            EditorInspectorButton.draw(graphics, font, "-", first, controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
-            EditorInspectorButton.draw(graphics, font, "+", next, controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
+            EditorInspectorButton.draw(graphics, font, "-", first, controlY, EditorTheme.CONTROL, EditorTheme.TEXT, inspectorMouseX, inspectorMouseY);
+            EditorInspectorButton.draw(graphics, font, "+", next, controlY, EditorTheme.CONTROL, EditorTheme.TEXT, inspectorMouseX, inspectorMouseY);
         }
-        EditorInspectorButton.draw(graphics, font, "R", reset, controlY, control.modified() ? 0xFF3D6273 : 0xFF40505D, control.modified() ? 0xFFECF8FF : 0xFF80919E, inspectorMouseX, inspectorMouseY, control.modified());
+        EditorInspectorButton.draw(graphics, font, "R", reset, controlY, control.modified() ? EditorTheme.SELECTED : EditorTheme.ROW, control.modified() ? EditorTheme.ACCENT_TEXT : EditorTheme.DISABLED, inspectorMouseX, inspectorMouseY, control.modified());
         if (controlY >= top && controlY + EditorInspectorButton.SIZE <= bottom) {
             if (!choice && !checkbox) {
                 layoutHitboxes.add(new LayoutHitbox(control, -1, first, controlY));
@@ -263,15 +265,15 @@ public final class EditorInspector {
             try {
                 EditorInspectorButton.drawColor(graphics, next, controlY, ColorPickerColor.parse(control.value()));
             } catch (IllegalArgumentException exception) {
-                EditorInspectorButton.drawColor(graphics, next, controlY, 0xFF3D4550);
+                EditorInspectorButton.drawColor(graphics, next, controlY, EditorTheme.INSET);
             }
         } else if (control.textual() || choice) {
-            EditorInspectorButton.draw(graphics, font, choice ? "▼" : "E", next, controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
+            EditorInspectorButton.draw(graphics, font, choice ? "▼" : "E", next, controlY, EditorTheme.CONTROL, EditorTheme.TEXT, inspectorMouseX, inspectorMouseY);
         } else {
-            EditorInspectorButton.draw(graphics, font, "-", left, controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
-            EditorInspectorButton.draw(graphics, font, "+", next, controlY, 0xFF40566A, 0xFFE5EEF5, inspectorMouseX, inspectorMouseY);
+            EditorInspectorButton.draw(graphics, font, "-", left, controlY, EditorTheme.CONTROL, EditorTheme.TEXT, inspectorMouseX, inspectorMouseY);
+            EditorInspectorButton.draw(graphics, font, "+", next, controlY, EditorTheme.CONTROL, EditorTheme.TEXT, inspectorMouseX, inspectorMouseY);
         }
-        EditorInspectorButton.draw(graphics, font, "R", reset, controlY, control.modified() ? 0xFF3D6273 : 0xFF40505D, control.modified() ? 0xFFECF8FF : 0xFF80919E, inspectorMouseX, inspectorMouseY, control.modified());
+        EditorInspectorButton.draw(graphics, font, "R", reset, controlY, control.modified() ? EditorTheme.SELECTED : EditorTheme.ROW, control.modified() ? EditorTheme.ACCENT_TEXT : EditorTheme.DISABLED, inspectorMouseX, inspectorMouseY, control.modified());
         if (controlY >= top && controlY + EditorInspectorButton.SIZE <= bottom) {
             if (!control.textual() && !choice && !checkbox) {
                 appearanceHitboxes.add(new AppearanceHitbox(control, -1, left, controlY));

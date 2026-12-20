@@ -42,7 +42,7 @@ public final class EditorListPreviewControls {
         if (config == null) {
             return;
         }
-        EditorInspectorRows.section(lines, font, width, sections, "preview_data", "PREVIEW DATA (editor only)", 0xFFFFD16B);
+        EditorInspectorRows.section(lines, font, width, sections, "preview_data", "PREVIEW DATA (editor only)", EditorTheme.ACCENT_TEXT);
         if (!sections.expanded("preview_data")) {
             return;
         }
@@ -51,7 +51,7 @@ public final class EditorListPreviewControls {
             action(lines, font, width, sections, "empty", "Use test data (start empty)", () -> apply.test(new JsonArray()));
             return;
         }
-        EditorInspectorRows.append(lines, font, width, rows.size() + " test rows | not saved", 0xFF96AEBE, null, false);
+        EditorInspectorRows.append(lines, font, width, rows.size() + " test rows | not saved", EditorTheme.MUTED, null, false);
         action(lines, font, width, sections, "live", "Return to live data", () -> apply.test(null));
         action(lines, font, width, sections, "clear", "Clear test rows", () -> apply.test(new JsonArray()));
         if (rows.size() < EditorListPreview.MAX_ROWS) {
@@ -72,7 +72,7 @@ public final class EditorListPreviewControls {
             List<String> keyPath = DataValuePaths.tokens(key);
             JsonElement row = rows.get(selected);
             String selectedSection = "preview_values:" + id;
-            EditorInspectorRows.section(lines, font, width, sections, selectedSection, "ROW " + (selected + 1) + " / " + rows.size(), 0xFFFFD16B);
+            EditorInspectorRows.section(lines, font, width, sections, selectedSection, "ROW " + (selected + 1) + " / " + rows.size(), EditorTheme.ACCENT_TEXT);
             if (sections.expanded(selectedSection)) {
                 if (selectWidget != null) {
                     action(lines, font, width, sections, "inspect_widget", "Edit row widget >", () -> selectWidget.accept(selected));
@@ -93,12 +93,12 @@ public final class EditorListPreviewControls {
                         selectedRows.put(id, Math.max(0, selected - 1));
                     }
                 });
-                EditorInspectorRows.append(lines, font, width, "VALUES", 0xFFB7CEDF, null, false);
+                EditorInspectorRows.append(lines, font, width, "VALUES", EditorTheme.MUTED, null, false);
                 values(lines, font, width, sections, rows, selected, row, List.of(), "Value", keyPath, apply, dialog, 0);
                 String schemaSection = "preview_structure:" + id;
-                EditorInspectorRows.section(lines, font, width, sections, schemaSection, "DATA STRUCTURE", 0xFFB7CEDF);
+                EditorInspectorRows.section(lines, font, width, sections, schemaSection, "DATA STRUCTURE", EditorTheme.MUTED);
                 if (sections.expanded(schemaSection)) {
-                    EditorInspectorRows.append(lines, font, width, "Object fields apply to matching rows.", 0xFF96AEBE, null, false);
+                    EditorInspectorRows.append(lines, font, width, "Object fields apply to matching rows.", EditorTheme.MUTED, null, false);
                     structure(lines, font, width, sections, rows, selected, row, List.of(), "Row", keyPath, apply, dialog, choose, status, 0);
                 }
             }
@@ -118,7 +118,7 @@ public final class EditorListPreviewControls {
         if (type == Type.OBJECT || type == Type.LIST) {
             if (!path.isEmpty()) {
                 String section = "preview_value:" + path;
-                EditorInspectorRows.section(lines, font, width, sections, section, label + " (" + type.label() + ")", 0xFFB7CEDF);
+                EditorInspectorRows.section(lines, font, width, sections, section, label + " (" + type.label() + ")", EditorTheme.MUTED);
                 if (!sections.expanded(section)) {
                     return;
                 }
@@ -128,7 +128,7 @@ public final class EditorListPreviewControls {
         }
         String title = label + ": " + summary(value);
         if (EditorListPreviewData.protectsKey(path, key) || type == Type.NULL) {
-            EditorInspectorRows.append(lines, font, width, title + (type == Type.NULL ? "" : " (key)"), 0xFF96AEBE, null, false);
+            EditorInspectorRows.append(lines, font, width, title + (type == Type.NULL ? "" : " (key)"), EditorTheme.MUTED, null, false);
         } else if (type == Type.BOOLEAN) {
             action(lines, font, width, sections, "value_" + path, (value.getAsBoolean() ? "[x] " : "[ ] ") + label, () -> apply.test(EditorListPreviewData.replace(rows, row, path, new JsonPrimitive(!value.getAsBoolean()))));
         } else {
@@ -144,7 +144,7 @@ public final class EditorListPreviewControls {
         boolean protectedPath = EditorListPreviewData.protectsKey(path, key);
         String section = "preview_schema:" + path;
         if (!path.isEmpty()) {
-            EditorInspectorRows.section(lines, font, width, sections, section, label + " : " + type.label(), 0xFFB7CEDF);
+            EditorInspectorRows.section(lines, font, width, sections, section, label + " : " + type.label(), EditorTheme.MUTED);
             if (!sections.expanded(section)) {
                 return;
             }
@@ -160,7 +160,7 @@ public final class EditorListPreviewControls {
                 action(lines, font, width, sections, "remove_" + path, "Remove field / item: " + label, () -> apply.test(EditorListPreviewData.removeField(rows, row, path)));
             }
         } else if (!path.isEmpty()) {
-            EditorInspectorRows.append(lines, font, width, "Required key path", 0xFF96AEBE, null, false);
+            EditorInspectorRows.append(lines, font, width, "Required key path", EditorTheme.MUTED, null, false);
         }
         if (type == Type.OBJECT) {
             action(lines, font, width, sections, "add_field_" + path, "[+] Add field >", () -> choose.accept(Type.labels(), choice -> dialog.openText("New " + choice.toLowerCase(Locale.ROOT) + " field name", "", name -> apply.test(EditorListPreviewData.addField(rows, row, path, name, Type.fromLabel(choice))))));

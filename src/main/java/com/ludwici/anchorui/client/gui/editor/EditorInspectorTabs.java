@@ -26,10 +26,10 @@ public final class EditorInspectorTabs {
 
     private static final int GAP = 2;
     private static final int HEIGHT = 18;
-    private static final int ACTIVE = 0xFF41637A;
-    private static final int IDLE = 0xFF253746;
-    private static final int ACTIVE_TEXT = 0xFFE9F7FF;
-    private static final int IDLE_TEXT = 0xFFAEBECD;
+    private static final int ACTIVE = EditorTheme.SELECTED;
+    private static final int IDLE = EditorTheme.CONTROL;
+    private static final int ACTIVE_TEXT = EditorTheme.ACCENT_TEXT;
+    private static final int IDLE_TEXT = EditorTheme.MUTED;
     private Page selected = Page.POSITION;
 
     public Page selected() {
@@ -56,15 +56,16 @@ public final class EditorInspectorTabs {
         return true;
     }
 
-    public void render(GuiGraphics graphics, Font font, int left, int top, int width) {
+    public void render(GuiGraphics graphics, Font font, int left, int top, int width, int mouseX, int mouseY) {
         int count = Page.values().length;
         int itemWidth = Math.max(1, (width - GAP * (count - 1)) / count);
         for (int index = 0; index < count; index++) {
             int x = left + index * (itemWidth + GAP);
             Page page = Page.values()[index];
             boolean active = page == selected;
-            graphics.fill(x, top, x + itemWidth, top + HEIGHT, active ? ACTIVE : IDLE);
-            graphics.drawCenteredString(font, font.plainSubstrByWidth(page.label(), itemWidth - 2), x + itemWidth / 2, top + (HEIGHT - font.lineHeight) / 2 + 1, active ? ACTIVE_TEXT : IDLE_TEXT);
+            boolean hovered = mouseX >= x && mouseX < x + itemWidth && mouseY >= top && mouseY < top + HEIGHT;
+            EditorTheme.frame(graphics, x, top, itemWidth, HEIGHT, active ? ACTIVE : hovered ? EditorTheme.HOVER : IDLE, active || hovered ? EditorTheme.ACCENT : EditorTheme.BORDER);
+            EditorTheme.centered(graphics, font, page.label(), x, top, itemWidth, HEIGHT, active ? ACTIVE_TEXT : hovered ? EditorTheme.TEXT : IDLE_TEXT);
         }
     }
 

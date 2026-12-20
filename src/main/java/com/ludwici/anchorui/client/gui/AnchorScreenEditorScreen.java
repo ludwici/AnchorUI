@@ -12,6 +12,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonElement;
 import com.ludwici.anchorui.client.gui.editor.EditorStateValues;
+import com.ludwici.anchorui.client.gui.editor.EditorTheme;
+import com.ludwici.anchorui.client.gui.editor.EditorButton;
 import com.google.gson.JsonArray;
 import com.ludwici.anchorui.client.gui.editor.AnimationInspectorControls;
 import com.ludwici.anchorui.client.hud.HudSnap;
@@ -61,9 +63,9 @@ import java.util.Objects;
 
 public final class AnchorScreenEditorScreen extends Screen {
     private static final int WIDTH = EditorInspectorChrome.WIDTH;
-    private static final int OUTLINE = 0xFF67D4D8;
-    private static final int SELECTED = 0xFFFFD16B;
-    private static final int GUIDES = 0xFF8DF0D3;
+    private static final int OUTLINE = EditorTheme.CANVAS_BOUNDS;
+    private static final int SELECTED = EditorTheme.CANVAS_SELECTION;
+    private static final int GUIDES = EditorTheme.CANVAS_GUIDE;
     private static final int INSPECTOR_LINE_HEIGHT = EditorInspector.LINE_HEIGHT;
     private static final int RESET_SIZE = 11;
     private static EditorPanel.Placement savedPlacement;
@@ -219,14 +221,14 @@ public final class AnchorScreenEditorScreen extends Screen {
         rememberPanel();
         int x = panelX();
         int y = panelTop;
-        add(x + 7, y + 27, 100, "+ Add widget", button -> openCreateWidgetMenu());
-        deleteWidget = add(x + 114, y + 27, 100, "Delete", button -> deleteCreatedWidget());
+        add(x + 7, y + 27, 100, "+ Add widget", EditorButton.Role.PRIMARY, button -> openCreateWidgetMenu());
+        deleteWidget = add(x + 114, y + 27, 100, "Delete", EditorButton.Role.DANGER, button -> deleteCreatedWidget());
         hide = add(x + 7, y + 47, 65, "Hide", button -> openVisibility(button.getX(), button.getY(), button.getWidth(), button.getHeight()));
         parent = add(x + 77, y + 47, 65, "Parent", button -> pickParent());
         reset = add(x + 147, y + 47, 65, "Reset", button -> reset());
-        add(x + 7, y + 100, 100, "Save", button -> save());
+        add(x + 7, y + 100, 100, "Save", EditorButton.Role.PRIMARY, button -> save());
         add(x + 114, y + 100, 100, "Cancel", button -> requestClose());
-        stateButton = Button.builder(Component.literal("State"), button -> openStateKeys()).bounds(0, 0, 44, 17).build();
+        stateButton = EditorButton.control(Component.literal("State"), button -> openStateKeys()).bounds(0, 0, 44, 17).build();
         addRenderableWidget(stateButton);
         positionControls();
         createAppearanceInput();
@@ -234,7 +236,11 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private Button add(int x, int y, int width, String label, Button.OnPress action) {
-        Button button = Button.builder(Component.literal(label), action).bounds(x, y, width, 17).build();
+        return add(x, y, width, label, EditorButton.Role.NORMAL, action);
+    }
+
+    private Button add(int x, int y, int width, String label, EditorButton.Role role, Button.OnPress action) {
+        Button button = EditorButton.control(Component.literal(label), action).role(role).bounds(x, y, width, 17).build();
         controls.add(button);
         addRenderableWidget(button);
         return button;
@@ -621,9 +627,9 @@ public final class AnchorScreenEditorScreen extends Screen {
         try {
             int x = visiblePanelX();
             int y = panelTop;
-            EditorInspectorChrome.renderPanel(graphics, font, x, y, visiblePanelWidth(), expandedPanelHeight(), inspectorCollapsed);
+            EditorInspectorChrome.renderPanel(graphics, font, x, y, visiblePanelWidth(), expandedPanelHeight(), inspectorCollapsed, inspectorMouseX, inspectorMouseY);
             if (!inspectorCollapsed) {
-                EditorInspectorChrome.renderTabs(inspectorTabs, graphics, font, x, y, inspectorWidth);
+                EditorInspectorChrome.renderTabs(inspectorTabs, graphics, font, x, y, inspectorWidth, inspectorMouseX, inspectorMouseY);
                 renderInspector(graphics);
                 EditorInspectorChrome.renderStatus(graphics, font, status, x, y, inspectorWidth, expandedPanelHeight());
             }
@@ -640,7 +646,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                 graphics.pose().popPose();
             }
             editorDropdown.render(graphics, font, mouseX, mouseY);
-            valueDialog.render(graphics, font, mouseX, mouseY, partialTick, width, height, SELECTED);
+            valueDialog.render(graphics, font, mouseX, mouseY, partialTick, width, height, EditorTheme.ACCENT_TEXT);
             exitConfirmation.render(graphics, font, mouseX, mouseY, partialTick);
         } finally {
             graphics.pose().popPose();
@@ -663,7 +669,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                 if (handle.id().equals(constraint.relativeTo())) {
                     targetBounds = handle.bounds();
                     if (!handle.visible()) {
-                        outline(graphics, targetBounds.x(), targetBounds.y(), targetBounds.width(), targetBounds.height(), 0xFF68E0DE);
+                        outline(graphics, targetBounds.x(), targetBounds.y(), targetBounds.width(), targetBounds.height(), EditorTheme.CANVAS_TARGET);
                     }
                     break;
                 }
@@ -706,22 +712,22 @@ public final class AnchorScreenEditorScreen extends Screen {
         }
 
         if (target.editorIsPreviewWidget(selected.id())) {
-            EditorInspectorRows.append(lines, font, inspectorWidth, "PREVIEW WIDGET - changes are temporary", 0xFFFFD16B, null, false);
+            EditorInspectorRows.append(lines, font, inspectorWidth, "PREVIEW WIDGET - changes are temporary", EditorTheme.WARNING, null, false);
             EditorInspectorRows.action(lines, font, inspectorWidth, inspectorSections, "preview_parent_list", "< Return to list");
         }
         if (inspectorTabs.active(EditorInspectorTabs.Page.POSITION)) {
             appendSection(lines, "widget", "POSITION & VISIBILITY");
             if (inspectorSections.expanded("widget")) {
-                appendInspectorLine(lines, "id: " + selected.id(), 0xFFE5EEF5, null, false);
-                appendInspectorLine(lines, "container: " + target.editorStructuralParent(selected.id()), 0xFFE5EEF5, null, false);
+                appendInspectorLine(lines, "id: " + selected.id(), EditorTheme.TEXT, null, false);
+                appendInspectorLine(lines, "container: " + target.editorStructuralParent(selected.id()), EditorTheme.TEXT, null, false);
                 AnchorLayout.Bounds bounds = selected.bounds();
-                appendInspectorLine(lines, "screen: " + bounds.x() + ", " + bounds.y(), 0xFFE5EEF5, null, false);
-                appendInspectorLine(lines, "size: " + bounds.width() + " x " + bounds.height(), 0xFFE5EEF5, null, false);
+                appendInspectorLine(lines, "screen: " + bounds.x() + ", " + bounds.y(), EditorTheme.TEXT, null, false);
+                appendInspectorLine(lines, "size: " + bounds.width() + " x " + bounds.height(), EditorTheme.TEXT, null, false);
                 appendProperty(lines, "user offset: " + selected.offset().x() + ", " + selected.offset().y(), AnchorHudManager.EditableProperty.OFFSET);
                 EditorInspectorRows.action(lines, font, inspectorWidth, inspectorSections, "toggle_visibility", "Visibility: " + selected.visibilityOverride().label() + " ▼");
                 if (!selected.visible()) {
-                    appendInspectorLine(lines, target.editorVisibilityReason(selected.id()), 0xFF96AEBE, null, false);
-                    appendInspectorLine(lines, "Details: More > SOURCE JSON; parent in Widgets.", 0xFF96AEBE, null, false);
+                    appendInspectorLine(lines, target.editorVisibilityReason(selected.id()), EditorTheme.MUTED, null, false);
+                    appendInspectorLine(lines, "Details: More > SOURCE JSON; parent in Widgets.", EditorTheme.MUTED, null, false);
                 }
                 if (selected.visibilityOverride() != HudLayoutOffsets.Visibility.DEFAULT) {
                     appendProperty(lines, "Reset visibility override", AnchorHudManager.EditableProperty.VISIBILITY);
@@ -755,7 +761,7 @@ public final class AnchorScreenEditorScreen extends Screen {
         if (inspectorTabs.active(EditorInspectorTabs.Page.LAYOUT)) {
             List<LayoutInspectorControls.Control> layoutControls = target.editorLayoutControls(selected.id());
             if (layoutControls.isEmpty()) {
-                appendInspectorLine(lines, "No automatic layout properties. Select a container or a child of a container.", 0xFF96AEBE, null, false);
+                appendInspectorLine(lines, "No automatic layout properties. Select a container or a child of a container.", EditorTheme.MUTED, null, false);
             } else {
                 appendSection(lines, "layout", "COMPONENT / LAYOUT");
                 if (inspectorSections.expanded("layout")) {
@@ -763,7 +769,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                         String label = control.booleanField() ? control.label() : control.label() + ": " + control.value();
                         int width = Math.max(38, (int) ((inspectorWidth - 98) / INSPECTOR_SCALE));
                         String clipped = font.plainSubstrByWidth(label, width);
-                        lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, control));
+                        lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? EditorTheme.ACCENT : EditorTheme.TEXT, null, control.modified(), null, control));
                     }
                 }
             }
@@ -792,7 +798,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                     for (AppearanceInspectorControls.Control control : appearanceControls) {
                         String label = control.booleanField() ? control.field().label() : control.field().label() + ": " + control.value();
                         String clipped = font.plainSubstrByWidth(label, Math.max(38, (int) ((inspectorWidth - 98) / INSPECTOR_SCALE)));
-                        lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, null, control));
+                        lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? EditorTheme.ACCENT : EditorTheme.TEXT, null, control.modified(), null, null, control));
                     }
                 }
             }
@@ -817,7 +823,7 @@ public final class AnchorScreenEditorScreen extends Screen {
                         if (control.field().path().startsWith(prefix)) {
                             String label = control.booleanField() ? control.field().label() : control.field().label() + ": " + control.value();
                             String clipped = font.plainSubstrByWidth(label, Math.max(38, (int) ((inspectorWidth - 98) / INSPECTOR_SCALE)));
-                            lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, null, control));
+                            lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? EditorTheme.ACCENT : EditorTheme.TEXT, null, control.modified(), null, null, control));
                         }
                     }
                     appendAnimationAction(lines, "    Duplicate " + trackId, "duplicate", index);
@@ -840,7 +846,7 @@ public final class AnchorScreenEditorScreen extends Screen {
             if (inspectorSections.expanded("current_json")) {
                 String parent = target.editorStructuralParent(selected.id());
                 if (!"(none)".equals(parent)) {
-                    EditorInspectorRows.append(lines, font, inspectorWidth, "Paste in children of " + parent, 0xFF96AEBE, null, false);
+                    EditorInspectorRows.append(lines, font, inspectorWidth, "Paste in children of " + parent, EditorTheme.MUTED, null, false);
                 }
                 EditorInspectorRows.json(lines, font, inspectorWidth, inspectorSections, "copy_current_json", EditorInspectorRows.sourceJson(target.editorCurrentSettings(selected.id())));
             }
@@ -854,7 +860,7 @@ public final class AnchorScreenEditorScreen extends Screen {
 
     private void appendAnimationAction(List<Row> lines, String title, String action, int index) {
         animationActions.put(lines.size(), new AnimationAction(action, index));
-        appendInspectorLine(lines, title, action.equals("delete") ? 0xFFFF9887 : 0xFF92DFCE, null, false);
+        appendInspectorLine(lines, title, action.equals("delete") ? EditorTheme.ERROR : EditorTheme.ACCENT, null, false);
     }
 
     private boolean clickAnimationAction(double mouseY) {
@@ -863,11 +869,11 @@ public final class AnchorScreenEditorScreen extends Screen {
     }
 
     private void appendSection(List<Row> lines, String id, String title) {
-        EditorInspectorRows.section(lines, font, inspectorWidth, inspectorSections, id, title, SELECTED);
+        EditorInspectorRows.section(lines, font, inspectorWidth, inspectorSections, id, title, EditorTheme.ACCENT_TEXT);
     }
 
     private void appendProperty(List<Row> lines, String label, AnchorHudManager.EditableProperty property) {
-        appendInspectorLine(lines, label, selected.isModified(property) ? 0xFF92DFCE : 0xFFE5EEF5, property, selected.isModified(property));
+        appendInspectorLine(lines, label, selected.isModified(property) ? EditorTheme.ACCENT : EditorTheme.TEXT, property, selected.isModified(property));
     }
 
     private void appendInspectorLine(List<Row> lines, String label, int color, AnchorHudManager.EditableProperty property, boolean modified) {

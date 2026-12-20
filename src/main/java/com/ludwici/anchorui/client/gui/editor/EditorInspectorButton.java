@@ -7,8 +7,8 @@ public final class EditorInspectorButton {
     public static final int SIZE = 11;
     public static final int HITBOX_WIDTH = 14;
     public static final int HITBOX_OFFSET = 2;
-    private static final int HOVER_BACKGROUND = 0xFF597B91;
-    private static final int HOVER_BORDER = 0xFF91C8DC;
+    private static final int HOVER_BACKGROUND = EditorTheme.HOVER;
+    private static final int HOVER_BORDER = EditorTheme.ACCENT;
 
     public static int anchorMinusX(int panelRight) {
         return panelRight - 43;
@@ -36,18 +36,12 @@ public final class EditorInspectorButton {
     }
 
     private static void renderSquare(GuiGraphics graphics, Font font, String symbol, int x, int y, int background, int foreground, boolean hovered) {
-        graphics.fill(x, y, x + SIZE, y + SIZE, hovered ? HOVER_BACKGROUND : background);
-        if (hovered) {
-            graphics.fill(x, y, x + SIZE, y + 1, HOVER_BORDER);
-            graphics.fill(x, y + SIZE - 1, x + SIZE, y + SIZE, HOVER_BORDER);
-            graphics.fill(x, y + 1, x + 1, y + SIZE - 1, HOVER_BORDER);
-            graphics.fill(x + SIZE - 1, y + 1, x + SIZE, y + SIZE - 1, HOVER_BORDER);
-        }
+        EditorTheme.frame(graphics, x, y, SIZE, SIZE, hovered ? HOVER_BACKGROUND : background, hovered ? HOVER_BORDER : background == EditorTheme.ROW ? EditorTheme.DIVIDER : EditorTheme.BORDER);
         float glyphWidth = font.width(symbol);
         float glyphHeight = font.lineHeight;
         graphics.pose().pushPose();
         graphics.pose().translate(x + (SIZE - glyphWidth) / 2.0F + 0.5F, y + (SIZE - glyphHeight) / 2.0F + 1.0F, 0.0F);
-        graphics.drawString(font, symbol, 0, 0, hovered ? 0xFFFFFFFF : foreground, true);
+        graphics.drawString(font, symbol, 0, 0, hovered ? EditorTheme.TEXT : foreground, false);
         graphics.pose().popPose();
     }
 
@@ -68,8 +62,8 @@ public final class EditorInspectorButton {
 
     public static void drawColor(GuiGraphics graphics, int x, int y, int argb) {
         int left = x + HITBOX_OFFSET;
-        graphics.fill(left, y, left + SIZE, y + SIZE, 0xFF718699);
-        graphics.fill(left + 1, y + 1, left + SIZE - 1, y + SIZE - 1, 0xFF273340);
+        graphics.fill(left, y, left + SIZE, y + SIZE, EditorTheme.BORDER);
+        graphics.fill(left + 1, y + 1, left + SIZE - 1, y + SIZE - 1, EditorTheme.INSET);
         graphics.fill(left + 1, y + 1, left + SIZE - 1, y + SIZE - 1, argb);
     }
 

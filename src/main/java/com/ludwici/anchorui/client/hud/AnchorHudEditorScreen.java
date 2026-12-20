@@ -3,6 +3,8 @@ package com.ludwici.anchorui.client.hud;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonArray;
 import com.ludwici.anchorui.client.gui.editor.AnimationInspectorControls;
+import com.ludwici.anchorui.client.gui.editor.EditorTheme;
+import com.ludwici.anchorui.client.gui.editor.EditorButton;
 import com.ludwici.anchorui.api.layout.AnchorLayout;
 import com.ludwici.anchorui.api.layout.WidgetContainers;
 import com.ludwici.anchorui.KeyRegistry;
@@ -54,13 +56,13 @@ import java.util.Map;
 import java.util.Locale;
 
 public final class AnchorHudEditorScreen extends Screen {
-    private static final int SELECTED_COLOR = 0xFFFFCF64;
-    private static final int NORMAL_COLOR = 0xFF69D7D9;
-    private static final int HIDDEN_COLOR = 0xFF9E9E9E;
-    private static final int PARENT_COLOR = 0xFF8DF4AA;
-    private static final int SNAP_GUIDE_COLOR = 0xFF88F0D6;
-    private static final int VANILLA_COLOR = 0xFFAE9CE9;
-    private static final int VANILLA_INACTIVE_COLOR = 0xFF6F6982;
+    private static final int SELECTED_COLOR = EditorTheme.CANVAS_SELECTION;
+    private static final int NORMAL_COLOR = EditorTheme.CANVAS_BOUNDS;
+    private static final int HIDDEN_COLOR = EditorTheme.CANVAS_INACTIVE;
+    private static final int PARENT_COLOR = EditorTheme.CANVAS_TARGET;
+    private static final int SNAP_GUIDE_COLOR = EditorTheme.CANVAS_GUIDE;
+    private static final int VANILLA_COLOR = EditorTheme.CANVAS_VANILLA;
+    private static final int VANILLA_INACTIVE_COLOR = EditorTheme.CANVAS_INACTIVE;
     private static final int PANEL_WIDTH = EditorInspectorChrome.WIDTH;
     private static final int BUTTON_HEIGHT = EditorInspectorChrome.BUTTON_HEIGHT;
     private static final int INSPECTOR_LINE_HEIGHT = EditorInspector.LINE_HEIGHT;
@@ -224,7 +226,7 @@ public final class AnchorHudEditorScreen extends Screen {
         int right = left + halfWidth + 4;
         int actionsY = panelY + EditorInspectorChrome.ADD_TOP;
 
-        vanillaButton = Button.builder(Component.literal("Vanilla"), button -> {
+        vanillaButton = EditorButton.control(Component.literal("Vanilla"), button -> {
             vanillaViewMode = (vanillaViewMode + 1) % 3;
             status = switch (vanillaViewMode) {
                 case 0 -> "Vanilla outlines hidden (references still work)";
@@ -234,10 +236,10 @@ public final class AnchorHudEditorScreen extends Screen {
         }).bounds(0, 0, 44, BUTTON_HEIGHT).build();
         addRenderableWidget(vanillaButton);
 
-        addControl(Button.builder(Component.literal("+ Add widget"), button -> openCreateWidgetMenu()).bounds(left, actionsY, halfWidth, BUTTON_HEIGHT).build());
-        deleteWidgetButton = addControl(Button.builder(Component.literal("Delete"), button -> deleteCreatedWidget()).bounds(right, actionsY, halfWidth, BUTTON_HEIGHT).build());
-        hideButton = addControl(Button.builder(Component.literal("Visibility"), button -> openVisibility(button.getX(), button.getY(), button.getWidth(), button.getHeight())).bounds(left, panelY + EditorInspectorChrome.ACTION_TOP, halfWidth, BUTTON_HEIGHT).build());
-        parentButton = addControl(Button.builder(Component.literal("Parent"), button -> {
+        addControl(EditorButton.control(Component.literal("+ Add widget"), button -> openCreateWidgetMenu()).role(EditorButton.Role.PRIMARY).bounds(left, actionsY, halfWidth, BUTTON_HEIGHT).build());
+        deleteWidgetButton = addControl(EditorButton.control(Component.literal("Delete"), button -> deleteCreatedWidget()).role(EditorButton.Role.DANGER).bounds(right, actionsY, halfWidth, BUTTON_HEIGHT).build());
+        hideButton = addControl(EditorButton.control(Component.literal("Visibility"), button -> openVisibility(button.getX(), button.getY(), button.getWidth(), button.getHeight())).bounds(left, panelY + EditorInspectorChrome.ACTION_TOP, halfWidth, BUTTON_HEIGHT).build());
+        parentButton = addControl(EditorButton.control(Component.literal("Parent"), button -> {
             if (selected != null) {
                 editorDropdown.close();
                 choosingParent = !choosingParent;
@@ -245,7 +247,7 @@ public final class AnchorHudEditorScreen extends Screen {
                 status = choosingParent ? "Click a widget or empty space (screen)" : "Parent selection cancelled";
             }
         }).bounds(right, panelY + EditorInspectorChrome.ACTION_TOP, halfWidth, BUTTON_HEIGHT).build());
-        resetButton = addControl(Button.builder(Component.literal("Reset"), button -> {
+        resetButton = addControl(EditorButton.control(Component.literal("Reset"), button -> {
             if (selected != null) {
                 if (manager.resetPreviewWidget(selected)) {
                     status = "Restored widget defaults";
@@ -254,8 +256,8 @@ public final class AnchorHudEditorScreen extends Screen {
                 }
             }
         }).bounds(left, panelY + EditorInspectorChrome.ACTION_TOP, halfWidth, BUTTON_HEIGHT).build());
-        addControl(Button.builder(Component.literal("Save"), button -> saveAndClose()).bounds(left, panelY + expandedPanelHeight() - 22, halfWidth, BUTTON_HEIGHT).build());
-        addControl(Button.builder(Component.literal("Cancel"), button -> requestClose()).bounds(right, panelY + expandedPanelHeight() - 22, halfWidth, BUTTON_HEIGHT).build());
+        addControl(EditorButton.control(Component.literal("Save"), button -> saveAndClose()).role(EditorButton.Role.PRIMARY).bounds(left, panelY + expandedPanelHeight() - 22, halfWidth, BUTTON_HEIGHT).build());
+        addControl(EditorButton.control(Component.literal("Cancel"), button -> requestClose()).bounds(right, panelY + expandedPanelHeight() - 22, halfWidth, BUTTON_HEIGHT).build());
         positionControls();
         createAppearanceInput();
     }
@@ -529,7 +531,7 @@ public final class AnchorHudEditorScreen extends Screen {
                     int labelX = Math.max(2, Math.min(bounds.x(), width - labelWidth - 2));
                     int labelY = Math.max(1, Math.min(bounds.y() - 12, height - 13));
                     if (compact || !insidePanel(labelX, labelY)) {
-                        graphics.fill(labelX, labelY, labelX + labelWidth, labelY + 11, 0xDF171A27);
+                        graphics.fill(labelX, labelY, labelX + labelWidth, labelY + 11, EditorTheme.CANVAS_LABEL);
                         graphics.drawString(font, font.plainSubstrByWidth(label, labelWidth - 6), labelX + 3, labelY + 1, color, false);
                     }
                 }
@@ -552,14 +554,14 @@ public final class AnchorHudEditorScreen extends Screen {
             int color = chosen ? SELECTED_COLOR : choosingParent ? PARENT_COLOR : handle.visible() ? NORMAL_COLOR : HIDDEN_COLOR;
             outline(graphics, bounds.x(), bounds.y(), bounds.width(), bounds.height(), color, chosen ? 2 : 1);
             if (chosen) {
-                graphics.fill(bounds.x(), bounds.y(), bounds.x() + bounds.width(), bounds.y() + bounds.height(), 0x28FFC45B);
+                graphics.fill(bounds.x(), bounds.y(), bounds.x() + bounds.width(), bounds.y() + bounds.height(), EditorTheme.CANVAS_SELECTION_FILL);
             }
             if (chosen || (hovered != null && hovered.id().equals(handle.id()))) {
                 String label = handle.id() + (handle.visible() ? "" : " (hidden)");
                 int labelWidth = Math.min(font.width(label) + 8, width - 12);
                 int labelX = Math.max(2, Math.min(bounds.x(), width - labelWidth - 2));
                 if (compact || !insidePanel(labelX, bounds.y() - 12)) {
-                    graphics.fill(labelX, bounds.y() - 12, labelX + labelWidth, bounds.y(), 0xD0101720);
+                    graphics.fill(labelX, bounds.y() - 12, labelX + labelWidth, bounds.y(), EditorTheme.CANVAS_LABEL);
                     graphics.drawString(font, font.plainSubstrByWidth(label, labelWidth - 6), labelX + 3, bounds.y() - 11, color, false);
                 }
             }
@@ -587,9 +589,9 @@ public final class AnchorHudEditorScreen extends Screen {
         graphics.pose().translate(0.0F, 0.0F, 300.0F);
         try {
             if (!compact) {
-                EditorInspectorChrome.renderPanel(graphics, font, visiblePanelX(), panelY, visiblePanelWidth(), expandedPanelHeight(), inspectorCollapsed);
+                EditorInspectorChrome.renderPanel(graphics, font, visiblePanelX(), panelY, visiblePanelWidth(), expandedPanelHeight(), inspectorCollapsed, inspectorMouseX, inspectorMouseY);
                 if (!inspectorCollapsed) {
-                    EditorInspectorChrome.renderTabs(inspectorTabs, graphics, font, panelX, panelY, panelWidth);
+                    EditorInspectorChrome.renderTabs(inspectorTabs, graphics, font, panelX, panelY, panelWidth, inspectorMouseX, inspectorMouseY);
                     renderInspector(graphics, active);
                     EditorInspectorChrome.renderStatus(graphics, font, status, panelX, panelY, panelWidth, expandedPanelHeight());
                 }
@@ -625,14 +627,14 @@ public final class AnchorHudEditorScreen extends Screen {
                 }
             }
             editorDropdown.render(graphics, font, mouseX, mouseY);
-            valueDialog.render(graphics, font, mouseX, mouseY, partialTick, width, height, SELECTED_COLOR);
+            valueDialog.render(graphics, font, mouseX, mouseY, partialTick, width, height, EditorTheme.ACCENT_TEXT);
             exitConfirmation.render(graphics, font, mouseX, mouseY, partialTick);
         } finally {
             graphics.pose().popPose();
         }
 
         if (handles.isEmpty()) {
-            graphics.drawCenteredString(font, "This HUD is empty. Use Add widget to create one.", width / 2, height / 2, 0xFFFFD37C);
+            graphics.drawCenteredString(font, "This HUD is empty. Use Add widget to create one.", width / 2, height / 2, EditorTheme.ACCENT_TEXT);
         }
     }
 
@@ -689,10 +691,10 @@ public final class AnchorHudEditorScreen extends Screen {
         animationActions.clear();
         anchorActions.clear();
         if (choosingParent) {
-            appendLine(lines, "CHOOSE PARENT", 0xFF8DF4AA);
-            appendLine(lines, "Click another widget", 0xFFE5EEF5);
-            appendLine(lines, "Click empty world: screen", 0xFFE5EEF5);
-            appendLine(lines, "Esc: cancel selection", 0xFFE5EEF5);
+            appendLine(lines, "CHOOSE PARENT", EditorTheme.CANVAS_TARGET);
+            appendLine(lines, "Click another widget", EditorTheme.TEXT);
+            appendLine(lines, "Click empty world: screen", EditorTheme.TEXT);
+            appendLine(lines, "Esc: cancel selection", EditorTheme.TEXT);
             appendLine(lines, "VANILLA ANCHORS (click one):", VANILLA_COLOR);
             for (VanillaHudGeometry.Reference reference : frameVanillaHandles) {
                 String suffix = reference.active() ? "" : " [inactive]";
@@ -713,28 +715,28 @@ public final class AnchorHudEditorScreen extends Screen {
             for (VanillaHudGeometry.Reference reference : frameVanillaHandles) {
                 if (reference.id().equals(inspectedVanilla)) {
                     AnchorLayout.Bounds bounds = reference.bounds();
-                    appendLine(lines, "position: " + bounds.x() + ", " + bounds.y(), 0xFFE5EEF5);
-                    appendLine(lines, "size: " + bounds.width() + " x " + bounds.height(), 0xFFE5EEF5);
-                    appendLine(lines, "active: " + reference.active(), 0xFFE5EEF5);
+                    appendLine(lines, "position: " + bounds.x() + ", " + bounds.y(), EditorTheme.TEXT);
+                    appendLine(lines, "size: " + bounds.width() + " x " + bounds.height(), EditorTheme.TEXT);
+                    appendLine(lines, "active: " + reference.active(), EditorTheme.TEXT);
                     break;
                 }
             }
-            appendLine(lines, "Use as relativeTo on your widgets", 0xFFE5EEF5);
-            appendLine(lines, "Vanilla HUD remains unchanged", 0xFFE5EEF5);
+            appendLine(lines, "Use as relativeTo on your widgets", EditorTheme.TEXT);
+            appendLine(lines, "Vanilla HUD remains unchanged", EditorTheme.TEXT);
         } else if (active != null) {
             if (inspectorTabs.active(EditorInspectorTabs.Page.POSITION)) {
                 appendSection(lines, "widget", "POSITION & VISIBILITY");
                 if (inspectorSections.expanded("widget")) {
-                    appendLine(lines, "id: " + active.id(), 0xFFE5EEF5);
-                    appendLine(lines, "container: " + manager.getStructuralParent(active.id()), 0xFFE5EEF5);
+                    appendLine(lines, "id: " + active.id(), EditorTheme.TEXT);
+                    appendLine(lines, "container: " + manager.getStructuralParent(active.id()), EditorTheme.TEXT);
                     var bounds = active.bounds();
-                    appendLine(lines, "screen: " + bounds.x() + ", " + bounds.y(), 0xFFE5EEF5);
-                    appendLine(lines, "size: " + bounds.width() + " x " + bounds.height(), 0xFFE5EEF5);
+                    appendLine(lines, "screen: " + bounds.x() + ", " + bounds.y(), EditorTheme.TEXT);
+                    appendLine(lines, "size: " + bounds.width() + " x " + bounds.height(), EditorTheme.TEXT);
                     appendEditableLine(lines, "user offset: " + active.offset().x() + ", " + active.offset().y(), AnchorHudManager.EditableProperty.OFFSET, active);
                     EditorInspectorRows.action(lines, font, panelWidth, inspectorSections, "toggle_visibility", "Visibility: " + active.visibilityOverride().label() + " ▼");
                     if (!active.visible()) {
-                        appendLine(lines, manager.getVisibilityReason(active.id()), 0xFF96AEBE);
-                        appendLine(lines, "Details: More > SOURCE JSON; parent in Widgets.", 0xFF96AEBE);
+                        appendLine(lines, manager.getVisibilityReason(active.id()), EditorTheme.MUTED);
+                        appendLine(lines, "Details: More > SOURCE JSON; parent in Widgets.", EditorTheme.MUTED);
                     }
                     if (active.visibilityOverride() != HudLayoutOffsets.Visibility.DEFAULT) {
                         appendEditableLine(lines, "Reset visibility override", AnchorHudManager.EditableProperty.VISIBILITY, active);
@@ -768,7 +770,7 @@ public final class AnchorHudEditorScreen extends Screen {
             if (inspectorTabs.active(EditorInspectorTabs.Page.LAYOUT)) {
                 List<LayoutInspectorControls.Control> layoutControls = manager.getLayoutControls(active.id());
                 if (layoutControls.isEmpty()) {
-                    appendLine(lines, "No automatic layout properties. Select a container or a child of a container.", 0xFF96AEBE);
+                    appendLine(lines, "No automatic layout properties. Select a container or a child of a container.", EditorTheme.MUTED);
                 } else {
                     appendSection(lines, "layout", "COMPONENT / LAYOUT");
                     if (inspectorSections.expanded("layout")) {
@@ -776,7 +778,7 @@ public final class AnchorHudEditorScreen extends Screen {
                             String label = control.booleanField() ? control.label() : control.label() + ": " + control.value();
                             int available = Math.max(38, (int) ((panelWidth - 144) / INSPECTOR_SCALE));
                             String clipped = font.plainSubstrByWidth(label, available);
-                            lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, control));
+                            lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? EditorTheme.ACCENT : EditorTheme.TEXT, null, control.modified(), null, control));
                         }
                     }
                 }
@@ -797,7 +799,7 @@ public final class AnchorHudEditorScreen extends Screen {
                             String label = control.booleanField() ? control.field().label() : control.field().label() + ": " + control.value();
                             int available = Math.max(38, (int) ((panelWidth - 144) / INSPECTOR_SCALE));
                             String clipped = font.plainSubstrByWidth(label, available);
-                            lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, null, control));
+                            lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? EditorTheme.ACCENT : EditorTheme.TEXT, null, control.modified(), null, null, control));
                         }
                     }
                 }
@@ -823,7 +825,7 @@ public final class AnchorHudEditorScreen extends Screen {
                                 String label = control.booleanField() ? control.field().label() : control.field().label() + ": " + control.value();
                                 int available = Math.max(38, (int) ((panelWidth - 144) / INSPECTOR_SCALE));
                                 String clipped = font.plainSubstrByWidth(label, available);
-                                lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? 0xFF92DFCE : 0xFFE5EEF5, null, control.modified(), null, null, control));
+                                lines.add(new Row(Component.literal(clipped).getVisualOrderText(), control.modified() ? EditorTheme.ACCENT : EditorTheme.TEXT, null, control.modified(), null, null, control));
                             }
                         }
                         appendAnimationAction(lines, "    Duplicate " + trackId, "duplicate", index);
@@ -846,7 +848,7 @@ public final class AnchorHudEditorScreen extends Screen {
                 if (inspectorSections.expanded("current_json")) {
                     String parent = manager.getStructuralParent(active.id());
                     if (!"(none)".equals(parent)) {
-                        EditorInspectorRows.append(lines, font, panelWidth, "Paste in children of " + parent, 0xFF96AEBE, null, false);
+                        EditorInspectorRows.append(lines, font, panelWidth, "Paste in children of " + parent, EditorTheme.MUTED, null, false);
                     }
                     EditorInspectorRows.json(lines, font, panelWidth, inspectorSections, "copy_current_json", EditorInspectorRows.sourceJson(manager.getCurrentWidgetSettings(active.id())));
                 }
@@ -861,7 +863,7 @@ public final class AnchorHudEditorScreen extends Screen {
 
     private void appendAnimationAction(List<Row> lines, String title, String action, int index) {
         animationActions.put(lines.size(), new AnimationAction(action, index));
-        appendLine(lines, title, action.equals("delete") ? 0xFFFF9887 : 0xFF92DFCE);
+        appendLine(lines, title, action.equals("delete") ? EditorTheme.ERROR : EditorTheme.ACCENT);
     }
 
     private boolean clickAnimationAction(double mouseY) {
@@ -870,7 +872,7 @@ public final class AnchorHudEditorScreen extends Screen {
     }
 
     private void appendSection(List<Row> lines, String id, String title) {
-        EditorInspectorRows.section(lines, font, panelWidth, inspectorSections, id, title, SELECTED_COLOR);
+        EditorInspectorRows.section(lines, font, panelWidth, inspectorSections, id, title, EditorTheme.ACCENT_TEXT);
     }
 
     private void appendLine(List<Row> lines, String value, int color) {
@@ -878,7 +880,7 @@ public final class AnchorHudEditorScreen extends Screen {
     }
 
     private void appendEditableLine(List<Row> lines, String value, AnchorHudManager.EditableProperty property, AnchorHudManager.HudHandle handle) {
-        appendFormattedLine(lines, value, handle.isModified(property) ? 0xFF92DFCE : 0xFFE5EEF5, property, handle.isModified(property));
+        appendFormattedLine(lines, value, handle.isModified(property) ? EditorTheme.ACCENT : EditorTheme.TEXT, property, handle.isModified(property));
     }
 
     private void appendFormattedLine(List<Row> lines, String value, int color, AnchorHudManager.EditableProperty property, boolean modified) {

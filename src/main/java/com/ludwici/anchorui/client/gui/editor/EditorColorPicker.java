@@ -34,13 +34,13 @@ public final class EditorColorPicker {
         picker.setPosition(x + 8, y + 25);
         picker.setFocused(true);
         int half = (width - 26) / 2;
-        apply = Button.builder(Component.literal("Apply"), button -> {
+        apply = EditorButton.control(Component.literal("Apply"), button -> {
             String chosen = picker.applyDraft();
             if (chosen != null) {
                 onApply.accept(chosen);
             }
-        }).bounds(x + 8, y + 31 + pickerHeight, half, 20).build();
-        cancel = Button.builder(Component.literal("Cancel"), button -> onCancel.run())
+        }).role(EditorButton.Role.PRIMARY).bounds(x + 8, y + 31 + pickerHeight, half, 20).build();
+        cancel = EditorButton.control(Component.literal("Cancel"), button -> onCancel.run())
                 .bounds(x + 18 + half, y + 31 + pickerHeight, half, 20).build();
     }
 
@@ -48,15 +48,15 @@ public final class EditorColorPicker {
         graphics.pose().pushPose();
         graphics.pose().translate(0.0F, 0.0F, 500.0F);
         try {
-            graphics.fill(0, 0, screenWidth, screenHeight, 0x99000000);
-            graphics.fill(x - 1, y - 1, x + width + 1, y + height + 1, 0xFF718699);
-            graphics.fill(x, y, x + width, y + height, 0xFF162332);
-            graphics.drawString(font, "EDIT COLOR", x + 8, y + 8, 0xFFFFD16B, false);
+            graphics.fill(0, 0, screenWidth, screenHeight, EditorTheme.SCRIM);
+            graphics.fill(x - 1, y - 1, x + width + 1, y + height + 1, EditorTheme.BORDER);
+            graphics.fill(x, y, x + width, y + height, EditorTheme.PANEL);
+            graphics.drawString(font, "EDIT COLOR", x + 8, y + 8, EditorTheme.ACCENT_TEXT, false);
             picker.render(graphics, mouseX, mouseY, partialTick);
             apply.render(graphics, mouseX, mouseY, partialTick);
             cancel.render(graphics, mouseX, mouseY, partialTick);
             if (error != null && !error.isEmpty()) {
-                graphics.drawString(font, font.plainSubstrByWidth(error, width - 16), x + 8, y + height - 13, 0xFFFFA68A, false);
+                graphics.drawString(font, font.plainSubstrByWidth(error, width - 16), x + 8, y + height - 13, EditorTheme.ERROR, false);
             }
         } finally {
             graphics.pose().popPose();

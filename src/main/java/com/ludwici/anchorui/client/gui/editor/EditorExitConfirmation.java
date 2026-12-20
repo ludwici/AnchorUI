@@ -27,15 +27,15 @@ public final class EditorExitConfirmation {
         int spacing = 5;
         int buttonWidth = (dialogWidth - 20 - spacing * 2) / 3;
         int buttonY = top + 69;
-        discardButton = Button.builder(Component.literal("Discard & Exit"), button -> {
+        discardButton = EditorButton.control(Component.literal("Discard & Exit"), button -> {
             open = false;
             discard.run();
-        }).bounds(left + 5, buttonY, buttonWidth, 20).build();
-        saveButton = Button.builder(Component.literal("Save & Exit"), button -> {
+        }).role(EditorButton.Role.DANGER).bounds(left + 5, buttonY, buttonWidth, 20).build();
+        saveButton = EditorButton.control(Component.literal("Save & Exit"), button -> {
             open = false;
             save.run();
-        }).bounds(left + 10 + buttonWidth, buttonY, buttonWidth, 20).build();
-        cancelButton = Button.builder(Component.literal("Cancel"), button -> close()).bounds(left + 15 + buttonWidth * 2, buttonY, buttonWidth, 20).build();
+        }).role(EditorButton.Role.PRIMARY).bounds(left + 10 + buttonWidth, buttonY, buttonWidth, 20).build();
+        cancelButton = EditorButton.control(Component.literal("Cancel"), button -> close()).bounds(left + 15 + buttonWidth * 2, buttonY, buttonWidth, 20).build();
     }
 
     public boolean isOpen() {
@@ -79,12 +79,12 @@ public final class EditorExitConfirmation {
         graphics.pose().pushPose();
         graphics.pose().translate(0.0F, 0.0F, 800.0F);
         try {
-            graphics.fill(0, 0, screenWidth, screenHeight, 0xC0000000);
-            graphics.fill(left - 1, top - 1, left + dialogWidth + 1, top + 96, 0xFF718699);
-            graphics.fill(left, top, left + dialogWidth, top + 95, 0xFF182534);
-            graphics.drawCenteredString(font, "Unsaved changes", screenWidth / 2, top + 11, 0xFFFFD16B);
-            graphics.drawCenteredString(font, "Are you sure you want to exit?", screenWidth / 2, top + 32, 0xFFEAF2F7);
-            graphics.drawCenteredString(font, "Your changes have not been saved.", screenWidth / 2, top + 46, 0xFFAAC1D4);
+            graphics.fill(0, 0, screenWidth, screenHeight, EditorTheme.SCRIM);
+            graphics.fill(left - 1, top - 1, left + dialogWidth + 1, top + 96, EditorTheme.BORDER);
+            graphics.fill(left, top, left + dialogWidth, top + 95, EditorTheme.PANEL);
+            EditorTheme.centered(graphics, font, "Unsaved changes", left, top + 5, dialogWidth, 20, EditorTheme.WARNING);
+            EditorTheme.centered(graphics, font, "Are you sure you want to exit?", left, top + 27, dialogWidth, 20, EditorTheme.TEXT);
+            EditorTheme.centered(graphics, font, "Your changes have not been saved.", left, top + 41, dialogWidth, 20, EditorTheme.MUTED);
             discardButton.render(graphics, mouseX, mouseY, partialTick);
             saveButton.render(graphics, mouseX, mouseY, partialTick);
             cancelButton.render(graphics, mouseX, mouseY, partialTick);

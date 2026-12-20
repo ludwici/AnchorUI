@@ -1,6 +1,7 @@
 package com.ludwici.anchorui.client.gui;
 
 import com.ludwici.anchorui.api.layout.AnchorLayout;
+import com.ludwici.anchorui.client.gui.editor.EditorTheme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 
@@ -15,9 +16,9 @@ public final class NativeContainerScrollPanel {
     }
 
     public static final Style CONTENT = new Style(6, 0x88415A70, 0xFFD5DFED, 0xFF9BACBE);
-    public static final Style WIDGET_LIST = new Style(2, 0xFF374756, 0xFF9FBDD0, 0xFF9FBDD0);
-    public static final Style HUD_INSPECTOR = new Style(2, 0x66465C6F, 0xFFD5DDEB, 0xFFD5DDEB);
-    public static final Style SCREEN_INSPECTOR = new Style(2, 0xFF465C6F, 0xFFD5DDEB, 0xFFD5DDEB);
+    public static final Style WIDGET_LIST = new Style(2, EditorTheme.INSET, EditorTheme.ACCENT, EditorTheme.ACCENT_TEXT);
+    public static final Style HUD_INSPECTOR = new Style(2, EditorTheme.INSET, EditorTheme.ACCENT, EditorTheme.ACCENT_TEXT);
+    public static final Style SCREEN_INSPECTOR = new Style(2, EditorTheme.INSET, EditorTheme.ACCENT, EditorTheme.ACCENT_TEXT);
 
     private final Style style;
     private final AnchorLayout.Bounds viewport;

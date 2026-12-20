@@ -14,9 +14,9 @@ public final class EditorAnchorGuide {
     public record Connection(Point widget, Point target, Point offsetTarget, int offsetX, int offsetY) {
     }
 
-    private static final int WIDGET_COLOR = 0xFFFFD16B;
-    private static final int TARGET_COLOR = 0xFF68E0DE;
-    private static final int OFFSET_COLOR = 0xFFADD7E8;
+    private static final int WIDGET_COLOR = EditorTheme.CANVAS_SELECTION;
+    private static final int TARGET_COLOR = EditorTheme.CANVAS_TARGET;
+    private static final int OFFSET_COLOR = EditorTheme.CANVAS_GUIDE;
 
     private EditorAnchorGuide() {
     }
@@ -51,8 +51,8 @@ public final class EditorAnchorGuide {
             int labelWidth = font.width(offset) + 6;
             int x = bounded(Math.max(1L, Math.min(((long) guide.target().x() + guide.widget().x()) / 2 + 6, (long) screenWidth - labelWidth - 1)));
             int y = bounded(Math.max(1L, Math.min(((long) guide.target().y() + guide.widget().y()) / 2 - 13, (long) screenHeight - 12)));
-            graphics.fill(x - 1, y - 1, x + labelWidth + 1, y + 11, 0xE01A2836);
-            graphics.drawString(font, offset, x + 2, y + 1, 0xFFE4F6F7, false);
+            graphics.fill(x - 1, y - 1, x + labelWidth + 1, y + 11, EditorTheme.CANVAS_LABEL);
+            graphics.drawString(font, offset, x + 2, y + 1, EditorTheme.TEXT, false);
         } finally {
             graphics.pose().popPose();
         }
@@ -70,7 +70,7 @@ public final class EditorAnchorGuide {
         int x = point.x();
         int y = point.y();
         if (x >= 3 && y >= 3 && x < screenWidth - 3 && y < screenHeight - 3) {
-            graphics.fill(x - 3, y - 3, x + 4, y + 4, 0xEA10202A);
+            graphics.fill(x - 3, y - 3, x + 4, y + 4, EditorTheme.CANVAS_LABEL);
             graphics.fill(x - 2, y, x + 3, y + 1, color);
             graphics.fill(x, y - 2, x + 1, y + 3, color);
         }

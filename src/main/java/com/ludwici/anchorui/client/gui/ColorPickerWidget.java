@@ -7,6 +7,7 @@ import com.ludwici.anchorui.api.UiDocument;
 import com.ludwici.anchorui.api.state.UiLocalState;
 import com.ludwici.anchorui.api.state.UiStateHost;
 import com.ludwici.anchorui.api.style.UiStyle;
+import com.ludwici.anchorui.client.gui.editor.EditorTheme;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import com.ludwici.anchorui.api.widget.UiChangeSource;
@@ -46,6 +47,7 @@ public final class ColorPickerWidget extends AbstractWidget implements UiChangeS
     private final EditBox alphaInput;
     private final int backgroundColor;
     private final int borderColor;
+    private boolean editorTheme;
     private Consumer<JsonElement> changeListener = ignored -> {};
     private DragTarget dragging = DragTarget.NONE;
     private int color;
@@ -102,8 +104,13 @@ public final class ColorPickerWidget extends AbstractWidget implements UiChangeS
         size.addProperty("width", width);
         size.addProperty("height", height);
         settings.add("size", size);
+        settings.addProperty("fillColor", EditorTheme.hex(EditorTheme.INSET));
+        settings.addProperty("borderColor", EditorTheme.hex(EditorTheme.BORDER));
+        settings.addProperty("color", EditorTheme.hex(EditorTheme.TEXT));
         WidgetContext context = new WidgetContext(Minecraft.getInstance(), editor, new UiDocument(new JsonObject()));
-        return new ColorPickerWidget(context, label, new UiLocalState(initialState), "draftColor", new UiStyle.Element(settings));
+        ColorPickerWidget picker = new ColorPickerWidget(context, label, new UiLocalState(initialState), "draftColor", new UiStyle.Element(settings));
+        picker.editorTheme = true;
+        return picker;
     }
 
     public String applyDraft() {
@@ -325,9 +332,9 @@ public final class ColorPickerWidget extends AbstractWidget implements UiChangeS
         rgbInput.render(graphics, mouseX, mouseY, partialTick);
         alphaInput.render(graphics, mouseX, mouseY, partialTick);
         String hint = invalidInput.isEmpty() ? "Enter to apply | Drag to pick" : invalidInput;
-        graphics.drawString(context.font(), context.font().plainSubstrByWidth(hint, width - 16), x + 8, y + height - 15, invalidInput.isEmpty() ? style.textColor : 0xFFFF7777, false);
+        graphics.drawString(context.font(), context.font().plainSubstrByWidth(hint, width - 16), x + 8, y + height - 15, invalidInput.isEmpty() ? style.textColor : editorTheme ? EditorTheme.ERROR : 0xFFFF7777, false);
         if (isFocused() && !hexInput.isFocused() && !rgbInput.isFocused() && !alphaInput.isFocused()) {
-            outline(graphics, x, y, width, height, 0xFFFFD16B);
+            outline(graphics, x, y, width, height, editorTheme ? EditorTheme.ACCENT : 0xFFFFD16B);
         }
     }
 
